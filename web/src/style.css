@@ -718,8 +718,11 @@ section[tabindex="-1"]:focus, h1[tabindex="-1"]:focus, main:focus { outline: non
 .cost-controls label { font-weight: 600; }
 .cost-controls select {
   width: auto; max-width: 100%; min-width: 0; font: 500 0.9375rem var(--sans); padding: 0.75rem;
-  color: var(--wine); background: var(--cream); border: 1px solid var(--line); border-radius: 0.6rem; cursor: pointer;
+  color: var(--cream); background-color: var(--wine-deep); border: 1px solid var(--wine-deep); border-radius: 0.6rem; cursor: pointer;
 }
+.cost-controls select:hover { background-color: var(--wine); }
+.cost-controls select:focus-visible { outline-color: var(--wine-deep); }
+.cost-controls option { color: var(--wine); background: var(--cream); }
 .cost-current { display: none; }
 .cost-source { margin-left: auto; max-width: 100%; }
 .cost-rows { list-style: none; padding: 0; margin: 1.25rem 0 0; }

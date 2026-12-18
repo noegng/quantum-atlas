@@ -362,9 +362,12 @@ function timelineSection(state: ProtocolState): HTMLElement {
 }
 
 function costComparison(sc: Showcase): HTMLElement {
+  // A margin repeats the "fits" view, which already draws the limit and the
+  // bytes over or under it; margins stay in the full table.
+  const paths = sc.highlight.filter(path => !path.endsWith("/margin_bytes"));
   const selector = h("select", { id: `cost-${sc.id}` },
-    ...sc.highlight.map(path => h("option", { value: path }, fieldLabel(path, sc.variants[0]?.result))));
-  if (sc.id === "tx-limits") selector.value = "/tx/legacy/margin_bytes";
+    ...paths.map(path => h("option", { value: path }, fieldLabel(path, sc.variants[0]?.result))));
+  if (sc.id === "tx-limits") selector.value = "/tx/legacy/fits";
   if (sc.highlight.includes("/v1/duration_s")) selector.value = "/v1/duration_s";
   const source = h("div", { class: "cost-source" });
   const hint = h("p", { class: "cost-hint" });
@@ -385,7 +388,7 @@ function costComparison(sc: Showcase): HTMLElement {
     source.replaceChildren(renderBadge(badgeModel(mergeTraces(traces))));
     // Compare total transaction lengths on one scale, including the packet
     // limit even when every transaction fits. Keep signed values in the labels.
-    const packet = path.match(/^(.+)\/(fits|margin_bytes)$/)?.[1];
+    const packet = path.match(/^(.+)\/fits$/)?.[1];
     const limit = packet ? Number(pointer(sc.variants[0]!.result, `${packet}/limit_bytes`)) : 0;
     const sizes = sc.variants.map(v => {
       const n = pointer(v.result, packet ? "/tx/total_bytes" : path);
@@ -407,15 +410,10 @@ function costComparison(sc: Showcase): HTMLElement {
       explanation.textContent = "";
       if (!packet || size == null) return;
       const n = limit - size;
-      if (path.endsWith("/margin_bytes")) {
-        explanation.textContent = n < 0 ? tr("Limite dépassée", "Over the limit")
-          : n > 0 ? tr("Place restante", "Space remaining") : tr("Limite atteinte", "Exactly at the limit");
-      } else {
-        const amount = formatBytes(Math.abs(n));
-        explanation.textContent = n < 0
-          ? tr(`Dépassement de ${amount}`, `${amount} over the limit`)
-          : n > 0 ? tr(`${amount} disponibles`, `${amount} remaining`) : tr("Limite atteinte", "Exactly at the limit");
-      }
+      const amount = formatBytes(Math.abs(n));
+      explanation.textContent = n < 0
+        ? tr(`Dépassement de ${amount}`, `${amount} over the limit`)
+        : n > 0 ? tr(`${amount} disponibles`, `${amount} remaining`) : tr("Limite atteinte", "Exactly at the limit");
     });
   };
   selector.addEventListener("change", update);
