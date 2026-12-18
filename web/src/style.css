@@ -47,6 +47,10 @@ body { margin: 0; }
 a { color: var(--link); text-underline-offset: 0.15em; }
 code { font-family: var(--mono); font-size: 0.9em; }
 :focus-visible { outline: 2px solid var(--flame); outline-offset: 2px; }
+/* Text selection in the site's inks: wine on the cream ground, blush on the
+   wine header, hero, dark bands and footer. */
+::selection { background: var(--wine-deep); color: var(--cream); }
+:is(.site-header, .hero, .band--dark, .site-footer, .txfit, .toc) ::selection { background: var(--blush); color: var(--wine-deep); }
 
 /* ---- Header: on the wine sky, dashed rule with square corner marks ------- */
 .site-header {
@@ -718,11 +722,10 @@ section[tabindex="-1"]:focus, h1[tabindex="-1"]:focus, main:focus { outline: non
 .cost-controls label { font-weight: 600; }
 .cost-controls select {
   width: auto; max-width: 100%; min-width: 0; font: 500 0.9375rem var(--sans); padding: 0.75rem;
-  color: var(--cream); background-color: var(--wine-deep); border: 1px solid var(--wine-deep); border-radius: 0.6rem; cursor: pointer;
+  color: var(--wine); background-color: #fffaf6; border: 1px solid var(--line); border-radius: 0.6rem; cursor: pointer;
 }
-.cost-controls select:hover { background-color: var(--wine); }
+.cost-controls select:hover { border-color: var(--soft); }
 .cost-controls select:focus-visible { outline-color: var(--wine-deep); }
-.cost-controls option { color: var(--wine); background: var(--cream); }
 .cost-current { display: none; }
 .cost-source { margin-left: auto; max-width: 100%; }
 .cost-rows { list-style: none; padding: 0; margin: 1.25rem 0 0; }
