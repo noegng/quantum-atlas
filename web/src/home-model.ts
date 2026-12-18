@@ -103,17 +103,6 @@ export function timeline(state: ProtocolState): { done: TimelineEvent[]; targets
   };
 }
 
-/** Steps taken within `days` before the survey date, newest first. */
-export function recent(state: ProtocolState, days: number): TimelineEvent[] {
-  const end = Date.parse(state.meta.retrieved);
-  const start = end - days * 86_400_000;
-  // A `YYYY-MM` date counts from the first of its month.
-  const at = (d: string) => Date.parse(d.length === 7 ? `${d}-01` : d);
-  return timeline(state)
-    .done.filter((e) => at(e.date) >= start && at(e.date) <= end)
-    .reverse();
-}
-
 /** The last day a deadline covers: the day itself, the end of its month, or
  * the end of its year. */
 export function deadlineEnd(date: string): string {

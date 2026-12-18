@@ -1,7 +1,8 @@
 // Home page: the state of the protocols (FR-15 to FR-18, FR-72). The dated
-// summary and the next steps first, then each Solana surface by level, the
-// other networks, the news, the replay, the dated timeline and the model
-// figures that size each change. No number is computed here.
+// summary first, then the networks compared, Solana in detail with the
+// replay, the single dated timeline, the model figures that size each change
+// (folded), and the method with the project's next steps. Each fact appears
+// in one place; the other sections link to it. No number is computed here.
 
 import { sizeBar } from "../size-bar";
 import { externalLink, h } from "../dom";
@@ -19,7 +20,6 @@ import {
   LEVELS,
   matrix,
   overdue,
-  recent,
   SURFACE_TEXT,
   SURFACES,
   timeline,
@@ -33,9 +33,6 @@ import type { Measure, ProtocolState, Provenance, ReplayResult, Showcase, Step, 
 
 // Order of the figures: from what is live today to what is still open.
 const SHOWCASE_ORDER = ["tx-limits", "key-transport", "account-migration", "quorum-certificate"];
-const RECENT_DAYS = 30;
-// Deadlines quoted in the opening summary; the rest are under "What comes next".
-const NEXT_IN_SUMMARY = 3;
 
 const chainName = (c: string) => CHAIN_TEXT[c] ?? c;
 
@@ -76,12 +73,11 @@ function measureCard(m: Measure, state: ProtocolState): HTMLElement {
 }
 
 /** The page opens on its answer: the dated summary, each sentence tied to
- * its measure, then the chain's next announced deadline. The primer on
- * signatures and a short lexicon wait behind a disclosure. */
+ * its measure. The deadlines are in the comparison and the timeline. The
+ * primer on signatures and a short lexicon wait behind a disclosure. */
 function hero(state: ProtocolState): HTMLElement {
   const syn = state.synthesis;
   const byId = new Map(state.measures.map((m) => [m.id, m]));
-  const next = timeline(state).targets.slice(0, NEXT_IN_SUMMARY);
   const sentences = syn.sentences.map((x) => {
     // One link per sentence, to its main measure; that record cites the rest.
     const m = byId.get(x.measures[0] ?? "");
@@ -102,43 +98,15 @@ function hero(state: ProtocolState): HTMLElement {
       h("p", { class: "kicker" }, h("time", { datetime: state.meta.retrieved }, surveyOf(state))),
       h("h1", { id: "hero-title", class: "display display--hero", tabindex: "-1" }, pick(syn.question, syn.question_en)),
       h("ul", { class: "synthesis" }, ...sentences),
-      next.length === 0 ? null : nextSteps(next),
       h(
         "p",
         { class: "actions" },
         h("a", { class: "button button--solid", href: "#ailleurs" }, tr("Comparer les réseaux", "Compare the networks")),
         h("a", { class: "button button--ghost", href: "#solana" }, tr("Solana en détail", "Solana in detail")),
+        h("a", { class: "button button--ghost", href: "#chronologie" }, tr("Échéances", "Deadlines")),
       ),
       primer(),
     ),
-  );
-}
-
-/** The soonest announced deadlines, across networks: who, when, what, and
- * where to check it. Each stays an announcement until it is observed. */
-function nextSteps(events: TimelineEvent[]): HTMLElement {
-  const now = today();
-  return h(
-    "div",
-    { class: "next-step" },
-    h("p", { class: "next-step__label" }, tr("Prochaines étapes annoncées (des annonces, pas encore des déploiements)", "Next announced steps (announcements, not yet deployments)")),
-    h(
-      "ul",
-      { class: "next-step__list" },
-      ...events.map((e) =>
-        h(
-          "li",
-          null,
-          h("strong", null, capital(deadlineWhen(e.date))),
-          tr(` — ${actorName(e)} : `, ` — ${actorName(e)}: `),
-          title(e),
-          " ",
-          renderClaim(e.status, e.sources, e.retrieved),
-          overdue(e, now) ? h("strong", { class: "overdue" }, tr(" Échéance passée, activation à vérifier.", " Deadline passed, activation to be checked.")) : null,
-        ),
-      ),
-    ),
-    h("p", { class: "next-step__source" }, h("a", { href: "#suite" }, tr("toutes les prochaines étapes, avec leurs sources", "all next steps, with their sources"))),
   );
 }
 
@@ -200,10 +168,14 @@ function eventLine(e: TimelineEvent): HTMLElement {
         "p",
         { class: "event__chain" },
         chainName(e.chain),
+        e.actor === undefined ? null : ` · ${actorName(e)}`,
         e.kind === "target" ? h("span", { class: "event__kind" }, tr(" · échéance annoncée", " · announced deadline")) : null,
         overdue(e, today()) ? h("strong", { class: "overdue" }, tr(" · échéance passée, activation à vérifier", " · deadline passed, activation to be checked")) : null,
       ),
       h("p", { class: "event__title" }, title(e)),
+      e.kind === "target" && e.done_when !== undefined
+        ? h("p", { class: "event__done-when" }, tr("À constater : ", "To be observed: "), pick(e.done_when, e.done_when_en))
+        : null,
       h(
         "p",
         { class: "event__meta" },
@@ -220,37 +192,19 @@ const STEP_TEXT: Readonly<Record<Step["status"], string>> = dict({
   open: ["À arbitrer", "To be decided"],
 });
 
-/** "What comes next": the networks' commitments, then pqcost's own next
- * experiments, kept apart so that an announced date is never read as one of
- * the author's plans, nor the reverse. */
-function nextSection(state: ProtocolState): HTMLElement {
-  const now = today();
-  const netCols = [tr("Qui", "Who"), tr("Étape annoncée", "Announced step"), tr("Échéance", "Deadline"), tr("Ce qu'il faudra constater", "What must be observed"), tr("Source", "Source")] as const;
-  const netRows = timeline(state).targets.map((e) =>
-    h(
-      "tr",
-      { "data-chain": e.chain },
-      h("td", { "data-label": netCols[0] }, h("strong", null, actorName(e)), h("br"), h("span", { class: "chain" }, chainName(e.chain))),
-      h("td", { "data-label": netCols[1] }, e.measures[0] === undefined ? title(e) : h("a", { href: `#m-${e.measures[0]}` }, title(e))),
-      h(
-        "td",
-        { "data-label": netCols[2] },
-        h("time", { datetime: e.date }, capital(eventDate(e))),
-        overdue(e, now) ? h("p", { class: "overdue" }, tr("Échéance passée, activation à vérifier.", "Deadline passed, activation to be checked.")) : null,
-      ),
-      h("td", { "data-label": netCols[3] }, e.done_when === undefined ? "—" : pick(e.done_when, e.done_when_en)),
-      h("td", { "data-label": netCols[4] }, renderClaim(e.status, e.sources, e.retrieved), " ", ...sourceLinks(e.sources)),
-    ),
-  );
-  const ownCols = [tr("Question", "Question"), tr("Statut", "Status"), tr("Date", "Date"), tr("Où vérifier", "Where to check")] as const;
-  const ownRows = state.steps.map((x) =>
+/** The project's own next experiments. The networks' deadlines live in the
+ * timeline, so an announced date is never read as one of the author's plans,
+ * nor the reverse. */
+function stepsTable(state: ProtocolState): HTMLElement {
+  const cols = [tr("Question", "Question"), tr("Statut", "Status"), tr("Date", "Date"), tr("Où vérifier", "Where to check")] as const;
+  const rows = state.steps.map((x) =>
     h(
       "tr",
       { id: `etape-${x.id}` },
-      h("td", { "data-label": ownCols[0] }, pick(x.question, x.question_en)),
+      h("td", { "data-label": cols[0] }, pick(x.question, x.question_en)),
       h(
         "td",
-        { "data-label": ownCols[1] },
+        { "data-label": cols[1] },
         h("span", { class: `step step--${x.status}` }, STEP_TEXT[x.status]),
         h("br"),
         x.reviewed === undefined
@@ -260,85 +214,29 @@ function nextSection(state: ProtocolState): HTMLElement {
       // A published step is dated by its measurements, a planned one by its target.
       h(
         "td",
-        { "data-label": ownCols[2] },
+        { "data-label": cols[2] },
         x.date === undefined ? tr("date ouverte", "open date") : x.status === "available" ? `${tr("mesures du", "measured on")} ${formatDate(x.date)}` : formatDate(x.date),
       ),
-      h("td", { "data-label": ownCols[3] }, ...sourceLinks(x.refs)),
+      h("td", { "data-label": cols[3] }, ...sourceLinks(x.refs)),
     ),
   );
-  const table = (cls: string, cols: readonly string[], rows: HTMLElement[]) =>
-    h("div", { class: "table-wrap" }, h("table", { class: `elsewhere ${cls}` }, h("thead", null, h("tr", null, ...cols.map((t) => h("th", { scope: "col" }, t)))), h("tbody", null, ...rows)));
   return h(
-    "section",
-    { id: "suite", class: "band", "aria-labelledby": "suite-title" },
-    tag(tr("Ce qui vient ensuite", "What comes next")),
-    heading("suite-title", tr("Les prochaines étapes,", "The next steps,"), tr("et comment savoir qu'elles sont franchies.", "and how to tell they are reached.")),
-    h("h3", { id: "suite-reseaux" }, tr("Engagements des réseaux", "Networks' commitments")),
-    h(
-      "p",
-      { class: "intro" },
-      tr(
-        "Des dates que les projets se sont fixées. Elles restent des annonces tant que l'activation n'a pas été constatée sur le réseau principal ; une échéance dépassée est revue dans sa source avant de changer de statut.",
-        "Dates the projects have set themselves. They remain announcements until the activation is observed on the main network; a passed deadline is checked again in its source before its status changes.",
-      ),
-    ),
-    table("next", netCols, netRows),
-    h("h3", { id: "suite-pqcost" }, tr("Nos prochaines expériences", "Our next experiments")),
-    h(
-      "p",
-      { class: "intro" },
-      tr(
-        "Ce que ce projet de recherche mesure ou modélise ensuite. Ce sont les plans de l'auteur, pas des engagements des réseaux.",
-        "What this research project measures or models next. These are the author's plans, not commitments of the networks.",
-      ),
-    ),
-    table("steps", ownCols, ownRows),
-  );
-}
-
-function recentSection(state: ProtocolState): HTMLElement | null {
-  const items = recent(state, RECENT_DAYS);
-  if (items.length === 0) return null;
-  return h(
-    "section",
-    { id: "nouveau", class: "band", "aria-labelledby": "nouveau-title" },
-    tag(tr("Depuis un mois", "Past month")),
-    heading("nouveau-title", tr("Ce qui a bougé", "What moved"), tr(`dans les ${RECENT_DAYS} jours avant le relevé.`, `in the ${RECENT_DAYS} days before the survey.`)),
-    h(
-      "div",
-      { class: "news" },
-      ...items.map((e) =>
-        h(
-          "article",
-          { class: "news__card" },
-          h("p", { class: "news__head" }, h("span", null, chainName(e.chain)), h("time", { datetime: e.date }, formatDate(e.date))),
-          h("h3", null, title(e)),
-          h(
-            "p",
-            { class: "news__sources" },
-            renderClaim(e.status, e.sources, e.retrieved),
-            " ",
-            ...e.sources.flatMap((s, i) => {
-              const label = pick(s.label, s.label_en);
-              return [i > 0 ? " · " : "", s.url === undefined ? label : externalLink(s.url, label)];
-            }),
-          ),
-        ),
-      ),
-    ),
+    "div",
+    { class: "table-wrap" },
+    h("table", { class: "elsewhere steps" }, h("thead", null, h("tr", null, ...cols.map((t) => h("th", { scope: "col" }, t)))), h("tbody", null, ...rows)),
   );
 }
 
 /** The answer to "where does Solana stand?", read off the state: what is live
- * on mainnet (each with its sourced summary), what is built but not
- * activated, and the next announced deadline. Details follow in the matrix. */
-function solanaAnswer(state: ProtocolState, replay: ReplayResult | null): HTMLElement {
+ * on mainnet (each with its sourced summary) and what is built but not
+ * activated. Its next deadline is in the comparison; details follow in the
+ * matrix, then the replay. */
+function solanaAnswer(state: ProtocolState): HTMLElement {
   const solana = state.measures.filter((m) => m.chain === "solana" && !m.gap);
   const live = solana
     .filter((m) => m.level === "production" && m.surface !== "standards")
     .sort((a, b) => (b.since ?? "").localeCompare(a.since ?? ""));
   const built = [...new Set(solana.filter((m) => m.level === "implemented").map((m) => SURFACE_TEXT[m.surface].toLowerCase()))];
-  const next = timeline(state).targets.find((e) => e.chain === "solana");
   const row = (label: string, ...body: Array<Node | string | null>) => [h("dt", null, label), h("dd", null, ...body)];
   return h(
     "dl",
@@ -364,13 +262,6 @@ function solanaAnswer(state: ProtocolState, replay: ReplayResult | null): HTMLEl
       : row(
           tr("Implémenté, pas encore activé", "Implemented, not yet activated"),
           h("p", null, tr(`Dans les clients ou le cluster prototype d'Anza : ${built.join(", ")}.`, `In the clients or Anza's prototype cluster: ${built.join(", ")}.`)),
-        )),
-    ...(replay === null ? [] : row(tr("Avec des signatures post-quantiques", "With post-quantum signatures"), replayAnswer(replay))),
-    ...(next === undefined
-      ? []
-      : row(
-          tr("Prochaine échéance annoncée", "Next announced deadline"),
-          h("p", null, tr(`${capital(eventDate(next))} : `, `${capital(eventDate(next))}: `), next.measures[0] === undefined ? title(next) : h("a", { href: `#m-${next.measures[0]}` }, title(next)), "."),
         )),
   );
 }
@@ -412,7 +303,7 @@ function solanaSection(state: ProtocolState, replay: ReplayResult | null): HTMLE
     { id: "solana", class: "band", "aria-labelledby": "solana-title" },
     tag(tr("Solana, en détail", "Solana, in detail")),
     heading("solana-title", tr("Un réseau en détail : Solana,", "One network in detail: Solana,"), tr("surface par surface.", "surface by surface.")),
-    solanaAnswer(state, replay),
+    solanaAnswer(state),
     h(
       "p",
       { class: "intro" },
@@ -422,6 +313,7 @@ function solanaSection(state: ProtocolState, replay: ReplayResult | null): HTMLE
       ),
     ),
     h("div", { class: "matrix-wrap" }, table),
+    replay === null ? null : replayBlock(replay),
   );
 }
 
@@ -563,15 +455,14 @@ function costTable(sc: Showcase): HTMLElement {
 function showcaseBlock(sc: Showcase, state: ProtocolState): HTMLElement {
   const ins = inputs(sc);
   const measures = citing(state, sc.id);
+  // Folded: the question is the summary, the figures open on demand.
   return h(
-    "article",
+    "details",
     { class: "figure-block", id: `fig-${sc.id}` },
-    h("h3", null, title(sc)),
-    h("p", { class: "question" }, pick(sc.question, sc.question_en)),
+    h("summary", null, h("span", { class: "question" }, pick(sc.question, sc.question_en)), h("span", { class: "figure-block__title" }, title(sc))),
     ins.length === 0 ? null : h("p", { class: "inputs" }, tr("Entrées d'illustration (saisies, ce ne sont pas des paramètres) : ", "Illustrative inputs (entered, not parameters): "), ins.join(" · "), "."),
     costComparison(sc),
     costTable(sc),
-
     h(
       "p",
       { class: "measure__figures" },
@@ -589,14 +480,12 @@ function figuresSection(state: ProtocolState): HTMLElement {
     { id: "chiffres", class: "band", "aria-labelledby": "chiffres-title" },
     tag(tr("Chiffré par le modèle", "Quantified by the model")),
     heading("chiffres-title", tr("Ce que chaque évolution change,", "What each change costs,"), tr("en octets et en transactions.", "in bytes and transactions.")),
-    h("p", { class: "intro" }, tr("Choisissez une question.", "Choose a question.")),
-    h("ol", { class: "questions" }, ...shown.map((s) => h("li", null, h("a", { href: `#fig-${s.id}` }, pick(s.question, s.question_en))))),
     h(
       "p",
       { class: "intro" },
       tr(
-        "Sélectionnez un indicateur pour comparer les variantes. Le badge résume les sources du calcul. Ouvrez le tableau complet pour les consulter valeur par valeur.",
-        "Select a metric to compare variants. The badge summarizes the sources for the comparison. Open the full table for the sources behind each value.",
+        "Ouvrez une question, puis choisissez un indicateur pour comparer les variantes. Le badge résume les sources du calcul ; pour un scénario libre, utilisez le simulateur.",
+        "Open a question, then pick a metric to compare variants. The badge summarizes the sources for the comparison; for a scenario of your own, use the simulator.",
       ),
     ),
     ...shown.map((s) => showcaseBlock(s, state)),
@@ -693,29 +582,35 @@ function elsewhereSection(state: ProtocolState): HTMLElement | null {
       ),
     ),
     comparison(state),
-    h("h3", { id: "ailleurs-detail" }, tr("Le détail, mesure par mesure", "The detail, measure by measure")),
-    h("p", { class: "intro" }, elsewhereIntro(state)),
+    // Folded: the rows above link into it, and opening an anchor unfolds it.
     h(
-      "div",
-      { class: "table-wrap" },
+      "details",
+      { id: "ailleurs-detail", class: "detail-fold" },
+      h("summary", null, tr("Le détail, mesure par mesure", "The detail, measure by measure")),
+      h("p", { class: "intro" }, elsewhereIntro(state)),
       h(
-        "table",
-        { class: "elsewhere" },
-        h("thead", null, h("tr", null, ...cols.map((t) => h("th", { scope: "col" }, t)))),
-        h("tbody", null, ...rows),
+        "div",
+        { class: "table-wrap" },
+        h(
+          "table",
+          { class: "elsewhere" },
+          h("thead", null, h("tr", null, ...cols.map((t) => h("th", { scope: "col" }, t)))),
+          h("tbody", null, ...rows),
+        ),
       ),
     ),
   );
 }
 
-function legend(): HTMLElement {
+/** Method: how to read the badges, then the project's own next experiments. */
+function methodSection(state: ProtocolState): HTMLElement {
   const items = (Object.keys(PROVENANCE_HELP) as Provenance[]).map((p) =>
     h("li", null, h("span", { class: `chip badge--${p}` }, PROVENANCE_LABEL[p]), ` ${PROVENANCE_HELP[p]}`),
   );
   return h(
     "section",
     { id: "methode", class: "band", "aria-labelledby": "methode-title" },
-    tag(tr("Méthode", "Method")),
+    tag(tr("Méthode et suite", "Method and next steps")),
     heading("methode-title", tr("Lire les badges,", "Reading the badges,"), tr("et ce qu'ils garantissent.", "and what they guarantee.")),
     h(
       "ul",
@@ -740,34 +635,20 @@ function legend(): HTMLElement {
         "A displayed figure carries the weakest provenance of the parameters it depends on. No figure is written in the interface: everything comes from the model.",
       ),
     ),
+    h("h3", { id: "suite" }, tr("Nos prochaines expériences", "Our next experiments")),
+    h(
+      "p",
+      { class: "intro" },
+      tr(
+        "Ce que ce projet de recherche mesure ou modélise ensuite. Ce sont les plans de l'auteur, pas des engagements des réseaux (ceux-ci sont dans la chronologie).",
+        "What this research project measures or models next. These are the author's plans, not commitments of the networks (those are in the timeline).",
+      ),
+    ),
+    stepsTable(state),
   );
 }
 
 const pct = (permyriad: number) => `${formatDecimal(percent(permyriad), 1)}${tr(" %", "%")}`;
-
-function findVariant(r: ReplayResult, scheme: string, pk: "carried" | "registered") {
-  return r.variants.find((v) => v.signature.length === 1 && v.signature[0]?.scheme === scheme && v.signature[0]?.pk === pk);
-}
-
-/** One sentence for the Solana answer, read off the replay. */
-function replayAnswer(r: ReplayResult): Node {
-  const falcon = findVariant(r, "falcon-512", "registered");
-  const mldsa = findVariant(r, "ml-dsa-44", "registered");
-  const n = formatInt(r.transactions);
-  return h(
-    "p",
-    null,
-    falcon === undefined || mldsa === undefined
-      ? tr(`Rejeu de ${n} transactions réelles : voir le détail.`, `Replay of ${n} real transactions: see the detail.`)
-      : tr(
-          `Sur ${n} transactions réelles du réseau principal, avec Falcon-512 et une clé enregistrée, ${pct(falcon.all.over_legacy_permyriad)} dépasseraient 1 232 octets et devraient passer au format v1, et ${pct(falcon.all.over_v1_permyriad)} ne tiendraient dans aucun format. Avec ML-DSA-44 : ${pct(mldsa.all.over_legacy_permyriad)} et ${pct(mldsa.all.over_v1_permyriad)}. `,
-          `Out of ${n} real mainnet transactions, with Falcon-512 and a registered key, ${pct(falcon.all.over_legacy_permyriad)} would exceed 1,232 bytes and need the v1 format, and ${pct(falcon.all.over_v1_permyriad)} would fit in no format. With ML-DSA-44: ${pct(mldsa.all.over_legacy_permyriad)} and ${pct(mldsa.all.over_v1_permyriad)}. `,
-        ),
-    h("a", { href: "#reel" }, tr("Le détail du rejeu", "The replay in detail")),
-    " ",
-    renderBadge(badgeModel(replayTrace(r))),
-  );
-}
 
 /** Signature counts: the common ones one by one, the long tail (each under
  * 1 % of the sample) as a single range. */
@@ -844,8 +725,9 @@ function replayChart(r: ReplayResult): HTMLElement {
          "Longer bars mean more oversized transactions. At 100%, none fit the selected format. A registered key is stored once on the account. A carried key travels with every transaction.")));
 }
 
-/** RQ2: real transactions replayed with post-quantum signatures. */
-function replaySection(r: ReplayResult): HTMLElement {
+/** RQ2: real transactions replayed with post-quantum signatures, inside the
+ * Solana section. */
+function replayBlock(r: ReplayResult): HTMLElement {
   const badge = () => renderBadge(badgeModel(replayTrace(r)));
   const cols = [
     tr("Signature de chaque signataire", "Signature of each signer"),
@@ -870,10 +752,9 @@ function replaySection(r: ReplayResult): HTMLElement {
   const votes = r.by_category.find((c) => c.value === "vote");
   const transfers = r.by_category.find((c) => c.value === "transfer")?.permyriad ?? 0;
   return h(
-    "section",
-    { id: "reel", class: "band", "aria-labelledby": "reel-title" },
-    tag(tr("Données réelles", "Real data")),
-    heading("reel-title", tr("Avec les transactions d'aujourd'hui,", "With today's transactions,"), tr("combien ne tiendraient plus ?", "how many would no longer fit?")),
+    "div",
+    { id: "reel", class: "replay-block" },
+    h("h3", null, tr("Avec les transactions d'aujourd'hui, combien ne tiendraient plus ?", "With today's transactions, how many would no longer fit?")),
     h(
       "p",
       { class: "intro" },
@@ -930,20 +811,15 @@ function replaySection(r: ReplayResult): HTMLElement {
 }
 
 export function renderHome(app: HTMLElement, state: ProtocolState, replay: ReplayResult | null = null): void {
-  const news = recentSection(state);
   const others = elsewhereSection(state);
-  // The answer first, then what comes next, the networks compared and Solana
-  // in detail; the news, the replay, the timeline and the figures follow,
-  // each reachable from the contents.
+  // The answer first, then the networks compared and Solana in detail (with
+  // the replay); the timeline holds every date, the figures stay folded.
   app.replaceChildren(
     hero(state),
-    nextSection(state),
     ...(others === null ? [] : [others]),
     solanaSection(state, replay),
-    ...(news === null ? [] : [news]),
-    ...(replay === null ? [] : [replaySection(replay)]),
     timelineSection(state),
     figuresSection(state),
-    legend(),
+    methodSection(state),
   );
 }

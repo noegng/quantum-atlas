@@ -75,9 +75,22 @@ function shell(): void {
   );
 }
 
+/** The home anchor named by the URL, with every folded block around it (or
+ * the block itself) opened so that it can be scrolled to. */
+function revealAnchor(): HTMLElement | null {
+  const id = location.hash.slice(1);
+  const target = id !== "" && !id.startsWith("/") ? document.getElementById(id) : null;
+  for (let d = target?.closest("details") ?? null; d !== null; d = d.parentElement?.closest("details") ?? null) d.open = true;
+  return target;
+}
+
 async function show(app: HTMLElement, core: Core, previous: Route | null): Promise<Route> {
   const r = route();
-  if (r === previous) return r;
+  if (r === previous) {
+    // An in-page link: the browser cannot scroll into a closed block.
+    if (r === "home") revealAnchor()?.scrollIntoView();
+    return r;
+  }
   // The explorer (and its chart library) is loaded only when visited.
   if (r === "explorer") {
     unmountToc();
@@ -102,8 +115,7 @@ async function show(app: HTMLElement, core: Core, previous: Route | null): Promi
   // Anchor targets exist only after rendering. A section address scrolls to
   // its section; otherwise a new page starts at its top, focus on its title,
   // so that a keyboard or screen reader user starts from there.
-  const id = location.hash.slice(1);
-  const target = r === "home" && id !== "" && !id.startsWith("/") ? document.getElementById(id) : null;
+  const target = r === "home" ? revealAnchor() : null;
   if (target !== null) target.scrollIntoView();
   else if (previous !== null) {
     window.scrollTo(0, 0);

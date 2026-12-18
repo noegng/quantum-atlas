@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import * as wasm from "./wasm/pqcost_wasm.js";
 import { makeCore } from "./core";
-import { chainRows, citing, deadlineEnd, elsewhere, furthest, inputs, LEVELS, matrix, nextTarget, overdue, recent, SURFACES, timeline, timelineChains } from "./home-model";
+import { chainRows, citing, deadlineEnd, elsewhere, furthest, inputs, LEVELS, matrix, nextTarget, overdue, SURFACES, timeline, timelineChains } from "./home-model";
 
 wasm.initSync({ module: readFileSync(new URL("./wasm/pqcost_wasm_bg.wasm", import.meta.url)) });
 const state = makeCore(wasm).state();
@@ -63,16 +63,6 @@ test("timeline: steps taken and announced deadlines are kept apart", () => {
   // Solana's phase 1 is a deadline, not a fact.
   expect(t.targets.some((e) => e.chain === "solana" && e.date === "2027-03-31")).toBe(true);
   expect(t.done.some((e) => e.date === "2027-03-31")).toBe(false);
-});
-
-test("recent: steps of the last 30 days before the survey, newest first, no deadline", () => {
-  const r = recent(state, 30);
-  expect(r.length).toBeGreaterThan(0);
-  expect(r.every((e) => e.kind === "done" && e.date <= state.meta.retrieved)).toBe(true);
-  const dates = r.map((e) => e.date);
-  expect(dates).toEqual([...dates].sort().reverse());
-  const old = { ...state, events: [{ ...state.events[0]!, date: "2020-01-01", kind: "done" as const }] };
-  expect(recent(old, 30)).toEqual([]);
 });
 
 test("every chain of the timeline is listed once for the filter", () => {

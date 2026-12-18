@@ -178,13 +178,6 @@ h4 { font: 500 0.975rem/1.35 var(--sans); margin: 0 0 0.2rem; }
 .chain { font: 400 0.75rem/1rem var(--mono); color: var(--ember); }
 
 /* What moved lately: wine panels on cream */
-.news { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem; }
-.news__card { background: var(--wine); color: var(--cream); padding: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; min-height: 11rem; }
-.news__head { margin: 0; display: flex; justify-content: space-between; gap: 1rem; font: 400 0.75rem/1rem var(--mono); color: rgba(253, 227, 212, 0.7); }
-.news__head span { color: var(--flame); }
-.news__card h3 { font-size: 1.125rem; line-height: 1.45; flex: 1; }
-.news__sources { margin: 0; font-size: 0.8125rem; color: rgba(253, 227, 212, 0.7); }
-.news__sources a { color: var(--blush); }
 
 /* ---- Solana matrix ------------------------------------------------------ */
 .matrix-wrap, .table-wrap { overflow-x: auto; }
@@ -244,8 +237,19 @@ section:target { outline: none; }
 .event[hidden] { display: none; }
 
 /* ---- Figures ------------------------------------------------------------ */
-.figure-block { margin: 2.5rem 0 3.5rem; }
-.figure-block h3 { font: 400 1.75rem/1.2 var(--serif); letter-spacing: -0.01em; }
+.figure-block { border-top: 1px solid var(--line); }
+.figure-block:last-of-type { border-bottom: 1px solid var(--line); }
+.figure-block > summary { cursor: pointer; padding: 1.1rem 0; display: flex; flex-direction: column; gap: 0.2rem; }
+.figure-block > summary .question { margin: 0; font: 400 1.375rem/1.3 var(--serif); }
+.figure-block > summary:hover .question { color: var(--ember); }
+.figure-block__title { font: 400 0.75rem/1.25rem var(--mono); color: var(--muted); }
+.figure-block[open] { padding-bottom: 2rem; }
+.detail-fold { margin-top: 1.5rem; border-block: 1px solid var(--line); }
+.detail-fold > summary { cursor: pointer; padding: 1rem 0; font-weight: 550; }
+.detail-fold > summary:hover { color: var(--ember); }
+.replay-block { margin-top: 3rem; }
+.replay-block > h3 { font: 400 1.75rem/1.2 var(--serif); letter-spacing: -0.01em; text-wrap: balance; }
+.event__done-when { font-size: 0.875rem; margin-top: 0.25rem !important; color: var(--blush); }
 .question { margin: 0.35rem 0; color: var(--muted); }
 .inputs { font: 400 0.75rem/1.25rem var(--mono); color: var(--muted); margin: 0.25rem 0 0.75rem; }
 .figures { background: var(--panel); }
@@ -557,16 +561,6 @@ section[tabindex="-1"]:focus, h1[tabindex="-1"]:focus, main:focus { outline: non
 .synthesis li::before { content: ""; position: absolute; left: 0; top: 0.65em; width: 6px; height: 6px; background: var(--flame); }
 .synthesis li + li { margin-top: 0.6rem; }
 .hero a.synthesis__ref { color: var(--blush); font: 400 0.75rem/1 var(--mono); white-space: nowrap; }
-.next-step {
-  max-width: 40rem; margin: 0 0 1.75rem; padding: 0.9rem 1.1rem;
-  background: rgba(61, 1, 3, 0.72); box-shadow: inset 3px 0 0 var(--flame);
-}
-.next-step p { margin: 0; }
-.next-step__label { font: 400 0.75rem/1.2rem var(--mono); color: rgba(255, 255, 255, 0.72); }
-.next-step__list { list-style: none; margin: 0.3rem 0 0; padding: 0; font-size: 1rem; line-height: 1.5; }
-.next-step__list li + li { margin-top: 0.35rem; }
-.next-step__source { margin-top: 0.45rem !important; font: 400 0.75rem/1.3rem var(--mono); color: rgba(255, 255, 255, 0.72); }
-.hero .next-step a { color: var(--blush); }
 .overdue { color: var(--warn); font-weight: 600; }
 .hero .overdue, .band--dark .overdue { color: #fff; }
 .primer { max-width: 40rem; color: rgba(255, 255, 255, 0.86); }
@@ -582,8 +576,6 @@ section[tabindex="-1"]:focus, h1[tabindex="-1"]:focus, main:focus { outline: non
 #suite h3 { margin: 2.5rem 0 0.5rem; }
 .step { font: 400 0.75rem/1rem var(--mono); padding: 0.15rem 0.4rem; background: var(--blush); }
 .step--available { background: var(--spec); color: #fff; }
-.questions { margin: 0 0 1.25rem; padding-left: 1.4rem; max-width: 46rem; font-size: 1.0625rem; line-height: 1.55; }
-.questions li + li { margin-top: 0.3rem; }
 
 /* ---- Validation (FR-31) ---------------------------------------------------- */
 .validation-page { padding-bottom: 4rem; }
@@ -629,10 +621,9 @@ section[tabindex="-1"]:focus, h1[tabindex="-1"]:focus, main:focus { outline: non
 .lang { padding: 2px; border-radius: 2rem; }
 .lang button { border-radius: inherit; }
 .display, main > h1 { text-wrap: balance; }
-.synthesis li, .band .intro, .next-step__list { text-wrap: pretty; }
+.synthesis li, .band .intro { text-wrap: pretty; }
 .hero .kicker { display: flex; align-items: center; gap: 0.75rem; color: var(--blush); }
 .hero .kicker::before { content: ""; width: 2rem; height: 2px; background: var(--flame); }
-.hero .next-step { border-radius: 0 0.75rem 0.75rem 0; }
 .hero .button { border-radius: 2rem; }
 .hero .button--ghost { background-color: rgb(61 1 3 / 55%); }
 .hero .button--ghost:hover { background-color: var(--wine); }
@@ -651,7 +642,6 @@ section[tabindex="-1"]:focus, h1[tabindex="-1"]:focus, main:focus { outline: non
   .hero__copy > *, main > h1, main > .lede { animation: rise 420ms var(--ease) backwards; }
   .hero h1, main > .lede { animation-delay: 50ms; }
   .hero .synthesis { animation-delay: 100ms; }
-  .hero .next-step { animation-delay: 150ms; }
   .hero .actions, .hero .primer { animation-delay: 200ms; }
   .toc[open] nav, .primer[open] p { animation: rise 180ms ease-out; }
   .button { transition: transform 160ms var(--ease), background-color 160ms var(--ease); }
@@ -720,7 +710,6 @@ section[tabindex="-1"]:focus, h1[tabindex="-1"]:focus, main:focus { outline: non
 }
 
 /* Model comparisons share the replay chart's bar treatment. */
-.figure-block h3 { margin-bottom: 0.5rem; text-wrap: balance; }
 .figure-block .question { max-width: 76ch; color: var(--fg); text-wrap: pretty; }
 .figure-block .inputs { margin: 0.75rem 0 1.25rem; }
 .cost-chart, .cost-details { background: var(--panel); border: 1px solid var(--line); }
