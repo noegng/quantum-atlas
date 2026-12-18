@@ -394,7 +394,27 @@ legend { font: 400 0.8125rem/1rem var(--mono); padding: 0 0.25rem; }
 .field { display: block; margin: 0 0 0.6rem; }
 .field__label { display: block; font-size: 0.85rem; font-weight: 500; }
 .field__help { display: block; font-size: 0.75rem; color: var(--muted); }
-select, input { width: 100%; box-sizing: border-box; font: inherit; color: var(--fg); background: #fff; border: 1px solid var(--line); border-radius: 0; padding: 0.35rem 0.45rem; }
+input { width: 100%; box-sizing: border-box; font: inherit; color: var(--fg); background: #fff; border: 1px solid var(--line); border-radius: 0; padding: 0.35rem 0.45rem; }
+/* One select for the whole site: the native arrow is replaced by a drawn
+   chevron at a fixed inset, so every menu aligns the same way in every browser. */
+select {
+  appearance: none; -webkit-appearance: none;
+  width: 100%; min-height: 2.75rem; box-sizing: border-box;
+  padding: 0.55rem 2.6rem 0.55rem 0.85rem;
+  font: inherit; line-height: 1.3; color: var(--fg); text-overflow: ellipsis; cursor: pointer;
+  background-color: #fffaf6;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23440204' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.95rem center;
+  background-size: 0.7rem auto;
+  border: 1px solid var(--line); border-radius: 0.5rem;
+  box-shadow: 0 1px 0 rgba(68, 2, 4, 0.04);
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+select:hover { border-color: rgba(68, 2, 4, 0.34); }
+select:focus-visible { outline: none; border-color: var(--wine); box-shadow: 0 0 0 3px rgba(68, 2, 4, 0.14); }
+select:disabled { opacity: 0.55; cursor: not-allowed; }
+select option { color: var(--wine); background: #fffaf6; }
 /* Radio choices (values switch): the box beside its text, not a full-width input. */
 .choice { display: flex; align-items: baseline; gap: 0.5rem; margin: 0 0 0.45rem; font-size: 0.875rem; cursor: pointer; }
 .choice input { width: auto; margin: 0; padding: 0; flex: none; accent-color: var(--flame); }
@@ -422,7 +442,7 @@ select, input { width: 100%; box-sizing: border-box; font: inherit; color: var(-
 .txfit .badge__sources { color: var(--fg); }
 .txfit .badge--measured { color: var(--blush); }
 .explorer :is(fieldset, .more, .metric, .chart, .txfit) { border-radius: 0.875rem; min-width: 0; }
-.explorer :is(select, input:not([type="radio"])) { border-radius: 0.5rem; padding: 0.55rem; }
+.explorer input:not([type="radio"]) { border-radius: 0.5rem; padding: 0.55rem; }
 .explorer .field__label { margin-bottom: 0.25rem; }
 .explorer .field__help { margin-top: 0.25rem; }
 .explorer .ask__controls { padding: 1rem 1.25rem; }
@@ -438,7 +458,7 @@ select, input { width: 100%; box-sizing: border-box; font: inherit; color: var(-
   main:has(.explorer) > .lede { margin-block: 0.5rem 1rem; font-size: 0.9375rem; }
   .explorer .ask__controls { padding: 0.5rem 0.75rem 0; }
   .explorer .field__label { margin-bottom: 0; }
-  .explorer .ask__controls select { padding: 0.35rem; }
+  .explorer .ask__controls select { min-height: 2.5rem; padding-block: 0.4rem; }
   .txfit h2 { margin-bottom: 0.3rem; }
   .txfit__verdicts li { font-size: 0.8125rem; gap: 0.4rem; padding-block: 0.45rem; }
   .txfit__verdicts .tx-format { font-family: var(--sans); }
@@ -720,12 +740,7 @@ section[tabindex="-1"]:focus, h1[tabindex="-1"]:focus, main:focus { outline: non
 .cost-chart { padding: clamp(1rem, 3vw, 2rem); border-radius: 1rem 1rem 0 0; }
 .cost-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
 .cost-controls label { font-weight: 600; }
-.cost-controls select {
-  width: auto; max-width: 100%; min-width: 0; font: 500 0.9375rem var(--sans); padding: 0.75rem;
-  color: var(--wine); background-color: #fffaf6; border: 1px solid var(--line); border-radius: 0.6rem; cursor: pointer;
-}
-.cost-controls select:hover { border-color: var(--soft); }
-.cost-controls select:focus-visible { outline-color: var(--wine-deep); }
+.cost-controls select { width: auto; max-width: 100%; min-width: 0; font: 500 0.9375rem var(--sans); }
 .cost-current { display: none; }
 .cost-source { margin-left: auto; max-width: 100%; }
 .cost-rows { list-style: none; padding: 0; margin: 1.25rem 0 0; }
