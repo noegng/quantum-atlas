@@ -15,7 +15,12 @@ if [[ "$have" != "$want" ]]; then
   exit 1
 fi
 
+# Resolve Cargo's effective output directory, including .cargo/config.toml
+# and CARGO_TARGET_DIR. Node is already required by the dashboard.
+target_dir=$(cargo metadata --locked --format-version 1 --no-deps |
+  node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).target_directory')
+
 cargo build --locked -p pqcost-wasm --target wasm32-unknown-unknown --release
 wasm-bindgen --target web --out-dir web/src/wasm \
-  target/wasm32-unknown-unknown/release/pqcost_wasm.wasm
+  "$target_dir/wasm32-unknown-unknown/release/pqcost_wasm.wasm"
 ls -l web/src/wasm/pqcost_wasm_bg.wasm
