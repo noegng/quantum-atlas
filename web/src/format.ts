@@ -81,6 +81,6 @@ export function formatFactor(permille: Int): string {
 export function formatDeviation(permille: Int): string {
   const n = Number(permille) / 10;
   const sign = n > 0 ? "+" : n < 0 ? "−" : "";
-  const space = tr(" ", "");
+  const space = tr("\u00a0", "");
   return `${sign}${nf(Math.abs(n) < 10 ? 1 : 0).format(Math.abs(n))}${space}%`;
 }

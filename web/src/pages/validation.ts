@@ -66,7 +66,7 @@ function timesTable(v: Validation, label: (id: string) => string): HTMLElement {
           "td",
           { "data-label": cols[2] },
           formatNs(g.measured),
-          g.measured_ci95 === undefined ? null : h("span", { class: "ci" }, ` [${formatNs(g.measured_ci95[0])} ; ${formatNs(g.measured_ci95[1])}]`),
+          g.measured_ci95 === undefined ? null : h("span", { class: "ci" }, ` [${formatNs(g.measured_ci95[0])}${tr(" ; ", " ; ")}${formatNs(g.measured_ci95[1])}]`),
           " ",
           measuredBadge(g),
         ),
@@ -184,7 +184,7 @@ function runFacts(v: Validation): HTMLElement {
       "li",
       null,
       tr("Jeux de paramètres mesurés (tels que le banc les décrit, en anglais) : ", "Parameter sets measured (as the bench describes them): "),
-      v.runs.map((r) => r.parameter_set ?? r.scheme).join(" ; "),
+      v.runs.map((r) => r.parameter_set ?? r.scheme).join(tr(" ; ", " ; ")),
       ".",
     ),
     h(
@@ -252,7 +252,7 @@ function aggModelCell(r: AggRow): Array<Node | string> {
   const m = r.model;
   if (m === undefined) return [tr("pas de valeur dans le modèle", "no value in the model")];
   // One format for every row: the deviation, in per cent.
-  const gap = m.deviation_permille === undefined ? "" : ` ; ${tr("mesuré", "measured")} ${formatDeviation(m.deviation_permille)}`;
+  const gap = m.deviation_permille === undefined ? "" : `${tr(" ; mesuré", " ; measured")} ${formatDeviation(m.deviation_permille)}`;
   return [formatBytes(m.bytes, "compact"), " ", renderBadge(badgeModel(m.trace)), h("span", { class: "ci" }, ` (${basisText(m.basis)}${gap})`)];
 }
 

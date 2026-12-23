@@ -74,5 +74,5 @@ test("parameter notes have English translations and retain their French original
   } finally {
     setLang("fr");
   }
-  for (const note of notes) expect(parameterNote(note)).toBe(note);
+  for (const note of notes) expect(parameterNote(note).replaceAll("\u00a0", " ")).toBe(note);
 });

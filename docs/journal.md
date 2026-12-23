@@ -800,3 +800,8 @@ Le projet prend le nom de Quantum Atlas. Le dépôt devient [quantum-atlas](http
 - `check-rendered.mjs` reste : il contrôle que tout est présent. Le nouveau script contrôle qu'on peut l'atteindre et le lire. Il dure environ 5 s et tourne en CI avant la publication, sans dépendance nouvelle.
 - Essai du contrôle sur cinq fautes, toutes signalées : section `#suite` retirée (la faute du 18 décembre), préparation présentée comme active, verdict de taille inversé, voile invisible sur la page, temps mesuré faux.
 - Le skill `verify` dit quoi lancer, quoi regarder et ce qui reste à Noé (VoiceOver, clavier, clarté pour un vrai lecteur).
+
+## 2026-12-23 — Signes de ponctuation seuls en début de ligne
+
+- Sur téléphone, des « ? » et des « ; » passaient seuls à la ligne : l'espace qui les précède était ordinaire. `tr()` et `pick()` la rendent insécable pour tout texte français (`french()` dans `web/src/i18n.ts`) ; les textes de `params/` restent écrits normalement.
+- `check-rendered.mjs` refuse maintenant une espace ordinaire avant « ? ! ; : % » et dans les guillemets, sur les trois pages. Avant correction complète, il en trouvait 1 306 sur l'accueil et 190 sur la page des mesures.

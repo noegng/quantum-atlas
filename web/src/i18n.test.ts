@@ -18,3 +18,14 @@ test("French by default; tr, pick and dict follow the chosen language", () => {
     setLang("fr");
   }
 });
+
+test("French punctuation never starts a line alone; English is left as is", () => {
+  expect(tr("Quel « message » ? 5 % : oui ; non !", "")).toBe("Quel «\u00a0message\u00a0»\u00a0? 5\u00a0%\u00a0: oui\u00a0; non\u00a0!");
+  expect(pick("Pourquoi ?", undefined)).toBe("Pourquoi\u00a0?");
+  setLang("en");
+  try {
+    expect(tr("", "a : b")).toBe("a : b");
+  } finally {
+    setLang("fr");
+  }
+});

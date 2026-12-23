@@ -548,7 +548,7 @@ function elsewhereIntro(state: ProtocolState): string {
   const plural = pending.length > 1 ? "s" : "";
   const list = pending.map((m) => `${chainName(m.chain)}, ${title(m)}`);
   return tr(
-    `Relu dans les annonces et notes de version des projets, sauf ${pending.length} mesure${plural} encore « à vérifier » : ${list.join(" ; ")}.`,
+    `Relu dans les annonces et notes de version des projets, sauf ${pending.length} mesure${plural} encore « à vérifier » : ${list.join(tr(" ; ", " ; "))}.`,
     `Read in the projects' announcements and release notes, except ${pending.length} measure${plural} still “to verify”: ${list.join("; ")}.`,
   );
 }

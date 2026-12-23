@@ -54,8 +54,8 @@ test("durations, factors and deviations", () => {
   expect(formatNs(555_815_300)).toBe("555,8 ms");
   expect(formatFactor(250)).toBe("0,25×");
   expect(formatFactor(2672)).toBe("2,67×");
-  expect(formatDeviation(-26)).toBe("−2,6 %");
-  expect(formatDeviation(1672)).toBe("+167 %");
+  expect(formatDeviation(-26)).toBe("−2,6\u00a0%");
+  expect(formatDeviation(1672)).toBe("+167\u00a0%");
   setLang("en");
   expect(formatNs(38_963)).toBe("39.0 µs");
   expect(formatDeviation(-26)).toBe("−2.6%");

@@ -113,7 +113,7 @@ try {
     // Every figure of the section: the table cells, and the lines of the
     // list that carry a share (the method line has none).
     ...(() => {
-      const figures = [...document.querySelectorAll('#reel tbody td'), ...[...document.querySelectorAll('.replay__facts li')].filter(e => /\\d ?%/.test(e.textContent))];
+      const figures = [...document.querySelectorAll('#reel tbody td'), ...[...document.querySelectorAll('.replay__facts li')].filter(e => /\\d\\s?%/.test(e.textContent))];
       return { cells: figures.length, measured: figures.filter(e => e.querySelector('.badge--measured')).length };
     })(),
     answer: document.querySelector('.answer a[href="#reel"]') !== null,
@@ -133,7 +133,7 @@ try {
       root.querySelector('[value="legacy"]').click();
       const legacy = matches(1);
       const warnings = [...root.querySelectorAll("ol li")].every(row => {
-        const full = row.querySelector("strong").textContent === "100 %";
+        const full = row.querySelector("strong").textContent === "100\\u00a0%";
         return full === (row.querySelector(".overflow-verdict").textContent === "Limite dépassée");
       });
       const note = root.querySelector(".overflow-chart__description");
@@ -412,6 +412,15 @@ try {
       })
     )])`);
     check(!leaks.length, `${locale} / ${page} : langue des textes et détails (${leaks.join(", ")})`);
+    if (locale !== "fr") return;
+    // A plain space there lets « ? » or « ; » start a line alone on a phone.
+    const breaks = evalJson(`JSON.stringify([...document.querySelectorAll("main, .toc, header, footer")].flatMap(root => {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const found = [];
+      while (walker.nextNode()) found.push(...(walker.currentNode.data.match(/.{0,20}(?: [?!;:»%]|« ).{0,10}/g) ?? []));
+      return found;
+    }))`);
+    check(!breaks.length, `fr / ${page} : espaces insécables${breaks.length ? ` (${breaks.length} oubliées : ${breaks.slice(0, 8).join(" | ")} ; passer le texte par tr(), pick() ou french() de i18n.ts)` : ""}`);
   };
   checkLocale("fr", "validation");
   const benchSwitch = evalJs(`(() => {
