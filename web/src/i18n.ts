@@ -30,11 +30,15 @@ export function setLang(l: Lang): void {
   if (typeof document !== "undefined") document.documentElement.lang = l;
 }
 
+/** French puts a space before « ? ; : » and inside « »: made non-breaking
+ * here, so that no sign starts a line alone and no text has to think of it. */
+export const french = (text: string): string => text.replace(/ (?=[?!;:»%])|(?<=«) /g, "\u00a0");
+
 /** The French or English text, by the current language. */
-export const tr = (fr: string, en: string): string => (current === "en" ? en : fr);
+export const tr = (fr: string, en: string): string => (current === "en" ? en : french(fr));
 
 /** A text of the core's data: its English field when present and asked for. */
-export const pick = (fr: string, en: string | undefined): string => (current === "en" && en !== undefined && en !== "" ? en : fr);
+export const pick = (fr: string, en: string | undefined): string => (current === "en" && en !== undefined && en !== "" ? en : french(fr));
 
 /** A record whose values follow the current language at each read. */
 export function dict<K extends string>(entries: Record<K, readonly [string, string]>): Readonly<Record<K, string>> {

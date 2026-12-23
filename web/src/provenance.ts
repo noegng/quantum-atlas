@@ -3,7 +3,7 @@
 
 import { formatBytes, formatInt } from "./format";
 import englishNotes from "./notes-en.json";
-import { dict, lang, pick, tr } from "./i18n";
+import { dict, french, lang, pick, tr } from "./i18n";
 import { repoFile } from "./measured-model";
 import type { ClaimStatus, Param, Provenance, SourceRef, Trace } from "./types";
 
@@ -19,7 +19,7 @@ export const PROVENANCE_LABEL = dict({
 const translations: Readonly<Record<string, string>> = englishNotes;
 
 export function parameterNote(note: string): string {
-  if (lang() === "fr") return note;
+  if (lang() === "fr") return french(note);
   if (Object.hasOwn(translations, note)) return translations[note]!;
   // Benchmark notes include sample counts, timings and build identifiers.
   return note

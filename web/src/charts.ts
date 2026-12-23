@@ -110,7 +110,7 @@ export function saturationChart(rows: SatRow[], width: number): HTMLElement {
   const narrow = width < 560;
   // Short scheme names; an unknown CPU cost is part of the row label, so it
   // never overlaps the dots.
-  const rowLabel = (d: string) => `${d.replace(/ \(.*\)$/, "")}${unknownCpu.has(d) ? " · CPU ?" : ""}`;
+  const rowLabel = (d: string) => `${d.replace(/ \(.*\)$/, "")}${unknownCpu.has(d) ? tr(" · CPU ?", " · CPU ?") : ""}`;
   const chart = Plot.plot({
     ...base(width),
     height: 40 + schemes.length * 44,
