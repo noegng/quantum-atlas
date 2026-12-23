@@ -35,6 +35,12 @@ jobs:
         working-directory: web
       - run: npm run build
         working-directory: web
+      # The rendered pages, in a real browser: no section disappears unnoticed.
+      - run: |
+          npm install -g agent-browser@0.45.0
+          agent-browser install --with-deps
+      - run: node scripts/check-rendered.mjs
+        working-directory: web
       # GitHub Pages: the checked build of main, nothing else.
       - if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         uses: actions/upload-pages-artifact@v3

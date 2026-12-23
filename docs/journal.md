@@ -783,5 +783,6 @@ Le projet prend le nom de Quantum Atlas. Le dépôt devient [quantum-atlas](http
 ## 2026-12-23 — Retour des « prochaines étapes » sur l'accueil
 
 - La section `#suite` avait été retirée par erreur le 18 décembre (`c4f9094`) : les engagements des réseaux avaient disparu et nos expériences étaient au bas de la méthode. Noé confirme que ce n'était pas voulu. Les deux tableaux reviennent juste après le bilan, comme le demande le PRD du site (A1, A3).
-- `check-rendered.mjs` signalait ce retrait, mais il n'est pas lancé en CI. Il compare maintenant chaque indicateur de coût à sa colonne par son nom, car le menu ne propose plus les marges (`4009f40`).
-- Restent deux contrôles en échec, issus du même commit `c4f9094` : les cartes « Ce qui a bougé » et le rejeu cité dans la réponse Solana. À trancher par Noé.
+- `check-rendered.mjs` signalait ce retrait, mais il n'était pas lancé en CI. Il compare maintenant chaque indicateur de coût à sa colonne par son nom, car le menu ne propose plus les marges (`4009f40`).
+- La réponse Solana cite de nouveau le rejeu des transactions réelles. Les cartes « Ce qui a bougé » restent retirées, sur décision de Noé : la chronologie dit déjà la même chose. Leur contrôle est supprimé avec elles.
+- Le contrôle d'affichage tourne maintenant en CI, avant la publication. Outil ajouté, en CI seulement : `agent-browser` 0.45.0, déjà utilisé en local par ce script.

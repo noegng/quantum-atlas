@@ -279,10 +279,10 @@ function nextSection(state: ProtocolState): HTMLElement {
 }
 
 /** The answer to "where does Solana stand?", read off the state: what is live
- * on mainnet (each with its sourced summary) and what is built but not
- * activated. Its next deadline is in the comparison; details follow in the
+ * on mainnet (each with its sourced summary), what is built but not
+ * activated, and what the replay shows. Its next deadline is in the comparison; details follow in the
  * matrix, then the replay. */
-function solanaAnswer(state: ProtocolState): HTMLElement {
+function solanaAnswer(state: ProtocolState, replay: ReplayResult | null): HTMLElement {
   const solana = state.measures.filter((m) => m.chain === "solana" && !m.gap);
   const live = solana
     .filter((m) => m.level === "production" && m.surface !== "standards")
@@ -314,6 +314,7 @@ function solanaAnswer(state: ProtocolState): HTMLElement {
           tr("Implémenté, pas encore activé", "Implemented, not yet activated"),
           h("p", null, tr(`Dans les clients ou le cluster prototype d'Anza : ${built.join(", ")}.`, `In the clients or Anza's prototype cluster: ${built.join(", ")}.`)),
         )),
+    ...(replay === null ? [] : row(tr("Avec des signatures post-quantiques", "With post-quantum signatures"), replayAnswer(replay))),
   );
 }
 
@@ -354,7 +355,7 @@ function solanaSection(state: ProtocolState, replay: ReplayResult | null): HTMLE
     { id: "solana", class: "band", "aria-labelledby": "solana-title" },
     tag(tr("Solana, en détail", "Solana, in detail")),
     heading("solana-title", tr("Un réseau en détail : Solana,", "One network in detail: Solana,"), tr("surface par surface.", "surface by surface.")),
-    solanaAnswer(state),
+    solanaAnswer(state, replay),
     h(
       "p",
       { class: "intro" },
@@ -688,6 +689,30 @@ function methodSection(): HTMLElement {
 }
 
 const pct = (permyriad: number) => `${formatDecimal(percent(permyriad), 1)}${tr(" %", "%")}`;
+
+function findVariant(r: ReplayResult, scheme: string, pk: "carried" | "registered") {
+  return r.variants.find((v) => v.signature.length === 1 && v.signature[0]?.scheme === scheme && v.signature[0]?.pk === pk);
+}
+
+/** One sentence for the Solana answer, read off the replay. */
+function replayAnswer(r: ReplayResult): Node {
+  const falcon = findVariant(r, "falcon-512", "registered");
+  const mldsa = findVariant(r, "ml-dsa-44", "registered");
+  const n = formatInt(r.transactions);
+  return h(
+    "p",
+    null,
+    falcon === undefined || mldsa === undefined
+      ? tr(`Rejeu de ${n} transactions réelles : voir le détail.`, `Replay of ${n} real transactions: see the detail.`)
+      : tr(
+          `Sur ${n} transactions réelles du réseau principal, avec Falcon-512 et une clé enregistrée, ${pct(falcon.all.over_legacy_permyriad)} dépasseraient 1 232 octets et devraient passer au format v1, et ${pct(falcon.all.over_v1_permyriad)} ne tiendraient dans aucun format. Avec ML-DSA-44 : ${pct(mldsa.all.over_legacy_permyriad)} et ${pct(mldsa.all.over_v1_permyriad)}. `,
+          `Out of ${n} real mainnet transactions, with Falcon-512 and a registered key, ${pct(falcon.all.over_legacy_permyriad)} would exceed 1,232 bytes and need the v1 format, and ${pct(falcon.all.over_v1_permyriad)} would fit in no format. With ML-DSA-44: ${pct(mldsa.all.over_legacy_permyriad)} and ${pct(mldsa.all.over_v1_permyriad)}. `,
+        ),
+    h("a", { href: "#reel" }, tr("Le détail du rejeu", "The replay in detail")),
+    " ",
+    renderBadge(badgeModel(replayTrace(r))),
+  );
+}
 
 /** Signature counts: the common ones one by one, the long tail (each under
  * 1 % of the sample) as a single range. */

@@ -130,3 +130,4 @@ Quand Noé corrige un agent, corriger la faute **et** empêcher qu'elle revienne
 | Le dashboard passe par `core.ts` (§2.3) | `scripts/rules.test.mjs` |
 | Aucune requête vers un tiers (§6) | politique de sécurité de `web/index.html`, `scripts/rules.test.mjs` |
 | Modèle explicite par sous-agent (§7) | `scripts/rules.test.mjs` |
+| Sections, badges et valeurs présents sur les pages affichées (§6) | `web/scripts/check-rendered.mjs` |
