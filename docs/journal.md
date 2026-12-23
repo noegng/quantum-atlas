@@ -786,3 +786,10 @@ Le projet prend le nom de Quantum Atlas. Le dépôt devient [quantum-atlas](http
 - `check-rendered.mjs` signalait ce retrait, mais il n'était pas lancé en CI. Il compare maintenant chaque indicateur de coût à sa colonne par son nom, car le menu ne propose plus les marges (`4009f40`).
 - La réponse Solana cite de nouveau le rejeu des transactions réelles. Les cartes « Ce qui a bougé » restent retirées, sur décision de Noé : la chronologie dit déjà la même chose. Leur contrôle est supprimé avec elles.
 - Le contrôle d'affichage tourne maintenant en CI, avant la publication. Outil ajouté, en CI seulement : `agent-browser` 0.45.0, déjà utilisé en local par ce script.
+
+## 2026-12-23 — Preuves Falcon altérées : refus au lieu d'un arrêt brutal
+
+- Le test `pqagg` échouait au hasard (« capacity overflow ») : `aggregate-falcon-rs` réservait la mémoire annoncée par la preuve avant de la contrôler. Une preuve altérée pouvait donc arrêter le programme.
+- Correction proposée à l'auteur : [PR #1](https://github.com/partylikeits1983/aggregate-falcon-rs/pull/1). En attendant, `pqagg` utilise notre copie, `noegng/aggregate-falcon-rs` `9bd3340` : `c2e8e86` plus cette seule correction du décodage. À la fusion, revenir au dépôt d'origine.
+- La création des preuves ne change pas. Les mesures publiées gardent leur commit d'origine, `c2e8e86`.
+- Contrôle ajouté : la bibliothèque inscrite dans les mesures doit être celle épinglée dans `Cargo.toml`.
