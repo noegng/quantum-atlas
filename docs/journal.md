@@ -793,3 +793,10 @@ Le projet prend le nom de Quantum Atlas. Le dépôt devient [quantum-atlas](http
 - Correction proposée à l'auteur : [PR #1](https://github.com/partylikeits1983/aggregate-falcon-rs/pull/1). En attendant, `pqagg` utilise notre copie, `noegng/aggregate-falcon-rs` `9bd3340` : `c2e8e86` plus cette seule correction du décodage. À la fusion, revenir au dépôt d'origine.
 - La création des preuves ne change pas. Les mesures publiées gardent leur commit d'origine, `c2e8e86`.
 - Contrôle ajouté : la bibliothèque inscrite dans les mesures doit être celle épinglée dans `Cargo.toml`.
+
+## 2026-12-23 — Vérifier le site comme un visiteur
+
+- `web/scripts/check-visitor.mjs` accomplit les quatre tâches de `docs/site-test-protocole.md` avec de vrais clics : Solana et sa prochaine étape, un autre réseau et sa source, Falcon dans une transaction, un temps mesuré et sa limite. Il ne lit que ce qui est visible et non recouvert. Les réponses attendues viennent de `params/`, de `data/measured/` et des scénarios du cœur.
+- `check-rendered.mjs` reste : il contrôle que tout est présent. Le nouveau script contrôle qu'on peut l'atteindre et le lire. Il dure environ 5 s et tourne en CI avant la publication, sans dépendance nouvelle.
+- Essai du contrôle sur cinq fautes, toutes signalées : section `#suite` retirée (la faute du 18 décembre), préparation présentée comme active, verdict de taille inversé, voile invisible sur la page, temps mesuré faux.
+- Le skill `verify` dit quoi lancer, quoi regarder et ce qui reste à Noé (VoiceOver, clavier, clarté pour un vrai lecteur).

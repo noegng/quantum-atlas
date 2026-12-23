@@ -41,6 +41,9 @@ jobs:
           agent-browser install --with-deps
       - run: node scripts/check-rendered.mjs
         working-directory: web
+      # The four tasks of docs/site-test-protocole.md, with real clicks.
+      - run: node scripts/check-visitor.mjs
+        working-directory: web
       # GitHub Pages: the checked build of main, nothing else.
       - if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         uses: actions/upload-pages-artifact@v3

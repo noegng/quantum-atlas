@@ -131,3 +131,4 @@ Quand Noé corrige un agent, corriger la faute **et** empêcher qu'elle revienne
 | Aucune requête vers un tiers (§6) | politique de sécurité de `web/index.html`, `scripts/rules.test.mjs` |
 | Modèle explicite par sous-agent (§7) | `scripts/rules.test.mjs` |
 | Sections, badges et valeurs présents sur les pages affichées (§6) | `web/scripts/check-rendered.mjs` |
+| Un visiteur trouve et lit les réponses (`docs/site-test-protocole.md`) | `web/scripts/check-visitor.mjs`, skill `verify` |
