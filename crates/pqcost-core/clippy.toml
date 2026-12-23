@@ -1,0 +1,28 @@
+# The model stays pure (CLAUDE.md §4). `std::time` and threads compile for
+# wasm32-unknown-unknown but panic there, so the WASM build does not catch them.
+# This file replaces the root clippy.toml for this crate: keep the two lines below.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+
+disallowed-types = [
+  { path = "std::time::Instant", reason = "no clock in the model: take the duration as an input" },
+  { path = "std::time::SystemTime", reason = "no clock in the model: take the date as an input" },
+  { path = "std::fs::File", reason = "no I/O in the model: embed the file with include_str! or take its text as an input" },
+  { path = "std::net::TcpStream", reason = "no network in the model: collect the data in solana-replay" },
+  { path = "std::net::UdpSocket", reason = "no network in the model: collect the data in solana-replay" },
+]
+disallowed-methods = [
+  { path = "std::fs::read", reason = "no I/O in the model: embed the file with include_bytes! or take its bytes as an input" },
+  { path = "std::fs::read_to_string", reason = "no I/O in the model: embed the file with include_str! or take its text as an input" },
+  { path = "std::fs::read_dir", reason = "no I/O in the model: list the files in the caller" },
+  { path = "std::fs::write", reason = "no I/O in the model: return the value and let the caller write it" },
+  { path = "std::env::var", reason = "no environment in the model: take the value as an input" },
+  { path = "std::thread::spawn", reason = "no threads in the model: they panic in WASM" },
+  { path = "std::thread::scope", reason = "no threads in the model: they panic in WASM" },
+  { path = "std::thread::sleep", reason = "no threads in the model: it panics in WASM" },
+]
+disallowed-macros = [
+  { path = "std::println", reason = "no output in the model: return the value" },
+  { path = "std::eprintln", reason = "no output in the model: return an Error" },
+  { path = "std::dbg", reason = "debug output left in the model" },
+]

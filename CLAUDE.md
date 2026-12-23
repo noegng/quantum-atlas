@@ -116,3 +116,18 @@ quantum-atlas/
 - `cargo fmt`, `clippy` propres ; WASM compile ; dashboard build sans erreur.
 - Aucun paramètre sans provenance ; les `to_verify` restants sont listés dans le journal.
 - Passage du `verifier` consigné dans `docs/journal.md`.
+
+## 12. Règles et contrôles
+
+Quand Noé corrige un agent, corriger la faute **et** empêcher qu'elle revienne, au plus haut niveau possible : architecture, puis types, puis lint ou `scripts/rules.test.mjs` avec un message qui donne la solution, puis test. Une consigne écrite seulement s'il faut du jugement. Montrer que le contrôle échoue sur la vraie faute avant de le livrer.
+
+| Règle | Contrôle |
+|---|---|
+| Cœur sans E/S, horloge ni threads (§4) | `crates/pqcost-core/clippy.toml` |
+| Pas de `unsafe`, `unwrap()` ni `expect()` (§4) | lints du workspace dans `Cargo.toml` |
+| Dépendances figées et justifiées au journal (§4) | `scripts/rules.test.mjs` |
+| Paramètres avec provenance, source, date (§2.1, §2.2) | `pqcost-core::provenance` et ses tests |
+| Le dashboard passe par `core.ts` (§2.3) | `scripts/rules.test.mjs` |
+| Aucune requête vers un tiers (§6) | politique de sécurité de `web/index.html`, `scripts/rules.test.mjs` |
+| Modèle explicite par sous-agent (§7) | `scripts/rules.test.mjs` |
+| Sections, badges et valeurs présents sur les pages affichées (§6) | `web/scripts/check-rendered.mjs` |

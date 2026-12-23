@@ -1,8 +1,7 @@
 // Home page: the state of the protocols (FR-15 to FR-18, FR-72). The dated
-// summary first, then the networks compared, Solana in detail with the
-// replay, the single dated timeline, the model figures that size each change
-// (folded), and the method with the project's next steps. Each fact appears
-// in one place; the other sections link to it. No number is computed here.
+// summary first, then the next steps, the networks compared, Solana in detail
+// with the replay, the dated timeline, the model figures that size each change
+// (folded), and the method. No number is computed here.
 
 import { sizeBar } from "../size-bar";
 import { externalLink, h } from "../dom";
@@ -73,7 +72,7 @@ function measureCard(m: Measure, state: ProtocolState): HTMLElement {
 }
 
 /** The page opens on its answer: the dated summary, each sentence tied to
- * its measure. The deadlines are in the comparison and the timeline. The
+ * its measure. The deadlines follow in the next section. The
  * primer on signatures and a short lexicon wait behind a disclosure. */
 function hero(state: ProtocolState): HTMLElement {
   const syn = state.synthesis;
@@ -103,7 +102,7 @@ function hero(state: ProtocolState): HTMLElement {
         { class: "actions" },
         h("a", { class: "button button--solid", href: "#ailleurs" }, tr("Comparer les réseaux", "Compare the networks")),
         h("a", { class: "button button--ghost", href: "#solana" }, tr("Solana en détail", "Solana in detail")),
-        h("a", { class: "button button--ghost", href: "#chronologie" }, tr("Échéances", "Deadlines")),
+        h("a", { class: "button button--ghost", href: "#suite" }, tr("Échéances", "Deadlines")),
       ),
       primer(),
     ),
@@ -192,9 +191,7 @@ const STEP_TEXT: Readonly<Record<Step["status"], string>> = dict({
   open: ["À arbitrer", "To be decided"],
 });
 
-/** The project's own next experiments. The networks' deadlines live in the
- * timeline, so an announced date is never read as one of the author's plans,
- * nor the reverse. */
+/** The project's own next experiments. */
 function stepsTable(state: ProtocolState): HTMLElement {
   const cols = [tr("Question", "Question"), tr("Statut", "Status"), tr("Date", "Date"), tr("Où vérifier", "Where to check")] as const;
   const rows = state.steps.map((x) =>
@@ -227,11 +224,65 @@ function stepsTable(state: ProtocolState): HTMLElement {
   );
 }
 
+/** "What comes next": the networks' commitments, then the project's own next
+ * experiments, kept apart so that an announced date is never read as one of
+ * the author's plans, nor the reverse. */
+function nextSection(state: ProtocolState): HTMLElement {
+  const now = today();
+  const cols = [tr("Qui", "Who"), tr("Étape annoncée", "Announced step"), tr("Échéance", "Deadline"), tr("Ce qu'il faudra constater", "What must be observed"), tr("Source", "Source")] as const;
+  const rows = timeline(state).targets.map((e) =>
+    h(
+      "tr",
+      { "data-chain": e.chain },
+      h("td", { "data-label": cols[0] }, h("strong", null, actorName(e)), h("br"), h("span", { class: "chain" }, chainName(e.chain))),
+      h("td", { "data-label": cols[1] }, e.measures[0] === undefined ? title(e) : h("a", { href: `#m-${e.measures[0]}` }, title(e))),
+      h(
+        "td",
+        { "data-label": cols[2] },
+        h("time", { datetime: e.date }, capital(eventDate(e))),
+        overdue(e, now) ? h("p", { class: "overdue" }, tr("Échéance passée, activation à vérifier.", "Deadline passed, activation to be checked.")) : null,
+      ),
+      h("td", { "data-label": cols[3] }, e.done_when === undefined ? "—" : pick(e.done_when, e.done_when_en)),
+      h("td", { "data-label": cols[4] }, renderClaim(e.status, e.sources, e.retrieved), " ", ...sourceLinks(e.sources)),
+    ),
+  );
+  return h(
+    "section",
+    { id: "suite", class: "band", "aria-labelledby": "suite-title" },
+    tag(tr("Ce qui vient ensuite", "What comes next")),
+    heading("suite-title", tr("Les prochaines étapes,", "The next steps,"), tr("et comment savoir qu'elles sont franchies.", "and how to tell they are reached.")),
+    h("h3", { id: "suite-reseaux" }, tr("Engagements des réseaux", "Networks' commitments")),
+    h(
+      "p",
+      { class: "intro" },
+      tr(
+        "Des dates que les projets se sont fixées. Elles restent des annonces tant que l'activation n'a pas été constatée sur le réseau principal ; une échéance dépassée est revue dans sa source avant de changer de statut.",
+        "Dates the projects have set themselves. They remain announcements until the activation is observed on the main network; a passed deadline is checked again in its source before its status changes.",
+      ),
+    ),
+    h(
+      "div",
+      { class: "table-wrap" },
+      h("table", { class: "elsewhere next" }, h("thead", null, h("tr", null, ...cols.map((t) => h("th", { scope: "col" }, t)))), h("tbody", null, ...rows)),
+    ),
+    h("h3", { id: "suite-pqcost" }, tr("Nos prochaines expériences", "Our next experiments")),
+    h(
+      "p",
+      { class: "intro" },
+      tr(
+        "Ce que ce projet de recherche mesure ou modélise ensuite. Ce sont les plans de l'auteur, pas des engagements des réseaux.",
+        "What this research project measures or models next. These are the author's plans, not commitments of the networks.",
+      ),
+    ),
+    stepsTable(state),
+  );
+}
+
 /** The answer to "where does Solana stand?", read off the state: what is live
- * on mainnet (each with its sourced summary) and what is built but not
- * activated. Its next deadline is in the comparison; details follow in the
+ * on mainnet (each with its sourced summary), what is built but not
+ * activated, and what the replay shows. Its next deadline is in the comparison; details follow in the
  * matrix, then the replay. */
-function solanaAnswer(state: ProtocolState): HTMLElement {
+function solanaAnswer(state: ProtocolState, replay: ReplayResult | null): HTMLElement {
   const solana = state.measures.filter((m) => m.chain === "solana" && !m.gap);
   const live = solana
     .filter((m) => m.level === "production" && m.surface !== "standards")
@@ -263,6 +314,7 @@ function solanaAnswer(state: ProtocolState): HTMLElement {
           tr("Implémenté, pas encore activé", "Implemented, not yet activated"),
           h("p", null, tr(`Dans les clients ou le cluster prototype d'Anza : ${built.join(", ")}.`, `In the clients or Anza's prototype cluster: ${built.join(", ")}.`)),
         )),
+    ...(replay === null ? [] : row(tr("Avec des signatures post-quantiques", "With post-quantum signatures"), replayAnswer(replay))),
   );
 }
 
@@ -303,7 +355,7 @@ function solanaSection(state: ProtocolState, replay: ReplayResult | null): HTMLE
     { id: "solana", class: "band", "aria-labelledby": "solana-title" },
     tag(tr("Solana, en détail", "Solana, in detail")),
     heading("solana-title", tr("Un réseau en détail : Solana,", "One network in detail: Solana,"), tr("surface par surface.", "surface by surface.")),
-    solanaAnswer(state),
+    solanaAnswer(state, replay),
     h(
       "p",
       { class: "intro" },
@@ -600,15 +652,15 @@ function elsewhereSection(state: ProtocolState): HTMLElement | null {
   );
 }
 
-/** Method: how to read the badges, then the project's own next experiments. */
-function methodSection(state: ProtocolState): HTMLElement {
+/** Method: how to read the badges. */
+function methodSection(): HTMLElement {
   const items = (Object.keys(PROVENANCE_HELP) as Provenance[]).map((p) =>
     h("li", null, h("span", { class: `chip badge--${p}` }, PROVENANCE_LABEL[p]), ` ${PROVENANCE_HELP[p]}`),
   );
   return h(
     "section",
     { id: "methode", class: "band", "aria-labelledby": "methode-title" },
-    tag(tr("Méthode et suite", "Method and next steps")),
+    tag(tr("Méthode", "Method")),
     heading("methode-title", tr("Lire les badges,", "Reading the badges,"), tr("et ce qu'ils garantissent.", "and what they guarantee.")),
     h(
       "ul",
@@ -633,20 +685,34 @@ function methodSection(state: ProtocolState): HTMLElement {
         "A displayed figure carries the weakest provenance of the parameters it depends on. No figure is written in the interface: everything comes from the model.",
       ),
     ),
-    h("h3", { id: "suite" }, tr("Nos prochaines expériences", "Our next experiments")),
-    h(
-      "p",
-      { class: "intro" },
-      tr(
-        "Ce que ce projet de recherche mesure ou modélise ensuite. Ce sont les plans de l'auteur, pas des engagements des réseaux (ceux-ci sont dans la chronologie).",
-        "What this research project measures or models next. These are the author's plans, not commitments of the networks (those are in the timeline).",
-      ),
-    ),
-    stepsTable(state),
   );
 }
 
 const pct = (permyriad: number) => `${formatDecimal(percent(permyriad), 1)}${tr(" %", "%")}`;
+
+function findVariant(r: ReplayResult, scheme: string, pk: "carried" | "registered") {
+  return r.variants.find((v) => v.signature.length === 1 && v.signature[0]?.scheme === scheme && v.signature[0]?.pk === pk);
+}
+
+/** One sentence for the Solana answer, read off the replay. */
+function replayAnswer(r: ReplayResult): Node {
+  const falcon = findVariant(r, "falcon-512", "registered");
+  const mldsa = findVariant(r, "ml-dsa-44", "registered");
+  const n = formatInt(r.transactions);
+  return h(
+    "p",
+    null,
+    falcon === undefined || mldsa === undefined
+      ? tr(`Rejeu de ${n} transactions réelles : voir le détail.`, `Replay of ${n} real transactions: see the detail.`)
+      : tr(
+          `Sur ${n} transactions réelles du réseau principal, avec Falcon-512 et une clé enregistrée, ${pct(falcon.all.over_legacy_permyriad)} dépasseraient 1 232 octets et devraient passer au format v1, et ${pct(falcon.all.over_v1_permyriad)} ne tiendraient dans aucun format. Avec ML-DSA-44 : ${pct(mldsa.all.over_legacy_permyriad)} et ${pct(mldsa.all.over_v1_permyriad)}. `,
+          `Out of ${n} real mainnet transactions, with Falcon-512 and a registered key, ${pct(falcon.all.over_legacy_permyriad)} would exceed 1,232 bytes and need the v1 format, and ${pct(falcon.all.over_v1_permyriad)} would fit in no format. With ML-DSA-44: ${pct(mldsa.all.over_legacy_permyriad)} and ${pct(mldsa.all.over_v1_permyriad)}. `,
+        ),
+    h("a", { href: "#reel" }, tr("Le détail du rejeu", "The replay in detail")),
+    " ",
+    renderBadge(badgeModel(replayTrace(r))),
+  );
+}
 
 /** Signature counts: the common ones one by one, the long tail (each under
  * 1 % of the sample) as a single range. */
@@ -810,14 +876,15 @@ function replayBlock(r: ReplayResult): HTMLElement {
 
 export function renderHome(app: HTMLElement, state: ProtocolState, replay: ReplayResult | null = null): void {
   const others = elsewhereSection(state);
-  // The answer first, then the networks compared and Solana in detail (with
-  // the replay); the timeline holds every date, the figures stay folded.
+  // The answer first, then what comes next, the networks compared and Solana
+  // in detail (with the replay); the figures stay folded.
   app.replaceChildren(
     hero(state),
+    nextSection(state),
     ...(others === null ? [] : [others]),
     solanaSection(state, replay),
     timelineSection(state),
     figuresSection(state),
-    methodSection(state),
+    methodSection(),
   );
 }

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Rendered-page checks, replayable (palier 1, verifier reserve 5).
 // Requires `agent-browser` on PATH and a built site (`npm run build`).
-// Not run in CI (no browser there); run it locally before a merge:
+// Run in CI before every publication, and locally with:
 //   node scripts/check-rendered.mjs
 //
 // Checks:
@@ -73,11 +73,14 @@ try {
     const original = select.value;
     details.open = true;
     const fits = table.scrollWidth <= details.clientWidth + 1;
-    const matches = [...select.options].every((option, i) => {
+    const migration = block.id === "fig-account-migration";
+    const labels = [...(migration ? table.tBodies[0].rows : table.tHead.rows[0].cells)].map(e => (migration ? e.cells[0] : e).textContent);
+    const matches = [...select.options].every((option) => {
+      const i = labels.indexOf(option.textContent) - (migration ? 0 : 1);
+      if (i < 0) return false;
       select.value = option.value;
       select.dispatchEvent(new Event("change"));
       return [...block.querySelectorAll(".cost-rows .value")].every((value, j) => {
-        const migration = block.id === "fig-account-migration";
         const cell = table.tBodies[0].rows[migration ? i : j].cells[1 + (migration ? j : i)];
         if (option.value.endsWith("/margin_bytes") || option.value.endsWith("/fits")) {
           const track = value.closest("li").querySelector(".cost-margin");
@@ -152,13 +155,10 @@ try {
     events: document.querySelectorAll('.timeline li.event').length,
     withClaim: [...document.querySelectorAll('.timeline li.event')].filter(e => e.querySelector('[class*=badge--claim]')).length,
     brokenLinks: [...document.querySelectorAll('.event__link')].filter(a => !document.getElementById(a.getAttribute('href').slice(1))).length,
-    news: document.querySelectorAll('.news__card').length,
-    newsWithClaim: [...document.querySelectorAll('.news__card')].filter(c => c.querySelector('[class*=badge--claim]')).length,
   })`);
   check(tl.events > 0 && tl.events === tl.withClaim, `chronologie : ${tl.withClaim}/${tl.events} étapes avec statut`);
   check(tl.brokenLinks === 0, `chronologie : ${tl.brokenLinks} lien(s) « voir la mesure » sans cible`);
   // Deadlines after the survey date and steps before it: enforced by pqcost-core.
-  check(tl.news > 0 && tl.news === tl.newsWithClaim, `accueil : ${tl.newsWithClaim}/${tl.news} cartes « ce qui a bougé » avec statut`);
   // With a single chain there is no filter: then every step is Solana's.
   const filtered = evalJson(`(() => {
     const solana = document.querySelector('.filter[data-chain=solana]');
