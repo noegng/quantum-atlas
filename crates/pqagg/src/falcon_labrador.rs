@@ -32,8 +32,8 @@ impl Aggregator for FalconLabrador {
     fn library(&self) -> Library {
         Library {
             name: "aggregate-falcon-rs",
-            repo: "https://github.com/partylikeits1983/aggregate-falcon-rs",
-            commit: "c2e8e866d9fdec5a3f46e4f4ecb0079d588b5a76",
+            repo: "https://github.com/noegng/aggregate-falcon-rs",
+            commit: "9bd334082d2e9d687d7be45d8e6cbba670506655",
         }
     }
     fn settings(&self) -> serde_json::Value {
@@ -92,5 +92,15 @@ mod tests {
     #[test]
     fn small_aggregate_round_trips() {
         crate::tests::round_trip(&FalconLabrador, 4);
+    }
+
+    #[test]
+    fn recorded_library_is_the_pinned_one() {
+        let lib = FalconLabrador.library();
+        let pin = format!("git = \"{}\", rev = \"{}\"", lib.repo, lib.commit);
+        assert!(
+            include_str!("../Cargo.toml").contains(&pin),
+            "falcon_labrador.rs records {pin}: use the pin of Cargo.toml"
+        );
     }
 }

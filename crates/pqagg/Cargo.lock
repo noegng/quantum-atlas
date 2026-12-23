@@ -5,7 +5,7 @@ version = 4
 [[package]]
 name = "aggregate-falcon"
 version = "0.1.0"
-source = "git+https://github.com/partylikeits1983/aggregate-falcon-rs?rev=c2e8e866d9fdec5a3f46e4f4ecb0079d588b5a76#c2e8e866d9fdec5a3f46e4f4ecb0079d588b5a76"
+source = "git+https://github.com/noegng/aggregate-falcon-rs?rev=9bd334082d2e9d687d7be45d8e6cbba670506655#9bd334082d2e9d687d7be45d8e6cbba670506655"
 dependencies = [
  "bincode",
  "falcon-relation",
@@ -355,7 +355,7 @@ dependencies = [
 [[package]]
 name = "falcon-relation"
 version = "0.1.0"
-source = "git+https://github.com/partylikeits1983/aggregate-falcon-rs?rev=c2e8e866d9fdec5a3f46e4f4ecb0079d588b5a76#c2e8e866d9fdec5a3f46e4f4ecb0079d588b5a76"
+source = "git+https://github.com/noegng/aggregate-falcon-rs?rev=9bd334082d2e9d687d7be45d8e6cbba670506655#9bd334082d2e9d687d7be45d8e6cbba670506655"
 dependencies = [
  "labrador",
  "modring",
@@ -486,7 +486,7 @@ source = "git+https://github.com/leanEthereum/leanVM?rev=4c68f7e51c1c7b2e2db7807
 [[package]]
 name = "labrador"
 version = "0.1.0"
-source = "git+https://github.com/partylikeits1983/aggregate-falcon-rs?rev=c2e8e866d9fdec5a3f46e4f4ecb0079d588b5a76#c2e8e866d9fdec5a3f46e4f4ecb0079d588b5a76"
+source = "git+https://github.com/noegng/aggregate-falcon-rs?rev=9bd334082d2e9d687d7be45d8e6cbba670506655#9bd334082d2e9d687d7be45d8e6cbba670506655"
 dependencies = [
  "bincode",
  "modring",
@@ -582,7 +582,7 @@ checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
 [[package]]
 name = "modring"
 version = "0.1.0"
-source = "git+https://github.com/partylikeits1983/aggregate-falcon-rs?rev=c2e8e866d9fdec5a3f46e4f4ecb0079d588b5a76#c2e8e866d9fdec5a3f46e4f4ecb0079d588b5a76"
+source = "git+https://github.com/noegng/aggregate-falcon-rs?rev=9bd334082d2e9d687d7be45d8e6cbba670506655#9bd334082d2e9d687d7be45d8e6cbba670506655"
 dependencies = [
  "serde",
 ]
