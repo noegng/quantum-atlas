@@ -73,11 +73,14 @@ try {
     const original = select.value;
     details.open = true;
     const fits = table.scrollWidth <= details.clientWidth + 1;
-    const matches = [...select.options].every((option, i) => {
+    const migration = block.id === "fig-account-migration";
+    const labels = [...(migration ? table.tBodies[0].rows : table.tHead.rows[0].cells)].map(e => (migration ? e.cells[0] : e).textContent);
+    const matches = [...select.options].every((option) => {
+      const i = labels.indexOf(option.textContent) - (migration ? 0 : 1);
+      if (i < 0) return false;
       select.value = option.value;
       select.dispatchEvent(new Event("change"));
       return [...block.querySelectorAll(".cost-rows .value")].every((value, j) => {
-        const migration = block.id === "fig-account-migration";
         const cell = table.tBodies[0].rows[migration ? i : j].cells[1 + (migration ? j : i)];
         if (option.value.endsWith("/margin_bytes") || option.value.endsWith("/fits")) {
           const track = value.closest("li").querySelector(".cost-margin");
