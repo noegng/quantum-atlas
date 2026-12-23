@@ -6,6 +6,11 @@
 //! Every number comes from `params/*.toml` with its provenance, and every
 //! result carries the [`provenance::Trace`] of the parameters it used.
 
+#![cfg_attr(
+    test,
+    allow(clippy::disallowed_methods, reason = "tests read data files")
+)]
+
 pub mod api;
 pub mod error;
 mod math;

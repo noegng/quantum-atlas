@@ -1,0 +1,73 @@
+// Project rules that no compiler checks (table in CLAUDE.md §12).
+// Each message says how to fix the cause. Run: node --test scripts/rules.test.mjs
+import assert from "node:assert/strict";
+import { globSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+
+const root = join(import.meta.dirname, "..");
+const read = (path) => readFileSync(join(root, path), "utf8");
+const files = (pattern) => globSync(pattern, { cwd: root, exclude: (p) => /node_modules|target|dist/.test(p) }).sort();
+const none = (problems) => assert.deepEqual(problems, []);
+
+/** `[name, spec]` of every third-party dependency of a Cargo manifest. */
+function cargoDependencies(manifest) {
+  const found = [];
+  let table = "";
+  for (const line of read(manifest).split("\n")) {
+    table = /^\[(.+)\]/.exec(line)?.[1] ?? table;
+    const entry = /^([\w-]+)(\.workspace)?\s*=\s*(.+)$/.exec(line);
+    if (!/dependencies$/.test(table) || !entry) continue;
+    const [, name, workspace, spec] = entry;
+    if (!workspace && !/\bworkspace = true|\bpath = /.test(spec)) found.push([name, spec]);
+  }
+  return found;
+}
+
+const cargo = files("{Cargo.toml,crates/*/Cargo.toml}").flatMap((m) => cargoDependencies(m).map(([n, s]) => [m, n, s]));
+const { dependencies = {}, devDependencies = {} } = JSON.parse(read("web/package.json"));
+const npm = Object.entries({ ...dependencies, ...devDependencies }).map(([n, s]) => ["web/package.json", n, s]);
+
+test("dependencies are pinned (§4)", () => {
+  assert.ok(cargo.length > 0 && npm.length > 0);
+  none([
+    ...cargo
+      .filter(([, , s]) => !/"=\d+\.\d+\.\d+[^"]*"/.test(s) && !/\brev = "[0-9a-f]{40}"/.test(s))
+      .map(([m, n]) => `${m}: pin ${n} with "=x.y.z", or a git dependency with a full rev`),
+    ...npm.filter(([, , s]) => !/^\d+\.\d+\.\d+/.test(s)).map(([m, n]) => `${m}: pin ${n} to an exact version`),
+  ]);
+});
+
+test("dependencies are justified in the journal (§4)", () => {
+  const words = new Set(read("docs/journal.md").match(/[@\w][\w/-]*/g));
+  none([...cargo, ...npm].filter(([, n]) => !words.has(n)).map(([m, n]) => `${m}: say in docs/journal.md why ${n} is needed`));
+});
+
+const sources = files("web/src/**/*.ts").filter((f) => !/\.test\.ts$|\/wasm\//.test(f));
+
+test("only web/src/core.ts reaches the model (§2.3)", () => {
+  assert.ok(sources.includes("web/src/core.ts"));
+  none(
+    sources
+      .filter((f) => f !== "web/src/core.ts" && /from "[^"]*\/wasm\//.test(read(f)))
+      .map((f) => `${f}: call the model through the Core interface of web/src/core.ts, not the WASM bindings`),
+  );
+});
+
+test("the dashboard makes no request of its own (§6)", () => {
+  none(
+    sources
+      .filter((f) => /\bfetch\(|\bXMLHttpRequest\b|\bWebSocket\b|\bEventSource\b|\bsendBeacon\b/.test(read(f)))
+      .map((f) => `${f}: import the data at build time (see import.meta.glob) instead of requesting it`),
+  );
+});
+
+test("every subagent names its model (§7)", () => {
+  const agents = files(".claude/agents/*.md");
+  assert.ok(agents.length > 0);
+  none(
+    agents
+      .filter((f) => !/^model: (?!inherit\b)\S+/m.test(read(f).split("\n---")[0]))
+      .map((f) => `${f}: add an explicit "model:" to the front matter, never "inherit"`),
+  );
+});

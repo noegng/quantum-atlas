@@ -24,6 +24,8 @@ jobs:
           node-version: "24"
       - run: scripts/build-wasm.sh
       - run: node --test crates/pqcost-wasm/tests/smoke.mjs
+      # Project rules no compiler checks (CLAUDE.md §12).
+      - run: node --test scripts/rules.test.mjs
       # Dashboard: strict typecheck, unit tests (on the real WASM), static build.
       - run: npm ci
         working-directory: web

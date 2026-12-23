@@ -1,3 +1,4 @@
+#![allow(clippy::disallowed_methods, reason = "tests read data files")]
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 //! Account migration scenarios (FR-07). Expected values were computed by hand
 //! from PRD §7 and `params/` (see each file's `comment`).

@@ -1,3 +1,4 @@
+#![allow(clippy::disallowed_methods, reason = "tests read data files")]
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 //! The five frozen reference scenarios. Expected values were computed by hand
 //! from PRD §7 and `params/`; the dashboard must display the same numbers
