@@ -49,11 +49,12 @@ La presse sert à trouver, la source primaire à établir. Lire l'annonce d'orig
 
 ## 3. Préparer la mise à jour
 
-Travailler dans un dossier à part, pour ne pas toucher à ce que Noé a en cours :
+La tâche planifiée tourne déjà dans un dossier à part : y créer la branche. Lancé à la main dans le dossier de Noé, créer d'abord un `git worktree`, pour ne pas toucher à ce qu'il a en cours.
 
 ```sh
-git worktree add ../quantum-atlas-veille -b veille-AAAA-MM-JJ origin/main
-export CARGO_TARGET_DIR="$PWD/target"   # réutilise ce qui est déjà compilé
+git switch -c veille-AAAA-MM-JJ origin/main
+# réutilise ce qui est déjà compilé dans le dossier principal
+export CARGO_TARGET_DIR="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/target"
 ```
 
 Dans ce dossier, tenir ensemble :
@@ -69,7 +70,7 @@ Dans ce dossier, tenir ensemble :
 
 `npm ci` dans `web/`, puis les contrôles de `.github/workflows/ci.yml` (job `check`), en suivant le skill `verify` pour le site. Lancer en même temps ceux qui ne dépendent pas l'un de l'autre. Un contrôle qui échoue se corrige dans les données ou les textes. Ne pas affaiblir un contrôle : si lui seul est en cause, le signaler.
 
-Lancer ensuite le sous-agent `verifier` sur le seul diff : chaque affirmation se retrouve-t-elle dans sa source ? Corriger, puis valider dans un commit local en anglais, sans mention d'un outil. Finir par `git worktree remove ../quantum-atlas-veille`, sans `--force` : la branche reste.
+Lancer ensuite le sous-agent `verifier` sur le seul diff : chaque affirmation se retrouve-t-elle dans sa source ? Corriger, puis valider dans un commit local en anglais, sans mention d'un outil. Ajouter les fichiers par leur nom, jamais `git add -A`.
 
 ## 5. Rendre compte
 
