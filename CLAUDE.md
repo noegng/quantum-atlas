@@ -100,7 +100,7 @@ quantum-atlas/
 
 - Aucune clé réelle, aucun secret : clés de test éphémères uniquement.
 - Solana : RPC public en **lecture seule**, débit limité, pas de clé privée, pas d'envoi de transaction.
-- Réseau autorisé : registre de crates et RPC public. Tout autre accès réseau est signalé à Noé avant usage.
+- Réseau autorisé : registre de crates, registre npm (`npm ci`) et RPC public ; pour le skill `veille`, recherche web et lecture publique, sans compte, des pages qu'il liste et des sources des annonces. Tout autre accès réseau est signalé à Noé avant usage.
 
 ## 10. À ne pas trancher seul (demander à Noé)
 

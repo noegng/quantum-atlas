@@ -811,3 +811,10 @@ Le projet prend le nom de Quantum Atlas. Le dépôt devient [quantum-atlas](http
 - Le skill `veille` cherche ce que chaque réseau du site a annoncé depuis le dernier relevé, puis prépare la mise à jour sur une branche locale. Une tâche planifiée de T3 Code le lance chaque lundi à 9 h, sur la machine de Noé, dans un fil neuf.
 - La routine ne publie pas : elle modifie des fiches déjà relues (`read`), ce qui demande l'accord de Noé, et un push sur `main` met le site en ligne.
 - Contrôle ajouté à `scripts/rules.test.mjs` : un réseau présent dans `params/protocol_state.toml` sans point de veille dans le skill fait échouer la CI. Essayé avec un réseau fictif.
+
+### Corrections après relecture du skill
+
+- Une veille en attente de relecture sert maintenant de base à la suivante : la commande partait toujours d'`origin/main` et laissait ce relevé de côté.
+- `CLAUDE.md` §9 autorise, avec l'accord de Noé du 2026-12-24, la recherche web et la lecture publique des sources pour ce skill, et le registre npm que `npm ci` utilisait déjà.
+- La routine n'installe aucun outil : elle saute le contrôle et le signale.
+- Le contrôle des réseaux suivis lit aussi une ligne `chain = "…"` suivie d'un commentaire, qu'il ignorait.
