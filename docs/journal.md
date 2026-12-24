@@ -815,6 +815,7 @@ Le projet prend le nom de Quantum Atlas. Le dépôt devient [quantum-atlas](http
 ### Corrections après relecture du skill
 
 - Une veille en attente de relecture sert maintenant de base à la suivante : la commande partait toujours d'`origin/main` et laissait ce relevé de côté.
-- `CLAUDE.md` §9 autorise, avec l'accord de Noé du 2026-12-24, la recherche web et la lecture publique des sources pour ce skill, et le registre npm que `npm ci` utilisait déjà.
+- `CLAUDE.md` §9 autorise, avec l'accord de Noé du 2026-12-24, la recherche web et la lecture publique des sources pour ce skill. Le registre npm, que `npm ci` utilisait déjà, y a été ajouté en même temps et signalé à Noé avant la fusion.
 - La routine n'installe aucun outil : elle saute le contrôle et le signale.
 - Le contrôle des réseaux suivis lit aussi une ligne `chain = "…"` suivie d'un commentaire, qu'il ignorait.
+- Passage du `verifier` (sur Opus, Fable étant indisponible faute de crédits) : OK avec réserves, rien de bloquant. Restent connues : une veille fusionnée en squash serait encore prise pour base, et rustup peut télécharger seul une toolchain absente.

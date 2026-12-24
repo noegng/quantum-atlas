@@ -22,7 +22,7 @@ pending=$(git for-each-ref --no-merged origin/main --sort=-refname --count=1 --f
 base=${pending:-origin/main}; echo "$base"
 ```
 
-Si `base` est une branche `veille-*`, Noé ne l'a pas encore relue : partir d'elle garde son relevé. Le dire dans le résumé.
+Si `base` est une branche `veille-*`, Noé ne l'a pas encore relue : partir d'elle garde son relevé. Le dire dans le résumé, avec les autres branches `veille-*` non fusionnées (`git branch --list 'veille-2*' --no-merged origin/main`).
 
 Lire `params/protocol_state.toml` et `docs/etat-des-lieux.md` sur cette base (`git show "$base:params/protocol_state.toml"`). Relever `meta.retrieved` (date du dernier relevé), ce que l'on sait de chaque réseau, les fiches `to_verify` et les échéances (`kind = "target"`) dépassées à la date du jour.
 
@@ -61,13 +61,12 @@ La tâche planifiée tourne déjà dans un dossier à part : y créer la branche
 
 ```sh
 # <base> : la valeur affichée au §1 (les variables ne passent pas d'une commande à l'autre)
-git switch --no-track -c veille-AAAA-MM-JJ <base>
-git merge origin/main   # sans effet si la base est à jour
-# réutilise ce qui est déjà compilé dans le dossier principal
+git switch --no-track -c veille-AAAA-MM-JJ <base> && git merge origin/main   # sans effet si la base est à jour
+# à remettre devant chaque commande cargo : réutilise ce qui est déjà compilé dans le dossier principal
 export CARGO_TARGET_DIR="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/target"
 ```
 
-Si la branche du jour existe déjà, une autre veille est passée ou en cours : s'arrêter et le dire.
+Si la branche du jour existe déjà, une autre veille est passée ou en cours : s'arrêter et le dire. Si `git merge` signale un conflit, garder les deux textes ; si deux faits se contredisent, relire la source.
 
 Dans ce dossier, tenir ensemble :
 
