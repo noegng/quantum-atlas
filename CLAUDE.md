@@ -132,3 +132,4 @@ Quand Noé corrige un agent, corriger la faute **et** empêcher qu'elle revienne
 | Modèle explicite par sous-agent (§7) | `scripts/rules.test.mjs` |
 | Sections, badges et valeurs présents sur les pages affichées (§6) | `web/scripts/check-rendered.mjs` |
 | Un visiteur trouve et lit les réponses (`docs/site-test-protocole.md`) | `web/scripts/check-visitor.mjs`, skill `verify` |
+| Chaque réseau du site est suivi par la veille | `scripts/rules.test.mjs`, skill `veille` |

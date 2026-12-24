@@ -805,3 +805,9 @@ Le projet prend le nom de Quantum Atlas. Le dépôt devient [quantum-atlas](http
 
 - Sur téléphone, des « ? » et des « ; » passaient seuls à la ligne : l'espace qui les précède était ordinaire. `tr()` et `pick()` la rendent insécable pour tout texte français (`french()` dans `web/src/i18n.ts`) ; les textes de `params/` restent écrits normalement.
 - `check-rendered.mjs` refuse maintenant une espace ordinaire avant « ? ! ; : % » et dans les guillemets, sur les trois pages. Avant correction complète, il en trouvait 1 306 sur l'accueil et 190 sur la page des mesures.
+
+## 2026-12-24 — Veille post-quantique planifiée
+
+- Le skill `veille` cherche ce que chaque réseau du site a annoncé depuis le dernier relevé, puis prépare la mise à jour sur une branche locale. Une tâche planifiée de T3 Code le lance chaque lundi à 9 h, sur la machine de Noé, dans un fil neuf.
+- La routine ne publie pas : elle modifie des fiches déjà relues (`read`), ce qui demande l'accord de Noé, et un push sur `main` met le site en ligne.
+- Contrôle ajouté à `scripts/rules.test.mjs` : un réseau présent dans `params/protocol_state.toml` sans point de veille dans le skill fait échouer la CI. Essayé avec un réseau fictif.
