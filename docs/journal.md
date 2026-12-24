@@ -819,3 +819,7 @@ Le projet prend le nom de Quantum Atlas. Le dépôt devient [quantum-atlas](http
 - La routine n'installe aucun outil : elle saute le contrôle et le signale.
 - Le contrôle des réseaux suivis lit aussi une ligne `chain = "…"` suivie d'un commentaire, qu'il ignorait.
 - Passage du `verifier` (sur Opus, Fable étant indisponible faute de crédits) : OK avec réserves, rien de bloquant. Restent connues : une veille fusionnée en squash serait encore prise pour base, et rustup peut télécharger seul une toolchain absente.
+
+## 2026-12-24 — `verifier` sur Sonnet
+
+Décision de Noé. Le `verifier` était sur Fable, qui refuse faute de crédits : il n'avait rien contrôlé avant le push de la veille, et a dû être relancé sur Opus. Il passe sur Sonnet : comparer un texte à sa source ne demande pas plus, et ce n'est pas le modèle qui écrit les fiches. En fin de palier, demander Opus à l'appel, pour recalculer les scénarios et relire les papiers. Si Sonnet laisse passer une erreur de source, la veille repasse sur Opus.

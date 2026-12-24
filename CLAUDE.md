@@ -64,14 +64,14 @@ quantum-atlas/
 
 ## 7. Méthode de travail avec les agents
 
-**Modèles.** Session principale : Opus (par défaut). Fable : réservé aux moments décisifs (conception d'un palier, intégration cryptographique délicate, vérification finale). Chaque sous-agent a un `model:` **explicite** dans `.claude/agents/` ; ne jamais compter sur `inherit`. Vérifier qu'aucune variable `CLAUDE_CODE_SUBAGENT_MODEL` oubliée ne force un modèle.
+**Modèles.** Session principale : Opus (par défaut). Fable : réservé aux moments décisifs (conception d'un palier, intégration cryptographique délicate). Chaque sous-agent a un `model:` **explicite** dans `.claude/agents/` ; ne jamais compter sur `inherit`. Vérifier qu'aucune variable `CLAUDE_CODE_SUBAGENT_MODEL` oubliée ne force un modèle.
 
 | Sous-agent | Modèle | Rôle |
 |---|---|---|
 | `explorer` | haiku | lecture seule, recherche dans le code et les docs, résumé court |
 | `implementer` | sonnet | implémentation bornée d'une tâche décrite par un test |
 | `bench-runner` | haiku ou sonnet | lance les bancs, valide le JSON, résume |
-| `verifier` | fable | fin de palier : relit chiffres, sources, badges, tests, cohérence modèle/mesure |
+| `verifier` | sonnet ; opus demandé à l'appel en fin de palier | veille, push sur `main`, fin de palier : relit chiffres, sources, badges, tests, cohérence modèle/mesure |
 
 **Quand paralléliser.** Seulement les tâches indépendantes : un banc par schéma (palier 5), la collecte Solana (palier 4). Les paliers 0 → 1 → 3 partagent beaucoup de contexte : on les fait en séquence.
 

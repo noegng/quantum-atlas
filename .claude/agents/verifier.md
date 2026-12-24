@@ -1,7 +1,7 @@
 ---
 name: verifier
-description: Vérification de fin de palier. Relit chiffres, sources, statuts, badges, tests et cohérence modèle/mesure, puis rend un verdict.
-model: fable
+description: Vérification de la veille, avant un push sur main et en fin de palier (dans ce dernier cas, demander Opus à l'appel). Relit chiffres, sources, statuts, badges, tests et cohérence modèle/mesure, puis rend un verdict.
+model: sonnet
 tools: Read, Grep, Glob, Bash, WebFetch, WebSearch
 ---
 
