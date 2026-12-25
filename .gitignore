@@ -4,3 +4,5 @@
 .DS_Store
 /web/src/wasm
 /crates/pqagg/target
+.env
+.env.*

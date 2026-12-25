@@ -855,3 +855,11 @@ Décisions de Noé suite à la veille du 2026-12-24 :
 - Durée mesurée sur la branche avec ces deux contrôles en parallèle (run 51781159547, sans déploiement) : 326 s caches vides, puis 81 s et 64 s caches remplis ; compter environ 8 s de plus à la suite. Sur `main`, ajouter le job `deploy` (environ 10 s, plus son attente). Les caches repartent de zéro quand une dépendance, la toolchain ou `ci.yml` change.
 - Relecture Gemini Neon : trois défauts corrigés. Cargo compare des dates de fichiers, donc un runner en retard pouvait réutiliser l'ancien code du workspace (reproduit : une erreur de syntaxe passait `clippy` et le build WASM) ; ces crates sont maintenant effacées après chaque restauration. `blst` choisissait son assembleur selon le CPU qui compile : `check` fixe aussi `x86-64-v3`. Les deux `npm` lancés en parallèle ont chacun leur cache. Deuxième passe : ce nettoyage, sans `--locked`, réécrivait `Cargo.lock` et masquait un fichier oublié ; `--locked` est ajouté à chaque `cargo clean`.
 - Passage du `verifier` (Sonnet) avant le push sur `main` : OK avec réserves, formulations corrigées. Les 16,3 s d'origine, l'horloge en retard et la réécriture de `Cargo.lock` ne reposent que sur des essais locaux.
+
+## 2026-12-25 — Corrections de l'audit
+
+- Accueil : la phrase sur le rejeu disait que 100 % des transactions « devraient passer au format v1 », puis qu'une partie ne tenait dans aucun format. Elle donne maintenant la part qui dépasse chaque limite. Aucun chiffre du modèle ne change.
+- `check-rendered.mjs` : l'essai sans WASM vide les erreurs qu'il provoque, et effaçait aussi celles des pages déjà visitées. Elles sont maintenant lues avant. Preuve : une erreur console visible seulement en vue téléphone passait l'ancien contrôle, elle fait échouer le nouveau.
+- `ci.yml` : `deploy` attend aussi `pqagg`, comme son commentaire l'annonçait.
+- `rules.test.mjs` : lit les dépendances écrites en table (`[dependencies.nom]`) et les imports dynamiques du WASM. Le test du rejeu exige au moins un échantillon et les rejoue tous.
+- `.gitignore` : `.env` et ses variantes. Aucun n'a été publié.

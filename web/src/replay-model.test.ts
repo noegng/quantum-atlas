@@ -61,6 +61,7 @@ test("the sample is labelled measured, never stronger", () => {
 });
 
 test("every bundled sample replays without error", () => {
-  const r = runReplay(core);
-  if (r !== null) expect(r.transactions).toBeGreaterThan(0);
+  const samples = Object.values(import.meta.glob<ReplaySample>("../../data/replay/*.json", { eager: true, import: "default" }));
+  expect(samples.length).toBeGreaterThan(0);
+  for (const s of samples) expect(runReplay(core, s)?.transactions).toBeGreaterThan(0);
 });

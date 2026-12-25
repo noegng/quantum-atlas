@@ -125,7 +125,7 @@ jobs:
   deploy:
     # Publishes only after every check above passed on main.
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    needs: [check, site]
+    needs: [check, site, pqagg]
     runs-on: ubuntu-latest
     permissions:
       pages: write

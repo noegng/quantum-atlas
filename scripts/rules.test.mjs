@@ -15,13 +15,18 @@ function cargoDependencies(manifest) {
   const found = [];
   let table = "";
   for (const line of read(manifest).split("\n")) {
-    table = /^\[(.+)\]/.exec(line)?.[1] ?? table;
+    const header = /^\[(.+)\]/.exec(line)?.[1];
+    table = header ?? table;
+    // `[dependencies.rand]`: the spec is spread over the lines of its own table.
+    const own = /dependencies\.([\w-]+)$/.exec(table)?.[1];
+    if (own && header) found.push([own, ""]);
+    else if (own) found.at(-1)[1] += `${line}\n`;
     const entry = /^([\w-]+)(\.workspace)?\s*=\s*(.+)$/.exec(line);
     if (!/dependencies$/.test(table) || !entry) continue;
     const [, name, workspace, spec] = entry;
     if (!workspace && !/\bworkspace = true|\bpath = /.test(spec)) found.push([name, spec]);
   }
-  return found;
+  return found.filter(([, spec]) => !/^(workspace = true|path = )/m.test(spec));
 }
 
 const cargo = files("{Cargo.toml,crates/*/Cargo.toml}").flatMap((m) => cargoDependencies(m).map(([n, s]) => [m, n, s]));
@@ -49,7 +54,7 @@ test("only web/src/core.ts reaches the model (§2.3)", () => {
   assert.ok(sources.includes("web/src/core.ts"));
   none(
     sources
-      .filter((f) => f !== "web/src/core.ts" && /from "[^"]*\/wasm\//.test(read(f)))
+      .filter((f) => f !== "web/src/core.ts" && /(from |import\()\s*["'`][^"'`]*\/wasm\//.test(read(f)))
       .map((f) => `${f}: call the model through the Core interface of web/src/core.ts, not the WASM bindings`),
   );
 });

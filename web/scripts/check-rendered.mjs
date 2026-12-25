@@ -43,6 +43,16 @@ const check = (ok, what) => {
   if (!ok) failures.push(what);
 };
 
+/** Errors since the last call, and the hosts of the current page. */
+const checkQuiet = (when) => {
+  const errors = ab("errors");
+  check(errors === "", `aucune erreur de page ${when}${errors ? ` (${errors})` : ""}`);
+  const consoleErrors = ab("console").split("\n").filter((l) => /error|warn/i.test(l));
+  check(consoleErrors.length === 0, `aucune erreur ni alerte console ${when}${consoleErrors.length ? ` (${consoleErrors.join(" | ")})` : ""}`);
+  const hosts = evalJson(`JSON.stringify([...new Set(performance.getEntriesByType('resource').map(e => new URL(e.name).host))])`);
+  check(hosts.every((h) => h === `localhost:${PORT}`), `hôtes contactés ${when} : ${hosts.join(", ")}`);
+};
+
 const server = spawn("npx", ["vite", "preview", "--port", String(PORT), "--strictPort"], { cwd: web, stdio: "ignore" });
 try {
   for (let i = 0; i < 50; i++) {
@@ -295,6 +305,8 @@ try {
   check(old >= 0 && old < 200, `ancienne ancre #m-… toujours valide (${old} px)`);
 
   // ---- model unavailable: the page leads to the written survey ----
+  // This check causes errors on purpose, cleared below: read the earlier ones first.
+  checkQuiet("avant l'essai sans WASM");
   ab("network", "route", "**/*.wasm", "--abort");
   ab("open", `${URL_}?wasm=off`);
   wait(1500);
@@ -526,13 +538,7 @@ try {
   check(back.startsWith("fr|Où en sont les blockchains"), `retour au français : ${back.slice(0, 40)}`);
 
   // ---- errors and hosts ----
-  const errors = ab("errors");
-  check(errors === "", `aucune erreur de page${errors ? ` (${errors})` : ""}`);
-  const consoleOut = ab("console");
-  const consoleErrors = consoleOut.split("\n").filter((l) => /error|warn/i.test(l));
-  check(consoleErrors.length === 0, `aucune erreur ni alerte console${consoleErrors.length ? ` (${consoleErrors.join(" | ")})` : ""}`);
-  const hosts = evalJson(`JSON.stringify([...new Set(performance.getEntriesByType('resource').map(e => new URL(e.name).host))])`);
-  check(hosts.every((h) => h === `localhost:${PORT}`), `hôtes contactés : ${hosts.join(", ")}`);
+  checkQuiet("sur la suite du parcours");
 } finally {
   try {
     ab("close");
