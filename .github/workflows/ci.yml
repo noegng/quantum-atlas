@@ -80,17 +80,12 @@ jobs:
         working-directory: web
       - run: npm run build
         working-directory: web
-      # In a real browser, each script with its own port and browser session:
-      # the rendered pages (no section disappears unnoticed), and the four
-      # tasks of docs/site-test-protocole.md with real clicks.
-      - name: Check the rendered pages and the visitor journey
-        run: |
-          node scripts/check-visitor.mjs > "$RUNNER_TEMP/visitor.log" 2>&1 & visitor=$!
-          failed=0
-          node scripts/check-rendered.mjs || failed=1
-          wait "$visitor" || failed=1
-          cat "$RUNNER_TEMP/visitor.log"
-          exit "$failed"
+      # The rendered pages, in a real browser: no section disappears unnoticed.
+      - run: node scripts/check-rendered.mjs
+        working-directory: web
+      # The four tasks of docs/site-test-protocole.md, with real clicks. Not at
+      # the same time as the previous check: sharing the CPU made a click miss.
+      - run: node scripts/check-visitor.mjs
         working-directory: web
       # GitHub Pages: the checked build of main, nothing else.
       - if: github.ref == 'refs/heads/main' && github.event_name == 'push'
