@@ -38,11 +38,13 @@ jobs:
         with:
           node-version: "24"
       # Independent downloads, at the same time. `wait <pid>` returns the exit
-      # code of each one, so a failed download fails the step.
+      # code of each one, so a failed download fails the step. The runner image
+      # already has the browser's system libraries; if it ever loses one, the
+      # browser checks fail: add --with-deps (slow, runs apt).
       - name: Install the toolchain, the browser and the dashboard dependencies
         run: |
           rustup show & rust=$!
-          (npm install -g agent-browser@0.45.0 && agent-browser install --with-deps) & browser=$!
+          (npm install -g agent-browser@0.45.0 && agent-browser install) & browser=$!
           (cd web && npm ci) & web=$!
           wait "$rust"
           wait "$browser"
@@ -98,13 +100,14 @@ jobs:
     defaults:
       run:
         working-directory: crates/pqagg
+    env:
+      # Replaces target-cpu=native of .cargo/config.toml, here only: runners
+      # differ, and code cached on one CPU can crash on another. Every x64
+      # runner has these; the two features select leanVM's carry-less kernels.
+      RUSTFLAGS: -C target-cpu=x86-64-v3 -C target-feature=+aes,+pclmulqdq
     steps:
       - uses: actions/checkout@v4
       - run: rustup show
-      # Built with target-cpu=native: code cached on one CPU can crash on
-      # another, and runners differ. One cache per set of CPU features.
-      - id: cpu
-        run: echo "features=$(grep -m1 '^flags' /proc/cpuinfo | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v4
         with:
           path: |
@@ -112,7 +115,7 @@ jobs:
             ~/.cargo/registry/cache
             ~/.cargo/git
             crates/pqagg/target
-          key: pqagg-${{ runner.os }}-${{ steps.cpu.outputs.features }}-${{ hashFiles('rust-toolchain.toml', 'crates/pqagg/Cargo.lock', 'crates/pqagg/Cargo.toml', 'crates/pqagg/.cargo/config.toml', 'crates/pqcost-core/Cargo.toml', '.github/workflows/ci.yml') }}
+          key: pqagg-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'crates/pqagg/Cargo.lock', 'crates/pqagg/Cargo.toml', 'crates/pqagg/.cargo/config.toml', 'crates/pqcost-core/Cargo.toml', '.github/workflows/ci.yml') }}
       - run: cargo fmt --check
       - run: cargo clippy --locked --release --all-targets -- -D warnings
       - run: cargo test --locked --release
