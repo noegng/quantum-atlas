@@ -863,3 +863,4 @@ Décisions de Noé suite à la veille du 2026-12-24 :
 - `ci.yml` : `deploy` attend aussi `pqagg`, comme son commentaire l'annonçait.
 - `rules.test.mjs` : lit les dépendances écrites en table (`[dependencies.nom]`) et les imports dynamiques du WASM. Le test du rejeu exige au moins un échantillon et les rejoue tous.
 - `.gitignore` : `.env` et ses variantes. Aucun n'a été publié.
+- Relecture Gemini Neon : aucun défaut sur ces corrections. Passage du `verifier` (Opus, Sonnet ayant atteint sa limite d'usage) avant le push sur `main` : OK. Ne jamais pousser `refs/t3/*` (par exemple avec `--mirror`) : des points de contrôle locaux contiennent `.env`.
