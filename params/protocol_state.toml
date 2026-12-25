@@ -1304,7 +1304,7 @@ highlight = ["/tx/total_bytes", "/tx/legacy/fits", "/tx/legacy/margin_bytes", "/
 tps = 3000
 retention_days = 2
 validators = 1000
-qc = { family = "individual", scheme = "falcon-512" }
+qc = { family = "individual", scheme = "ml-dsa-44" }
 hardware = { profile = "reference" }
 tx = { signers = 1, signature = [{ scheme = "ed25519" }] }
 
@@ -1314,14 +1314,14 @@ label_en = "Ed25519 (current account signature)"
 replace = {}
 
 [[showcase.tx-limits.variant]]
-label = "Falcon-512, clé portée"
-label_en = "Falcon-512, key carried"
-replace = { tx = { signers = 1, signature = [{ scheme = "falcon-512", pk = "carried" }] } }
-
-[[showcase.tx-limits.variant]]
 label = "ML-DSA-44, clé portée"
 label_en = "ML-DSA-44, key carried"
 replace = { tx = { signers = 1, signature = [{ scheme = "ml-dsa-44", pk = "carried" }] } }
+
+[[showcase.tx-limits.variant]]
+label = "Falcon-512, clé portée"
+label_en = "Falcon-512, key carried"
+replace = { tx = { signers = 1, signature = [{ scheme = "falcon-512", pk = "carried" }] } }
 
 [showcase.key-transport]
 kind = "evaluate"
@@ -1335,29 +1335,29 @@ highlight = ["/tx/total_bytes", "/tx/legacy/fits", "/ledger/bytes", "/saturation
 tps = 3000
 retention_days = 2
 validators = 1000
-qc = { family = "individual", scheme = "falcon-512" }
+qc = { family = "individual", scheme = "ml-dsa-44" }
 hardware = { profile = "reference" }
-tx = { signers = 1, signature = [{ scheme = "falcon-512", pk = "carried" }] }
-
-[[showcase.key-transport.variant]]
-label = "Falcon-512, clé portée"
-label_en = "Falcon-512, key carried"
-replace = {}
-
-[[showcase.key-transport.variant]]
-label = "Falcon-512, clé enregistrée"
-label_en = "Falcon-512, key registered"
-replace = { tx = { signers = 1, signature = [{ scheme = "falcon-512", pk = "registered" }] } }
+tx = { signers = 1, signature = [{ scheme = "ml-dsa-44", pk = "carried" }] }
 
 [[showcase.key-transport.variant]]
 label = "ML-DSA-44, clé portée"
 label_en = "ML-DSA-44, key carried"
-replace = { tx = { signers = 1, signature = [{ scheme = "ml-dsa-44", pk = "carried" }] } }
+replace = {}
 
 [[showcase.key-transport.variant]]
 label = "ML-DSA-44, clé enregistrée"
 label_en = "ML-DSA-44, key registered"
 replace = { tx = { signers = 1, signature = [{ scheme = "ml-dsa-44", pk = "registered" }] } }
+
+[[showcase.key-transport.variant]]
+label = "Falcon-512, clé portée"
+label_en = "Falcon-512, key carried"
+replace = { tx = { signers = 1, signature = [{ scheme = "falcon-512", pk = "carried" }] } }
+
+[[showcase.key-transport.variant]]
+label = "Falcon-512, clé enregistrée"
+label_en = "Falcon-512, key registered"
+replace = { tx = { signers = 1, signature = [{ scheme = "falcon-512", pk = "registered" }] } }
 
 [showcase.quorum-certificate]
 kind = "evaluate"
@@ -1386,14 +1386,14 @@ label_en = "BLS, uncompressed encoding (pre-quantum reference)"
 replace = { qc = { family = "bls", encoding = "uncompressed" } }
 
 [[showcase.quorum-certificate.variant]]
-label = "Falcon-512, signatures individuelles"
-label_en = "Falcon-512, individual signatures"
-replace = { qc = { family = "individual", scheme = "falcon-512" } }
-
-[[showcase.quorum-certificate.variant]]
 label = "ML-DSA-44, signatures individuelles"
 label_en = "ML-DSA-44, individual signatures"
 replace = { qc = { family = "individual", scheme = "ml-dsa-44" } }
+
+[[showcase.quorum-certificate.variant]]
+label = "Falcon-512, signatures individuelles"
+label_en = "Falcon-512, individual signatures"
+replace = { qc = { family = "individual", scheme = "falcon-512" } }
 
 [[showcase.quorum-certificate.variant]]
 label = "Falcon + preuve Aerie (sel partagé)"
@@ -1415,26 +1415,26 @@ highlight = ["/payload_bytes_per_account", "/legacy/txs_per_account", "/v1/txs_p
 
 [showcase.account-migration.base]
 proof = "anza-seed-proof"
-target_scheme = "falcon-512"
+target_scheme = "ml-dsa-44"
 chunk_signature = [{ scheme = "ed25519" }]
 accounts = 1000000
 tps = 3000
 reserved_share_permille = 100
 
 [[showcase.account-migration.variant]]
-label = "Vers Falcon-512, morceaux payés en Ed25519"
-label_en = "To Falcon-512, chunks paid with Ed25519"
+label = "Vers ML-DSA-44, morceaux payés en Ed25519"
+label_en = "To ML-DSA-44, chunks paid with Ed25519"
 replace = {}
-
-[[showcase.account-migration.variant]]
-label = "Vers Falcon-512, morceaux signés en Falcon-512"
-label_en = "To Falcon-512, chunks signed with Falcon-512"
-replace = { chunk_signature = [{ scheme = "falcon-512", pk = "carried" }] }
 
 [[showcase.account-migration.variant]]
 label = "Vers ML-DSA-44, morceaux signés en ML-DSA-44"
 label_en = "To ML-DSA-44, chunks signed with ML-DSA-44"
-replace = { target_scheme = "ml-dsa-44", chunk_signature = [{ scheme = "ml-dsa-44", pk = "carried" }] }
+replace = { chunk_signature = [{ scheme = "ml-dsa-44", pk = "carried" }] }
+
+[[showcase.account-migration.variant]]
+label = "Vers Falcon-512, morceaux signés en Falcon-512"
+label_en = "To Falcon-512, chunks signed with Falcon-512"
+replace = { target_scheme = "falcon-512", chunk_signature = [{ scheme = "falcon-512", pk = "carried" }] }
 
 # ---- Nos prochaines expériences --------------------------------------
 #

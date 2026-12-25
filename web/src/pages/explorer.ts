@@ -358,7 +358,7 @@ export function renderExplorer(app: HTMLElement, core: Core): void {
   function renderCharts(c: Controls, req: Json): void {
     const width = Math.max(300, Math.min(charts.clientWidth || 700, 900));
     const bls = qcOpts.filter((o) => o.key === "bls:compressed");
-    const individual = ["falcon-512", "ml-dsa-44", "slh-dsa-128s"]
+    const individual = ["ml-dsa-44", "falcon-512", "slh-dsa-128s"]
       .map((id) => qcOpts.find((o) => o.key === `individual:${id}`))
       .filter((o): o is QcOption => o !== undefined);
     // At most 8 categorical series per chart (validated palette): anything
@@ -438,6 +438,18 @@ export function renderExplorer(app: HTMLElement, core: Core): void {
     chartTimer = window.setTimeout(() => renderCharts(c, req), 120);
   }
 
+  // Default opening view: single-signer ML-DSA-44 (Solana's first announced
+  // mainnet scheme), while keeping the 5 frozen FR-14 presets intact.
+  const defaultRequest: Json = {
+    api_version: EXPECTED_API_VERSION,
+    tx: { signers: 1, signature: [{ scheme: "ml-dsa-44", pk: "carried" }] },
+    tps: 3000,
+    retention_days: 2,
+    validators: 1000,
+    qc: { family: "individual", scheme: "ml-dsa-44" },
+    hardware: { profile: "reference" },
+  };
+
   form.addEventListener("input", (e) => {
     const t = e.target as HTMLInputElement;
     if (t.name === "values") {
@@ -447,7 +459,7 @@ export function renderExplorer(app: HTMLElement, core: Core): void {
     }
     if (e.target === preset) {
       const p = PRESETS.find((x) => x.id === preset.value);
-      if (p !== undefined) fill(fromRequest(p.request));
+      fill(fromRequest(p !== undefined ? p.request : defaultRequest));
     } else preset.value = "";
     update();
   });
@@ -467,13 +479,12 @@ export function renderExplorer(app: HTMLElement, core: Core): void {
   window.addEventListener("resize", redraw, { signal: live.signal });
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw, { signal: live.signal });
 
-  const first = PRESETS.find((p) => p.id.startsWith("02-")) ?? PRESETS[0];
   if (kept !== undefined) {
     preset.value = kept.preset;
     fill(kept.controls);
-  } else if (first !== undefined) {
-    preset.value = first.id;
-    fill(fromRequest(first.request));
+  } else {
+    preset.value = "";
+    fill(fromRequest(defaultRequest));
   }
   update();
 }

@@ -166,7 +166,7 @@ Hedera écrivait en avril 2026 qu'aucun grand réseau n'avait achevé une migrat
 ## 5. Ce que cela change pour Quantum Atlas
 
 1. **L'hypothèse « 4096 o planifié » du PRD est dépassée** : la limite est active. La question RQ2 (part des transactions dépassant 1232 ou 4096 o) porte désormais sur un réseau où les deux formats coexistent.
-2. **Falcon-512 est le scénario de référence réaliste** pour les comptes ; ML-DSA sert de point de comparaison. **À revoir par Noé (2026-12-24)** : Solana annonce maintenant ML-DSA-44 comme premier schéma natif du mainnet. Le scénario de référence n'est pas modifié ici.
+2. **ML-DSA-44 devient le scénario de référence** pour les comptes (décision de Noé du 2026-12-25) : Solana l'annonce comme premier schéma natif du mainnet (février 2027, SIMD-0759) ; Falcon-512 (prototype Anza / Firedancer, FIPS 206 sans brouillon public) reste comme point de comparaison.
 3. **Le mode « clé enregistrée »** du modèle correspond à la stratégie de migration d'Anza (lier une clé PQ à un compte existant) : la clé publique n'a alors plus à voyager à chaque transaction.
 4. **Le coût de migration** est un coût en soi, absent du modèle : une preuve d'environ 400 kB par compte ne tient pas dans une transaction de 4096 o.
 5. **Les shreds** sont une surface que le modèle ne couvre pas encore, alors que le prototype d'Anza les signe déjà en Falcon-512.

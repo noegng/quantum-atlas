@@ -71,7 +71,7 @@ test("the protocol-state showcases agree with the reference scenarios", () => {
   // Scenario 02 and the Falcon variant of the "tx-limits" showcase describe
   // the same transaction: one number, one model.
   const s02 = reference.find((s) => s.file.startsWith("02-"));
-  const falcon = core.state().showcases["tx-limits"]?.variants[1];
+  const falcon = core.state().showcases["tx-limits"]?.variants.find((v) => v.label.startsWith("Falcon-512"));
   expect(s02).toBeDefined();
   expect(falcon).toBeDefined();
   if (s02 !== undefined && falcon !== undefined) {

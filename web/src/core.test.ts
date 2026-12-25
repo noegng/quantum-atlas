@@ -10,7 +10,10 @@ const core = makeCore(wasm);
 test("state comes with evaluated showcases", () => {
   const s = core.state();
   expect(s.measures.some((m) => m.id === "solana-v1-tx-4096" && m.level === "production")).toBe(true);
-  const falcon = s.showcases["tx-limits"]?.variants[1];
+  const variants = s.showcases["tx-limits"]?.variants ?? [];
+  const mldsa = variants.find((v) => v.label.startsWith("ML-DSA-44"));
+  const falcon = variants.find((v) => v.label.startsWith("Falcon-512"));
+  expect(mldsa && pointer(mldsa.result, "/tx/total_bytes")).toBe(3883);
   expect(falcon && pointer(falcon.result, "/tx/total_bytes")).toBe(1714);
 });
 

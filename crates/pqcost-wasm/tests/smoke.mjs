@@ -41,6 +41,10 @@ test("state and catalog load", () => {
   assert.equal(state.ok, true);
   assert.equal(
     state.result.showcases["tx-limits"].variants[1].result.tx.total_bytes,
+    3883,
+  );
+  assert.equal(
+    state.result.showcases["tx-limits"].variants[2].result.tx.total_bytes,
     1714,
   );
   const catalog = JSON.parse(wasm.catalog());

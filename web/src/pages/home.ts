@@ -705,8 +705,8 @@ function replayAnswer(r: ReplayResult): Node {
     falcon === undefined || mldsa === undefined
       ? tr(`Rejeu de ${n} transactions réelles : voir le détail.`, `Replay of ${n} real transactions: see the detail.`)
       : tr(
-          `Sur ${n} transactions réelles du réseau principal, avec Falcon-512 et une clé enregistrée, ${pct(falcon.all.over_legacy_permyriad)} dépasseraient 1 232 octets et devraient passer au format v1, et ${pct(falcon.all.over_v1_permyriad)} ne tiendraient dans aucun format. Avec ML-DSA-44 : ${pct(mldsa.all.over_legacy_permyriad)} et ${pct(mldsa.all.over_v1_permyriad)}. `,
-          `Out of ${n} real mainnet transactions, with Falcon-512 and a registered key, ${pct(falcon.all.over_legacy_permyriad)} would exceed 1,232 bytes and need the v1 format, and ${pct(falcon.all.over_v1_permyriad)} would fit in no format. With ML-DSA-44: ${pct(mldsa.all.over_legacy_permyriad)} and ${pct(mldsa.all.over_v1_permyriad)}. `,
+          `Sur ${n} transactions réelles du réseau principal, avec ML-DSA-44 et une clé enregistrée, ${pct(mldsa.all.over_legacy_permyriad)} dépasseraient 1 232 octets et devraient passer au format v1, et ${pct(mldsa.all.over_v1_permyriad)} ne tiendraient dans aucun format. Avec Falcon-512 : ${pct(falcon.all.over_legacy_permyriad)} et ${pct(falcon.all.over_v1_permyriad)}. `,
+          `Out of ${n} real mainnet transactions, with ML-DSA-44 and a registered key, ${pct(mldsa.all.over_legacy_permyriad)} would exceed 1,232 bytes and need the v1 format, and ${pct(mldsa.all.over_v1_permyriad)} would fit in no format. With Falcon-512: ${pct(falcon.all.over_legacy_permyriad)} and ${pct(falcon.all.over_v1_permyriad)}. `,
         ),
     h("a", { href: "#reel" }, tr("Le détail du rejeu", "The replay in detail")),
     " ",

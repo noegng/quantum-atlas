@@ -835,3 +835,11 @@ Décision de Noé. Le `verifier` était sur Fable, qui refuse faute de crédits 
 - Tests : ceux qui citaient les anciennes échéances suivent les nouvelles données (`state.rs`, `home-model.test.ts`). Aucune vérification n'est retirée ni assouplie.
 - Réseaux non suivis à proposer : Aptos (AIP-137, SLH-DSA-SHA2-128s, 21 décembre) et Canton (ML-DSA-65, 19 décembre) ont activé des signatures post-quantiques sur leur mainnet en décembre 2026 (sources secondaires) ; TON a annoncé une feuille de route de pré-enregistrement de clés, sans activation mainnet.
 - Relecture `verifier` sur le diff : **OK après corrections**. Chaque affirmation FR/EN et chaque niveau ont été recoupés contre les sources primaires accessibles ; corrections appliquées : date `retrieved` de `solana-consensus-aggregation` mise au 2026-12-24 (source du 17 décembre), ajout de `hyperliquid-dex/slh-auth-example` sur l'étape datée du 2026-12-20, précision du critère `done_when` de NEAR fin 2027 (remplacement du mode hybride par points de contrôle), retrait des guillemets français sur une traduction dans `ethereum-pq-deadline`, lien vers `ethereum-pq-devnets` sur l'échéance Hegotá T1 2027, et séparation de TON d'Aptos/Canton dans cette note. Les pages `solana.com` renvoient HTTP 429 en accès direct (Vercel Security Checkpoint) ; elles avaient été lues lors du relevé via indexation publique et recoupées sur les SIMD GitHub (`0742`, `0759`, `0772`), `edgenet.solana.com` et `solana-program/pq-key-registry`.
+
+## 2026-12-25 — Publication de la veille et bascule vers ML-DSA-44
+
+Décisions de Noé suite à la veille du 2026-12-24 :
+
+- **Publication** sur `main` (relecture des fiches par Noé différée).
+- **Scénario de référence Solana** : bascule de Falcon-512 vers **ML-DSA-44** (premier schéma natif annoncé pour le mainnet Solana en février 2027, SIMD-0759). Les quatre showcases de `params/protocol_state.toml`, la réponse du rejeu sur l'accueil (`web/src/pages/home.ts`, `web/src/replay-model.ts`), la vue par défaut et le graphique QC individuel de l'explorateur (`web/src/pages/explorer.ts`) mettent désormais ML-DSA-44 en premier ; Falcon-512 reste affiché comme point de comparaison, et les cinq scénarios gelés de FR-14 (`crates/pqcost-core/tests/scenarios/`) sont conservés intacts.
+- **Périmètre de veille** : Aptos et Canton ne sont pas ajoutés pour l'instant.

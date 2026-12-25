@@ -694,18 +694,23 @@ mod tests {
     fn showcases_give_the_model_numbers() {
         let s = ProtocolState::embedded(&params()).unwrap();
         let tx = &s.showcases["tx-limits"];
-        let falcon = &tx.variants[1].result;
+        let mldsa = &tx.variants[1].result;
+        assert_eq!(mldsa["tx"]["total_bytes"], 3883);
+        assert_eq!(mldsa["tx"]["legacy"]["fits"], false);
+        assert_eq!(mldsa["tx"]["v1"]["fits"], true);
+        assert_eq!(tx.variants[1].request["api_version"], API_VERSION);
+        let falcon = &tx.variants[2].result;
         // Same value as reference scenario 02.
         assert_eq!(falcon["tx"]["total_bytes"], 1714);
         assert_eq!(falcon["tx"]["legacy"]["fits"], false);
         assert_eq!(falcon["tx"]["v1"]["fits"], true);
-        assert_eq!(tx.variants[1].request["api_version"], API_VERSION);
 
         let mig = &s.showcases["account-migration"];
         assert_eq!(mig.variants[0].result["v1"]["txs_per_account"], 104);
         assert_eq!(mig.variants[0].request["migration"]["accounts"], 1_000_000);
-        // A Falcon-signed chunk fills the legacy packet on its own.
+        // An ML-DSA-44 or Falcon-signed chunk fills the legacy packet on its own.
         assert_eq!(mig.variants[1].result["legacy"]["feasible"], false);
+        assert_eq!(mig.variants[2].result["legacy"]["feasible"], false);
     }
 
     #[test]

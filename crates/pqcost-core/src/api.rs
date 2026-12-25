@@ -427,7 +427,8 @@ mod tests {
         assert_eq!(v1["since"], "2026-09-15");
         let qc = &r["showcases"]["quorum-certificate"]["variants"];
         assert_eq!(qc[0]["result"]["qc"]["total_bytes"], 221);
-        assert_eq!(qc[2]["result"]["qc"]["total_bytes"], 444_347);
+        assert_eq!(qc[2]["result"]["qc"]["total_bytes"], 1_614_265);
+        assert_eq!(qc[3]["result"]["qc"]["total_bytes"], 444_347);
     }
 
     #[test]

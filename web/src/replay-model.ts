@@ -18,13 +18,13 @@ export function latestSample(samples: ReplaySample[] = Object.values(SAMPLES)): 
   );
 }
 
-/** Today's signature first, then the candidates, smallest first. */
+/** Today's signature first, then ML-DSA-44 (Solana reference) and Falcon-512. */
 export const REPLAY_VARIANTS: readonly SigComponent[][] = [
   [{ scheme: "ed25519" }],
-  [{ scheme: "falcon-512", pk: "registered" }],
-  [{ scheme: "falcon-512", pk: "carried" }],
   [{ scheme: "ml-dsa-44", pk: "registered" }],
   [{ scheme: "ml-dsa-44", pk: "carried" }],
+  [{ scheme: "falcon-512", pk: "registered" }],
+  [{ scheme: "falcon-512", pk: "carried" }],
 ];
 
 export function runReplay(core: Core, sample: ReplaySample | null = latestSample()): ReplayResult | null {
