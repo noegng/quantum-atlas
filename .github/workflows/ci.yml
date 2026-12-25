@@ -4,45 +4,85 @@ on:
   push:
   pull_request:
 
+env:
+  # Every run starts from a fresh checkout: incremental files only bloat the cache.
+  CARGO_INCREMENTAL: "0"
+
 jobs:
+  # Compiled dependencies are cached per job. The key covers everything that
+  # changes them; the workspace crates are newer than the cache, so Cargo
+  # always rebuilds them.
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       # rust-toolchain.toml pins the toolchain, components and the wasm target.
       - run: rustup show
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target
+          key: check-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock', 'Cargo.toml', 'crates/*/Cargo.toml', '.github/workflows/ci.yml') }}
       - run: cargo fmt --check
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - run: cargo test --locked --workspace
       - run: cargo build --locked -p pqcost-core --target wasm32-unknown-unknown --release
-      # Bindings for the dashboard: the CLI version must equal the pinned crate.
-      - run: |
-          v=$(sed -n 's/^wasm-bindgen = "=\(.*\)"$/\1/p' Cargo.toml)
-          cargo install wasm-bindgen-cli --version "=$v" --locked
+
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
+      # Independent downloads, at the same time. `wait <pid>` returns the exit
+      # code of each one, so a failed download fails the step.
+      - name: Install the toolchain, the browser and the dashboard dependencies
+        run: |
+          rustup show & rust=$!
+          (npm install -g agent-browser@0.45.0 && agent-browser install --with-deps) & browser=$!
+          (cd web && npm ci) & web=$!
+          wait "$rust"
+          wait "$browser"
+          wait "$web"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/bin/wasm-bindgen
+            target
+          key: site-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock', 'Cargo.toml', 'crates/*/Cargo.toml', '.github/workflows/ci.yml') }}
+      # Bindings for the dashboard: the CLI version must equal the pinned crate.
+      - run: |
+          v=$(sed -n 's/^wasm-bindgen = "=\(.*\)"$/\1/p' Cargo.toml)
+          if [ "$(wasm-bindgen --version 2>/dev/null)" != "wasm-bindgen $v" ]; then
+            cargo install wasm-bindgen-cli --version "=$v" --locked
+          fi
       - run: scripts/build-wasm.sh
       - run: node --test crates/pqcost-wasm/tests/smoke.mjs
       # Project rules no compiler checks (CLAUDE.md §12).
       - run: node --test scripts/rules.test.mjs
       # Dashboard: strict typecheck, unit tests (on the real WASM), static build.
-      - run: npm ci
-        working-directory: web
       - run: npm run typecheck
         working-directory: web
       - run: npm test
         working-directory: web
       - run: npm run build
         working-directory: web
-      # The rendered pages, in a real browser: no section disappears unnoticed.
-      - run: |
-          npm install -g agent-browser@0.45.0
-          agent-browser install --with-deps
-      - run: node scripts/check-rendered.mjs
-        working-directory: web
-      # The four tasks of docs/site-test-protocole.md, with real clicks.
-      - run: node scripts/check-visitor.mjs
+      # In a real browser, each script with its own port and browser session:
+      # the rendered pages (no section disappears unnoticed), and the four
+      # tasks of docs/site-test-protocole.md with real clicks.
+      - name: Check the rendered pages and the visitor journey
+        run: |
+          node scripts/check-visitor.mjs > "$RUNNER_TEMP/visitor.log" 2>&1 & visitor=$!
+          failed=0
+          node scripts/check-rendered.mjs || failed=1
+          wait "$visitor" || failed=1
+          cat "$RUNNER_TEMP/visitor.log"
+          exit "$failed"
         working-directory: web
       # GitHub Pages: the checked build of main, nothing else.
       - if: github.ref == 'refs/heads/main' && github.event_name == 'push'
@@ -61,6 +101,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: rustup show
+      # Built with target-cpu=native: code cached on one CPU can crash on
+      # another, and runners differ. One cache per set of CPU features.
+      - id: cpu
+        run: echo "features=$(grep -m1 '^flags' /proc/cpuinfo | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git
+            crates/pqagg/target
+          key: pqagg-${{ runner.os }}-${{ steps.cpu.outputs.features }}-${{ hashFiles('rust-toolchain.toml', 'crates/pqagg/Cargo.lock', 'crates/pqagg/Cargo.toml', 'crates/pqagg/.cargo/config.toml', 'crates/pqcost-core/Cargo.toml', '.github/workflows/ci.yml') }}
       - run: cargo fmt --check
       - run: cargo clippy --locked --release --all-targets -- -D warnings
       - run: cargo test --locked --release
@@ -68,7 +120,7 @@ jobs:
   deploy:
     # Publishes only after every check above passed on main.
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    needs: check
+    needs: [check, site]
     runs-on: ubuntu-latest
     permissions:
       pages: write

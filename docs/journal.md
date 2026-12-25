@@ -843,3 +843,11 @@ Décisions de Noé suite à la veille du 2026-12-24 :
 - **Publication** sur `main` (relecture des fiches par Noé différée).
 - **Scénario de référence Solana** : bascule de Falcon-512 vers **ML-DSA-44** (premier schéma natif annoncé pour le mainnet Solana en février 2027, SIMD-0759). Les quatre showcases de `params/protocol_state.toml`, la réponse du rejeu sur l'accueil (`web/src/pages/home.ts`, `web/src/replay-model.ts`), la vue par défaut et le graphique QC individuel de l'explorateur (`web/src/pages/explorer.ts`) mettent désormais ML-DSA-44 en premier ; Falcon-512 reste affiché comme point de comparaison, et les cinq scénarios gelés de FR-14 (`crates/pqcost-core/tests/scenarios/`) sont conservés intacts.
 - **Périmètre de veille** : Aptos et Canton ne sont pas ajoutés pour l'instant.
+
+## 2026-12-25 — CI plus rapide
+
+- Point de départ : 409 s de médiane sur les 15 derniers runs. Dans le run 51678163212, les tests de `pqbench` prenaient 155 s à eux seuls, car ils signaient avec du code non optimisé, et `wasm-bindgen-cli` était recompilé à chaque fois (85 s).
+- `Cargo.toml` : en profil `dev`, les dépendances et `pqbench` sont compilées avec `opt-level = 3`. Les mêmes trois tests passent de 16,3 s à 0,44 s sur la machine de Noé. Les assertions et les contrôles de dépassement restent actifs. Le profil `release`, donc les mesures publiées, ne change pas.
+- `ci.yml` : le job `check` garde le Rust, un nouveau job `site` prend le WASM, le tableau de bord et les contrôles en navigateur. `deploy` attend les deux. Aucun contrôle n'est retiré.
+- Les dépendances compilées sont mises en cache par job. `pqagg` est compilé avec `target-cpu=native` : sa clé de cache contient les capacités du processeur, sinon un runner différent pourrait planter.
+- Durée sur GitHub : à mesurer après le premier push. Le premier run remplit les caches, le gain complet se voit au suivant.

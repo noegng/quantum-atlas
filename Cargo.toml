@@ -27,3 +27,11 @@ unsafe_code = "forbid"
 [workspace.lints.clippy]
 unwrap_used = "deny"
 expect_used = "deny"
+
+# The tests of pqbench run real signatures: unoptimized, they took 155 s of the
+# CI. Assertions and overflow checks stay on; pqcost-core stays unoptimized.
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.dev.package.pqbench]
+opt-level = 3

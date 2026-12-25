@@ -79,7 +79,7 @@ Dans ce dossier, tenir ensemble :
 
 ## 4. Vérifier
 
-`npm ci` dans `web/`, puis les contrôles de `.github/workflows/ci.yml` (job `check`), en suivant le skill `verify` pour le site. Lancer en même temps ceux qui ne dépendent pas l'un de l'autre. Un contrôle qui échoue se corrige dans les données ou les textes. Ne pas affaiblir un contrôle : si lui seul est en cause, le signaler.
+`npm ci` dans `web/`, puis les contrôles de `.github/workflows/ci.yml` (jobs `check` et `site`), en suivant le skill `verify` pour le site. Lancer en même temps ceux qui ne dépendent pas l'un de l'autre. Un contrôle qui échoue se corrige dans les données ou les textes. Ne pas affaiblir un contrôle : si lui seul est en cause, le signaler.
 
 Ne pas lancer les étapes de `ci.yml` qui installent un outil sur la machine (`cargo install`, `npm install -g`, `agent-browser install`, `rustup`). Si l'outil manque ou n'a pas la bonne version, sauter le contrôle et le signaler dans le résumé : installer demande l'accord de Noé.
 
