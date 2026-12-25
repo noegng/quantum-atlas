@@ -73,7 +73,7 @@ test("every subagent names its model (§7)", () => {
 });
 
 test("the watch routine covers every network of the site (skill veille)", () => {
-  const chains = new Set([...read("params/protocol_state.toml").matchAll(/^chain = "(.+)"$/gm)].map((m) => m[1]));
+  const chains = new Set([...read("params/protocol_state.toml").matchAll(/^\s*chain\s*=\s*["']([^"']+)["']/gm)].map((m) => m[1]));
   const watched = new Set([...read(".claude/skills/veille/SKILL.md").matchAll(/^\| `(.+)` \| <https:\/\//gm)].map((m) => m[1]));
   assert.ok(chains.size > 0);
   none([...chains].filter((c) => !watched.has(c)).map((c) => `.claude/skills/veille/SKILL.md: add the official pages to watch for "${c}"`));

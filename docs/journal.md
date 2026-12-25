@@ -812,6 +812,18 @@ Le projet prend le nom de Quantum Atlas. Le dépôt devient [quantum-atlas](http
 - La routine ne publie pas : elle modifie des fiches déjà relues (`read`), ce qui demande l'accord de Noé, et un push sur `main` met le site en ligne.
 - Contrôle ajouté à `scripts/rules.test.mjs` : un réseau présent dans `params/protocol_state.toml` sans point de veille dans le skill fait échouer la CI. Essayé avec un réseau fictif.
 
+### Corrections après relecture du skill
+
+- Une veille en attente de relecture sert maintenant de base à la suivante : la commande partait toujours d'`origin/main` et laissait ce relevé de côté.
+- `CLAUDE.md` §9 autorise, avec l'accord de Noé du 2026-12-24, la recherche web et la lecture publique des sources pour ce skill. Le registre npm, que `npm ci` utilisait déjà, y a été ajouté en même temps et signalé à Noé avant la fusion.
+- La routine n'installe aucun outil : elle saute le contrôle et le signale.
+- Le contrôle des réseaux suivis lit aussi une ligne `chain = "…"` suivie d'un commentaire, qu'il ignorait.
+- Passage du `verifier` (sur Opus, Fable étant indisponible faute de crédits) : OK avec réserves, rien de bloquant. Restent connues : une veille fusionnée en squash serait encore prise pour base, et rustup peut télécharger seul une toolchain absente.
+
+## 2026-12-24 — `verifier` sur Sonnet
+
+Décision de Noé. Le `verifier` était sur Fable, qui refuse faute de crédits : il n'avait rien contrôlé avant le push de la veille, et a dû être relancé sur Opus. Il passe sur Sonnet : comparer un texte à sa source ne demande pas plus, et ce n'est pas le modèle qui écrit les fiches. En fin de palier, demander Opus à l'appel, pour recalculer les scénarios et relire les papiers. Si Sonnet laisse passer une erreur de source, la veille repasse sur Opus. Passage du `verifier` sur Sonnet : OK avec réserves ; ses consignes ne visaient que les fins de palier, elles couvrent maintenant la veille et les push.
+
 ## 2026-12-24 — Première veille : ce qui change sur le site
 
 - Relevé de tous les réseaux suivis (`docs/etat-des-lieux.md` §0 quater). Sui et Zcash passent « en production » pour les comptes. BNB Chain, Hyperliquid, Ethereum et XRP Ledger passent à « implémenté, non activé » : un testnet ou un réseau de développement tourne, le mainnet ne change pas. Même règle que pour le prototype de Solana.
