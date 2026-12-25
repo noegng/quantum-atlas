@@ -29,7 +29,7 @@ jobs:
             ~/.cargo/registry/cache
             target
           key: check-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock', 'Cargo.toml', 'crates/*/Cargo.toml', '.github/workflows/ci.yml') }}
-      - run: cargo clean --workspace && cargo clean --workspace --release --target wasm32-unknown-unknown
+      - run: cargo clean --locked --workspace && cargo clean --locked --workspace --release --target wasm32-unknown-unknown
       - run: cargo fmt --check
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - run: cargo test --locked --workspace
@@ -62,7 +62,7 @@ jobs:
             ~/.cargo/bin/wasm-bindgen
             target
           key: site-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock', 'Cargo.toml', 'crates/*/Cargo.toml', '.github/workflows/ci.yml') }}
-      - run: cargo clean --workspace --release --target wasm32-unknown-unknown
+      - run: cargo clean --locked --workspace --release --target wasm32-unknown-unknown
       # Bindings for the dashboard: the CLI version must equal the pinned crate.
       - run: |
           v=$(sed -n 's/^wasm-bindgen = "=\(.*\)"$/\1/p' Cargo.toml)
@@ -122,7 +122,7 @@ jobs:
             ~/.cargo/git
             crates/pqagg/target
           key: pqagg-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'crates/pqagg/Cargo.lock', 'crates/pqagg/Cargo.toml', 'crates/pqagg/.cargo/config.toml', '.github/workflows/ci.yml') }}
-      - run: cargo clean --workspace --release
+      - run: cargo clean --locked --workspace --release
       - run: cargo fmt --check
       - run: cargo clippy --locked --release --all-targets -- -D warnings
       - run: cargo test --locked --release
