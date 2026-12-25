@@ -9,11 +9,15 @@ env:
   CARGO_INCREMENTAL: "0"
 
 jobs:
-  # Compiled dependencies are cached per job. The key covers everything that
-  # changes them; the workspace crates are newer than the cache, so Cargo
-  # always rebuilds them.
+  # Compiled dependencies are cached per job; the key covers everything that
+  # changes them. The workspace crates are removed after each restore: Cargo
+  # compares file times, so a runner with a late clock could reuse old code.
   check:
     runs-on: ubuntu-latest
+    env:
+      # blst picks its assembly from the CPU that compiles it, unless
+      # target-cpu is set: a fixed baseline keeps the cache valid on any runner.
+      CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS: -C target-cpu=x86-64-v3
     steps:
       - uses: actions/checkout@v4
       # rust-toolchain.toml pins the toolchain, components and the wasm target.
@@ -25,6 +29,7 @@ jobs:
             ~/.cargo/registry/cache
             target
           key: check-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock', 'Cargo.toml', 'crates/*/Cargo.toml', '.github/workflows/ci.yml') }}
+      - run: cargo clean --workspace && cargo clean --workspace --release --target wasm32-unknown-unknown
       - run: cargo fmt --check
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - run: cargo test --locked --workspace
@@ -44,7 +49,7 @@ jobs:
       - name: Install the toolchain, the browser and the dashboard dependencies
         run: |
           rustup show & rust=$!
-          (npm install -g agent-browser@0.45.0 && agent-browser install) & browser=$!
+          (export npm_config_cache="$RUNNER_TEMP/npm-browser"; npm install -g agent-browser@0.45.0 && agent-browser install) & browser=$!
           (cd web && npm ci) & web=$!
           wait "$rust"
           wait "$browser"
@@ -57,6 +62,7 @@ jobs:
             ~/.cargo/bin/wasm-bindgen
             target
           key: site-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock', 'Cargo.toml', 'crates/*/Cargo.toml', '.github/workflows/ci.yml') }}
+      - run: cargo clean --workspace --release --target wasm32-unknown-unknown
       # Bindings for the dashboard: the CLI version must equal the pinned crate.
       - run: |
           v=$(sed -n 's/^wasm-bindgen = "=\(.*\)"$/\1/p' Cargo.toml)
@@ -103,8 +109,8 @@ jobs:
     env:
       # Replaces target-cpu=native of .cargo/config.toml, here only: runners
       # differ, and code cached on one CPU can crash on another. Every x64
-      # runner has these; the two features select leanVM's carry-less kernels.
-      RUSTFLAGS: -C target-cpu=x86-64-v3 -C target-feature=+aes,+pclmulqdq
+      # runner has these; pclmulqdq selects leanVM's carry-less kernels.
+      RUSTFLAGS: -C target-cpu=x86-64-v3 -C target-feature=+pclmulqdq
     steps:
       - uses: actions/checkout@v4
       - run: rustup show
@@ -115,7 +121,8 @@ jobs:
             ~/.cargo/registry/cache
             ~/.cargo/git
             crates/pqagg/target
-          key: pqagg-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'crates/pqagg/Cargo.lock', 'crates/pqagg/Cargo.toml', 'crates/pqagg/.cargo/config.toml', 'crates/pqcost-core/Cargo.toml', '.github/workflows/ci.yml') }}
+          key: pqagg-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'crates/pqagg/Cargo.lock', 'crates/pqagg/Cargo.toml', 'crates/pqagg/.cargo/config.toml', '.github/workflows/ci.yml') }}
+      - run: cargo clean --workspace --release
       - run: cargo fmt --check
       - run: cargo clippy --locked --release --all-targets -- -D warnings
       - run: cargo test --locked --release
