@@ -819,11 +819,11 @@ mod tests {
         );
         assert_ne!(broken, STATE);
         assert!(reason(&broken).contains("unknown measure"));
-        let broken = STATE.replacen("date = \"2027-03-31\"", "date = \"mars 2027\"", 1);
+        let broken = STATE.replacen("date = \"2027-02\"", "date = \"mars 2027\"", 1);
         assert_ne!(broken, STATE);
         assert!(reason(&broken).contains("date"));
         // A deadline already past, or a step in the future, is refused.
-        let broken = STATE.replacen("date = \"2027-03-31\"", "date = \"2026-12-01\"", 1);
+        let broken = STATE.replacen("date = \"2027-02\"", "date = \"2026-12-01\"", 1);
         assert!(reason(&broken).contains("`target`"));
         let broken = STATE.replacen(
             "date = \"2026-12-06\"\nkind = \"done\"",
@@ -834,13 +834,13 @@ mod tests {
         assert!(reason(&broken).contains("`done`"));
         // Edges: a deadline on the survey day or in its month is refused, a
         // step on the survey day is accepted.
-        for date in ["2026-12-07", "2026-12"] {
-            let broken = STATE.replacen("date = \"2027-03-31\"", &format!("date = \"{date}\""), 1);
+        for date in ["2026-12-24", "2026-12"] {
+            let broken = STATE.replacen("date = \"2027-02\"", &format!("date = \"{date}\""), 1);
             assert!(reason(&broken).contains("`target`"), "{date}");
         }
         let same_day = STATE.replacen(
             "date = \"2026-12-06\"\nkind = \"done\"",
-            "date = \"2026-12-07\"\nkind = \"done\"",
+            "date = \"2026-12-24\"\nkind = \"done\"",
             1,
         );
         assert_ne!(same_day, STATE);
@@ -862,14 +862,14 @@ mod tests {
         assert!(chains.len() >= 3, "{chains:?}");
         assert!(s.synthesis.sentences.len() >= 3);
         let broken = STATE.replacen(
-            "measures = [\"algorand-falcon\", \"near-pq-keys\", \"liquid-shrincs\"]\n",
+            "measures = [\"algorand-falcon\", \"near-pq-keys\", \"sui-pq-accounts\", \"zcash-bonsai\", \"liquid-shrincs\"]\n",
             "measures = [\"nope\"]\n",
             1,
         );
         assert_ne!(broken, STATE);
         assert!(reason(&broken).contains("unknown measure"));
         let broken = STATE.replacen(
-            "measures = [\"algorand-falcon\", \"near-pq-keys\", \"liquid-shrincs\"]\n",
+            "measures = [\"algorand-falcon\", \"near-pq-keys\", \"sui-pq-accounts\", \"zcash-bonsai\", \"liquid-shrincs\"]\n",
             "measures = []\n",
             1,
         );
@@ -893,7 +893,7 @@ mod tests {
         let broken = STATE.replacen("done_when_en = ", "# done_when_en = ", 1);
         assert!(reason(&broken).contains("done_when"));
         // Year precision is kept as given.
-        let year = STATE.replacen("date = \"2029-12\"", "date = \"2029\"", 1);
+        let year = STATE.replacen("date = \"2027-12\"", "date = \"2029\"", 1);
         assert_ne!(year, STATE);
         assert!(load(&year).unwrap().events.iter().any(|e| e.date == "2029"));
     }

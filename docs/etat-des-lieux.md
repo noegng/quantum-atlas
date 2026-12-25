@@ -1,6 +1,6 @@
 # État des lieux — sécurité post-quantique des blockchains à haut débit
 
-> Relevé du 2026-11-14 ; relu en fin de palier 1 le 2026-11-15 (FR-73) ; **mis à jour le 2026-12-07** avec les annonces de fin novembre et début décembre, relues dans leurs sources primaires (§0), **puis le 2026-12-08** (§0 bis, à partir d'un tableau de 21shares du 6 décembre, source secondaire, recoupé dans les sources primaires quand elles sont accessibles), **et le 2026-12-09** (§0 ter, chiffrage de la menace). Ce document recense ce qui est **déjà en place**, ce qui est **implémenté mais non activé**, ce qui est **proposé** et ce qui reste **à l'état de recherche**. Il complète le modèle de coûts : Quantum Atlas chiffre les options, ce document dit où en est leur déploiement.
+> Relevé du 2026-11-14 ; relu en fin de palier 1 le 2026-11-15 (FR-73) ; **mis à jour le 2026-12-07** avec les annonces de fin novembre et début décembre, relues dans leurs sources primaires (§0), **puis le 2026-12-08** (§0 bis, à partir d'un tableau de 21shares du 6 décembre, source secondaire, recoupé dans les sources primaires quand elles sont accessibles), **et le 2026-12-09** (§0 ter, chiffrage de la menace), **puis le 2026-12-24** (§0 quater, veille sur tous les réseaux suivis). Ce document recense ce qui est **déjà en place**, ce qui est **implémenté mais non activé**, ce qui est **proposé** et ce qui reste **à l'état de recherche**. Il complète le modèle de coûts : Quantum Atlas chiffre les options, ce document dit où en est leur déploiement.
 >
 > **Version structurée** : `params/protocol_state.toml`, lue et validée par `pqcost-core`, alimente la page d'accueil du dashboard. Toute modification de ce document doit y être reportée (et inversement), avec le même statut.
 >
@@ -47,16 +47,40 @@ Pas une mesure post-quantique ni un paramètre du modèle : un chiffrage de la m
 
 Lecture pour Solana (**notre lecture**, pas celle de l'article) : l'article ne chiffre que secp256k1 et ne cite pas Solana ; il indique seulement que la même approche vaut pour des courbes de taille comparable, dont Ed25519. Sur Solana, l'adresse d'un compte est en général sa clé publique Ed25519 (à vérifier dans la doc Solana avant citation) : la clé est donc exposée dès la création du compte, et l'attaque n'a pas besoin de tenir dans un slot. La rapidité de Solana ne protège pas les comptes ; seule une signature post-quantique le fait, ce qui conforte le sujet B (taille des transactions) et le registre de clés PQ (§0).
 
+## 0 quater. Relevé du 2026-12-24
+
+Tous les réseaux du site ont été repris. Les lignes « lu » ont été relues dans la source primaire. Quand une échéance est remplacée, l'ancienne reste dans les tableaux datés ci-dessus et sort de `protocol_state.toml`.
+
+| Date | Acteur | Fait | Source | Statut |
+|---|---|---|---|---|
+| 2026-12-17 | Solana Foundation | **Feuille de route avancée à février 2027.** Janvier : transactions de 8 Ko (SIMD-0742, brouillon). Février : 12 Ko, signatures natives sur le mainnet en commençant par **ML-DSA-44**, couche de finalité post-quantique (SIMD-0772). Fin 2027 : Quantumglow, cette fois nommé. Remplace le 31 mars 2027. Alpenglow est donné en service sur le mainnet depuis octobre 2026. | [Solana Foundation](https://solana.com/news/solana-accelerates-post-quantum-roadmap-to-february-including-consensus) | lu |
+| 2026-12-17 | Solana | **edgenet**, réseau de test public : transactions v2 (SIMD-0759) signées ML-DSA-44, limite de 8 192 o. Un signataire ML-DSA-44 occupe 3 734 o. Pas sur le mainnet. | [Solana](https://solana.com/upgrades/post-quantum-transaction-signing), [edgenet](https://edgenet.solana.com/) | lu |
+| 2026-12-23 | Solana | SIMD-0772 fusionnée dans le dépôt des propositions, à l'état de brouillon : signal de finalité optionnel, votes ML-DSA-44 en plus de BLS, au moins 60 % de la mise. | [PR 772](https://github.com/solana-foundation/solana-improvement-documents/pull/772) | lu |
+| déc. 2026 | Solana | Registre de clés de secours (Falcon-512, ML-DSA-44, SLH-DSA-128s) : programme écrit et testé sur un validateur local, « Status: demo », sans audit. Mise en service prévue en décembre, non constatée. | [pq-key-registry](https://github.com/solana-program/pq-key-registry), [Solana Foundation](https://solana.com/news/solana-is-going-post-quantum) | lu |
+| déc. 2026 | Solana (Squads) | Multisig « live on mainnet » selon la Solana Foundation ; la presse décrit un premier essai et une ouverture générale début 2027. | [Solana Foundation](https://solana.com/news/solana-accelerates-post-quantum-roadmap-to-february-including-consensus) | à vérifier (écart entre les sources) |
+| 2026-12-08 | Ethereum | Objectif avancé au **premier semestre 2027** : Hegotá au T1 (préférence de l'EF), Izar au T1 ou T2. La FAQ précise qu'aucun fork de la feuille de route n'a de date. | [pq.ethereum.org](https://pq.ethereum.org/), [FAQ](https://pq.ethereum.org/faq/), [PQAI #2](https://blog.ethereum.org/2026/12/08/pqai-2) | lu |
+| 2026-12-10 au 22 | Ethereum | Prévues dans Hegotá : EIP-8483 (clés post-quantiques des validateurs, sans changer le consensus), EIP-7851 et EIP-8151 (migration des comptes). Pour Izar : **PQ Orbit** (EIP-8558, brouillon), signatures XMSS individuelles, sans agrégation, solution provisoire. | [FAQ](https://pq.ethereum.org/faq/), [mises à jour](https://pq.ethereum.org/updates/), [EIP-8558](https://eips.ethereum.org/EIPS/eip-8558) | lu |
+| 2026-12-09 | Sui | **ML-DSA-65 actif sur le mainnet** pour les comptes, facultatif, sans changer d'adresse. Consensus et points de contrôle en ML-DSA-44 prévus en février 2027. | [Sui](https://www.sui.io/blog/post-quantum-signatures-mainnet) | lu |
+| 2026-12-17 | Zcash | **NU8 actif sur le mainnet** (bloc 3 685 000) : Bonsai pour de nouvelles adresses transparentes, sur option. Paiements confidentiels inchangés. ZIP à l'état de brouillon, sans revue de sécurité indépendante. NU9 (récupération quantique) discuté pour janvier 2027. | [Zcash Foundation](https://forum.zcashcommunity.com/t/nu8-is-live-post-quantum-signatures-arrive-on-zcash-mainnet/60258), [ZIP 273](https://zips.z.cash/zip-0273), [forum](https://forum.zcashcommunity.com/t/proposal-to-disable-sapling-withdrawals-on-jan-12th-until-quantum-recovery-goes-live/60414) | lu |
+| 2026-12-18 | NEAR | Activation confirmée : la mise à jour 2.13 a apporté ML-DSA au mainnet le 20 juillet. **Consensus hybride** : mainnet début février 2027, obligatoire en mars. Consensus post-quantique efficace toujours visé fin 2027. | [NEAR](https://www.near.org/blog/near-2026-milestones) | lu |
+| 2026-12-21 | BNB Chain | **Hooke** active sur le testnet Chapel la vérification ML-DSA-65 et SLH-DSA-SHA2-128s (BEP-736). Mainnet visé de mi à fin janvier 2027. | [BNB Chain](https://docs.bnbchain.org/announce/hooke-bsc/), [bilan du testnet](https://www.bnbchain.org/en/blog/building-post-quantum-security-on-bsc-what-weve-learned-on-testnet) | lu |
+| 2026-12-23 | XRP Ledger | Objectif avancé de 2028 à **2027** : signatures prêtes au vote des validateurs fin T1 2027. Essais sur DevNet (hybride) et AlphaNet (quatre algorithmes, dont ML-DSA). | [XRP Ledger](https://xrpl.org/blog/2026/accelerating-post-quantum-readiness-on-xrpl) | lu |
+| 2026-12-10 | Algorand | Comptes ML-DSA natifs début T1 2027 ; comptes post-quantiques exigés des validateurs et votes post-quantiques au T2 2027 ; résistance large au second semestre. | [Algorand](https://algorand.co/blog/pq-matters-december-2026) | lu |
+| 2026-12-20 | Hyperliquid | Sur le testnet seulement, un compte peut exiger une clé SLH-DSA-SHA2-128s en plus d'ECDSA. L'annonce du 4 décembre sur X reste non lue à la source. | [documentation](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/core-endpoint) | lu |
+| 2026-12-03 au 17 | Bitcoin | Déclaration des neuf développeurs relue à la source. Brouillon de BIP 363 (SHRINCS) ouvert le 10 décembre ; proposition **Waystone** le 17 (sortie P2MR, SHRINCS seul ou hybride ; signature de 548 à 4 615 o avec état, 5 777 o sans état). | [déclaration](https://delvingbitcoin.org/t/joint-statement-on-post-quantum-signature-prioritization/3166), [Waystone](https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789), [PR 2407](https://github.com/bitcoin/bips/pull/2407) | lu |
+| 2026-12-03 | NIST | Toujours aucun brouillon de FIPS 206. Le NIST maintient sa confiance dans ses normes post-quantiques et annonce un calendrier de retrait des anciens algorithmes « more aggressive ». | [actualités](https://csrc.nist.gov/projects/post-quantum-cryptography/news), [déclaration](https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security) | lu |
+| 2026-12-16 | Liquid (Blockstream) | CALLA, travail de recherche sur des actifs confidentiels post-quantiques, non déployé. Le niveau de Liquid ne change pas. | [Blockstream](https://blog.blockstream.com/post-quantum-confidential-assets-for-liquid-introducing-calla) | lu |
+
 ## 1. Vue d'ensemble
 
 | Niveau | Solana | Ailleurs |
 |---|---|---|
-| **En production** | Transactions de 4096 o (format v1) ; coffre Winternitz (optionnel, applicatif) | Normes FIPS 204 et 205 finales ; Algorand (Falcon), NEAR (ML-DSA-65) ; Liquid (deux transactions de démonstration SHRINCS) |
-| **Implémenté, non activé** | Vérification Falcon dans les clients Anza et Firedancer ; prototype de migration des comptes ; cluster prototype (Falcon-512 pour transactions, shreds et gossip, Ax pour les votes) | Sui : ML-DSA-65 sur testnet, version mainnet publiée |
-| **Proposé** | Feuille de route datée (31 mars 2027, fin 2027) ; registre de clés PQ ; Quantumglow | FIPS 206 (FN-DSA) en préparation, pas encore de brouillon public ; EIP-8450 et échéance 2029 (Ethereum) ; BIP-361 (Bitcoin) |
+| **En production** | Transactions de 4096 o (format v1) ; coffre Winternitz (optionnel, applicatif) | Normes FIPS 204 et 205 finales ; Algorand (Falcon), NEAR et Sui (ML-DSA-65), Zcash (Bonsai, adresses transparentes) ; Liquid (deux transactions de démonstration SHRINCS) |
+| **Implémenté, non activé** | ML-DSA-44 sur edgenet (réseau de test) ; registre de clés de secours (démonstration) ; multisig Squads (à vérifier) ; vérification Falcon dans les clients Anza et Firedancer ; prototype de migration des comptes ; cluster prototype (Falcon-512 pour transactions, shreds et gossip, Ax pour les votes) | BNB Chain et Hyperliquid sur testnet ; Ethereum et XRP Ledger sur réseaux de développement |
+| **Proposé** | Feuille de route datée (février 2027, fin 2027) ; finalité post-quantique (SIMD-0772) ; Quantumglow | FIPS 206 (FN-DSA) en préparation, pas encore de brouillon public ; consensus de Sui, NEAR et Algorand ; EIP-8450, EIP-8483 et PQ Orbit (Ethereum) ; BIP-361 et Waystone (Bitcoin) |
 | **Recherche** | Agrégation post-quantique des votes ; syscall Falcon (SIMD-0461, fermé en juin 2026) | Falcon + LaBRADOR ; Aerie ; Lemur |
 
-Constat principal (2026-12-07) : sur le mainnet de Solana, **aucune signature post-quantique ne protège encore le protocole**. Mais depuis le 3 décembre, la migration a des dates, et un cluster prototype couvre déjà trois des quatre surfaces (comptes, propagation, consensus). Le constat du 14 novembre (« prépare la migration sans l'avoir commencée ») est donc dépassé côté prototype, pas côté mainnet.
+Constat principal (2026-12-07, confirmé le 2026-12-24) : sur le mainnet de Solana, **aucune signature post-quantique ne protège encore le protocole**. Mais depuis le 3 décembre, la migration a des dates, et un cluster prototype couvre déjà trois des quatre surfaces (comptes, propagation, consensus). Le constat du 14 novembre (« prépare la migration sans l'avoir commencée ») est donc dépassé côté prototype, pas côté mainnet.
 
 ## 2. Solana
 
@@ -66,9 +90,9 @@ Anza identifie quatre usages de la cryptographie à courbes elliptiques dans le 
 
 | Surface | Primitive actuelle | Risque | Mesure en place | Lien avec Quantum Atlas |
 |---|---|---|---|---|
-| Comptes | Ed25519 | vol de fonds par signature forgée | coffre Winternitz (optionnel) ; prototype de migration ; transactions Falcon-512 dans le cluster prototype | sujet B : taille de transaction |
+| Comptes | Ed25519 | vol de fonds par signature forgée | coffre Winternitz (optionnel) ; prototype de migration ; transactions Falcon-512 dans le cluster prototype ; ML-DSA-44 sur edgenet | sujet B : taille de transaction |
 | Propagation des blocs (Turbine / Rotor) | signatures des shreds | inondation de shreds invalides, perte de disponibilité | aucune sur le mainnet ; Falcon-512 dans le cluster prototype (2026-12-01) | sujet B : un shred par paquet |
-| Consensus (Alpenglow) | BLS12-381 | votes forgés, double dépense | aucune sur le mainnet ; votes Ax dans le cluster prototype (2026-12-01) ; Quantumglow proposé | sujet A : taille de QC |
+| Consensus (Alpenglow) | BLS12-381 | votes forgés, double dépense | aucune sur le mainnet ; votes Ax dans le cluster prototype (2026-12-01) ; SIMD-0772 et Quantumglow proposés | sujet A : taille de QC |
 | Programmes utilisateurs | syscalls de vérification | multisigs et logiques d'autorisation vulnérables | aucune (syscall Falcon proposé) | — |
 
 ### 2.2 Déjà en place
@@ -86,6 +110,8 @@ L'augmentation de la taille des transactions est présentée par Anza comme une 
 |---|---|---|---|
 | **Vérification Falcon** par Anza et par Firedancer, arrivées indépendamment au même choix | « initial implementation » publiée sur les deux dépôts GitHub ; implémentation Firedancer en attente d'audit | [Solana Foundation](https://solana.com/news/quantum-readiness) (lu) ; attente d'audit rapportée d'après le billet Jump Crypto | lu / à vérifier pour l'audit |
 | **Prototype de migration des comptes** : preuve à divulgation nulle post-quantique de connaissance de la graine Ed25519, liant le compte à une nouvelle clé PQ sans changer d'adresse | preuve d'environ 400 kB produite en environ 55 ms (`anza-xyz/cryptography`, PR 10) ; d'après Baldimtsi, Chalkias et Roy (2025) | [Anza](https://www.anza.xyz/blog/securing-solana-against-a-powerful-quantum-adversary) | lu |
+| **Transactions signées ML-DSA-44** (format v2, SIMD-0759) | sur edgenet, réseau de test public, depuis le 2026-12-17 | [Solana](https://solana.com/upgrades/post-quantum-transaction-signing) | lu |
+| **Registre de clés de secours** | démonstration testée en local, sans audit | [pq-key-registry](https://github.com/solana-program/pq-key-registry) | lu |
 
 Le prototype de migration a une propriété notable : il reste utilisable **après** l'arrivée d'un ordinateur quantique, pour qui possède encore sa phrase de récupération, à condition que la signature Ed25519 ait été désactivée (lu).
 
@@ -94,7 +120,9 @@ Le prototype de migration a une propriété notable : il reste utilisable **apr�
 | Mesure | État | Source | Statut |
 |---|---|---|---|
 | **Syscall de vérification Falcon** dans le runtime | SIMD-0461, ouverte le 2026-02-01 (precompile puis syscall), fermée sans fusion le 2026-06-17 : la vérification Falcon tourne déjà comme programme on-chain, Anza préfère des syscalls élémentaires. SIMD-0416 porte sur autre chose. | [PR 461](https://github.com/solana-foundation/solana-improvement-documents/pull/461) | lu |
-| **Feuille de route datée** (2026-12-03) : phase 1 « securing assets » au 31 mars 2027 ; phase 2, cryptographie du consensus remplacée fin 2027 ; registre de clés PQ | annoncée | [Anza](https://www.anza.xyz/blog/solanas-post-quantum-path-in-the-ai-era) | lu |
+| **Feuille de route avancée** (2026-12-17) : 8 Ko en janvier 2027 ; signatures ML-DSA-44, 12 Ko et finalité post-quantique en février ; Quantumglow fin 2027 | annoncée | [Solana Foundation](https://solana.com/news/solana-accelerates-post-quantum-roadmap-to-february-including-consensus) | lu |
+| **Finalité post-quantique** (SIMD-0772) : votes ML-DSA-44 en plus de BLS | brouillon, fusionné dans le dépôt des propositions le 2026-12-23 | [PR 772](https://github.com/solana-foundation/solana-improvement-documents/pull/772) | lu |
+| ~~Première feuille de route datée~~ (2026-12-03) : actifs au 31 mars 2027, consensus fin 2027 | **remplacée** le 2026-12-17 | [Anza](https://www.anza.xyz/blog/solanas-post-quantum-path-in-the-ai-era) | lu |
 | ~~Feuille de route en trois phases sans date~~ (2026-04-27) : « no change is required today or likely anytime soon » | **dépassée** le 2026-12-03, gardée comme étape de la chronologie | [Solana Foundation](https://solana.com/news/quantum-readiness) | lu |
 | **Quantumglow** : variante post-quantique d'Alpenglow | proposée par Anza le 2026-07-30 | [Anza](https://www.anza.xyz/blog/solanas-post-quantum-path-in-the-ai-era), [index du blog](https://www.anza.xyz/blog) | lu |
 
@@ -111,33 +139,34 @@ Le prototype de migration a une propriété notable : il reste utilisable **apr�
 |---|---|---|---|---|
 | FIPS 204 | ML-DSA | finale | [NIST](https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.204.pdf) | lu |
 | FIPS 205 | SLH-DSA | finale | [NIST](https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.205.pdf) | lu |
-| FIPS 206 | FN-DSA (Falcon) | en préparation : ni brouillon public ni version finale au 2026-12-07 ; le 2026-09-28, le NIST annonce une procédure de signature unique en virgule fixe et « a draft (and eventually a final version) » | [NIST, pqc-forum](https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/7z-y5qp-W2Y/m/a11CmUsuBQAJ) | lu (absence de brouillon constatée par recherche, pas par une annonce) |
+| FIPS 206 | FN-DSA (Falcon) | en préparation : ni brouillon public ni version finale au 2026-12-24 ; le 2026-09-28, le NIST annonce une procédure de signature unique en virgule fixe et « a draft (and eventually a final version) » | [NIST, pqc-forum](https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/7z-y5qp-W2Y/m/a11CmUsuBQAJ) | lu (absence de brouillon constatée par recherche, pas par une annonce) |
 
 Conséquence pour Solana : le schéma retenu par les deux clients n'est pas encore une norme finale, et ses tailles (897 / 666 o) peuvent encore changer.
 
 ## 4. Autres chaînes
 
-Relu dans les sources primaires le 2026-12-07 sauf mention « à vérifier » (détail et citations au §0).
+Relu dans les sources primaires le 2026-12-24, sauf Liquid (2026-12-07) et les mentions « à vérifier » (détail et citations aux §0 et §0 quater).
 
 | Chaîne | Mesure | Niveau | Statut |
 |---|---|---|---|
-| Algorand | comptes Falcon par LogicSig (novembre 2025) puis natifs Falcon-1024 (v5.0.0, août 2026) ; les preuves d'état signées Falcon ne sont pas relues ici | production | lu |
-| NEAR | ML-DSA-65 (FIPS 204) stabilisé dans nearcore 2.13.0, vote à partir du 20 juillet 2026 | production | lu |
+| Algorand | comptes Falcon par LogicSig (novembre 2025) puis natifs Falcon-1024 (v5.0.0, août 2026) ; votes post-quantiques annoncés pour le T2 2027 ; les preuves d'état signées Falcon ne sont pas relues ici | production (comptes) | lu |
+| NEAR | ML-DSA-65 (FIPS 204) actif sur le mainnet depuis le 20 juillet 2026 (2.13) ; consensus hybride annoncé pour février et mars 2027 | production (comptes) | lu |
 | Liquid (sidechain Bitcoin, Blockstream) | deux transactions de démonstration signées SHRINCS sur le réseau principal (2026-03-03), vérifiées par un contrat Simplicity, sans changement de consensus ; ancrage et signature des blocs restent classiques. Taille de signature (324 o selon la presse) non relue. | production | [lu](https://blog.blockstream.com/blockstream-research-demonstrates-quantum-resistant-transaction-signing-on-liquid-using-simplicity-smart-contracts/) |
-| Sui | ML-DSA-65 sur testnet (protocole 143) ; version mainnet publiée le 6 décembre, activation non constatée ; objectif T1 2027 | implémenté | lu |
-| Ethereum | EIP-8450 (registre leanXMSS, brouillon) ; objectif de l'EF avant fin 2027 (2 décembre), après l'échéance interne de décembre 2029 et 2028 proposé par J. Drake ; EIP-8141 non relu | proposé | lu (EIP-8141 à vérifier) |
-| BNB Chain | BEP-713 (feuille de route, phase 0 sur testnet vers janvier 2027) | proposé | lu |
-| XRP Ledger | feuille de route de Ripple, transition complète d'ici 2028 | proposé | lu |
-| Zcash | Bonsai (SPHINCS, pool transparent), proposé par Zakura | proposé | à vérifier |
-| Hyperliquid | priorité annoncée, proposition technique au T1 2027 | recherche | à vérifier |
+| Sui | ML-DSA-65 actif sur le mainnet depuis le 9 décembre 2026 ; consensus en ML-DSA-44 annoncé pour février 2027 | production (comptes) | lu |
+| Ethereum | réseaux de développement Hegotá ; objectif du premier semestre 2027, sans date de fork ; EIP-8483 et EIP-8141 prévues dans Hegotá ; PQ Orbit (EIP-8558) retenu pour Izar ; EIP-8450 toujours brouillon | implémenté (développement) | lu |
+| BNB Chain | vérification ML-DSA-65 et SLH-DSA sur testnet (Hooke, 21 décembre 2026) ; mainnet visé de mi à fin janvier 2027 ; suite dans BEP-713 (brouillon) | implémenté (testnet) | lu |
+| XRP Ledger | essais sur DevNet et AlphaNet ; signatures prêtes au vote fin T1 2027, transition au cours de 2027 | implémenté (essais) | lu |
+| Zcash | Bonsai (à base de hachage) actif sur le mainnet depuis le 17 décembre 2026, adresses transparentes seulement, sur option | production (comptes) | lu |
+| Hyperliquid | clé SLH-DSA en plus d'ECDSA sur testnet ; proposition technique attendue au T1 2027 (à vérifier) | implémenté (testnet) | lu |
 | Bitcoin | BIP-361 (brouillon, avril 2026) : abandon progressif des signatures ECDSA/Schnorr après l'arrivée d'un type de sortie PQ ; section de déploiement retirée pendant la relecture (« not actionable »), pas en décembre ni faute de schéma consensuel comme le disait la presse | proposé | [lu](https://github.com/bitcoin/bips/pull/1895) |
+| Bitcoin | Waystone (17 décembre 2026) et brouillon de BIP 363 (SHRINCS), sans consensus ni date d'activation | proposé | lu |
 
 Hedera écrivait en avril 2026 qu'aucun grand réseau n'avait achevé une migration complète vers des signatures post-quantiques (à vérifier).
 
 ## 5. Ce que cela change pour Quantum Atlas
 
 1. **L'hypothèse « 4096 o planifié » du PRD est dépassée** : la limite est active. La question RQ2 (part des transactions dépassant 1232 ou 4096 o) porte désormais sur un réseau où les deux formats coexistent.
-2. **Falcon-512 est le scénario de référence réaliste** pour les comptes ; ML-DSA sert de point de comparaison.
+2. **Falcon-512 est le scénario de référence réaliste** pour les comptes ; ML-DSA sert de point de comparaison. **À revoir par Noé (2026-12-24)** : Solana annonce maintenant ML-DSA-44 comme premier schéma natif du mainnet. Le scénario de référence n'est pas modifié ici.
 3. **Le mode « clé enregistrée »** du modèle correspond à la stratégie de migration d'Anza (lier une clé PQ à un compte existant) : la clé publique n'a alors plus à voyager à chaque transaction.
 4. **Le coût de migration** est un coût en soi, absent du modèle : une preuve d'environ 400 kB par compte ne tient pas dans une transaction de 4096 o.
 5. **Les shreds** sont une surface que le modèle ne couvre pas encore, alors que le prototype d'Anza les signe déjà en Falcon-512.
@@ -146,7 +175,7 @@ Hedera écrivait en avril 2026 qu'aucun grand réseau n'avait achevé une migrat
 
 ## 6. À vérifier en priorité
 
-- Date d'activation d'Alpenglow sur mainnet (rapportée au 2026-10-21) ; tailles et sécurité d'Ax.
-- Billet de la Solana Foundation du 3 décembre (HTTP 429 au relevé) : liste des schémas des clés de secours (la presse cite Falcon-512, ML-DSA-44, SLH-DSA-128s).
-- Activation effective de ML-DSA-65 sur le mainnet de Sui (protocole 145).
-- Taille de signature SHRINCS (fil Delving Bitcoin).
+- Jour exact d'activation d'Alpenglow sur mainnet (octobre 2026 selon la Solana Foundation) ; tailles et sécurité d'Ax.
+- Mise en service du registre de clés de Solana, annoncée pour décembre 2026 ; état réel du multisig de Squads.
+- Annonce d'Hyperliquid du 4 décembre, à relire à la source.
+- Taille de la signature SHRINCS employée sur Liquid (Waystone donne 548 à 4 615 o avec état, sans dire que Liquid utilise ces paramètres).

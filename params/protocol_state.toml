@@ -24,7 +24,7 @@
 # prochaines expériences de pqcost, distinctes des engagements des réseaux.
 
 [meta]
-retrieved = "2026-12-08"
+retrieved = "2026-12-24"
 survey = "docs/etat-des-lieux.md"
 
 [synthesis]
@@ -32,19 +32,19 @@ question = "Où en sont les blockchains face au risque quantique ?"
 question_en = "Where do blockchains stand on the quantum threat?"
 
 [[synthesis.sentence]]
-text = "Quelques réseaux acceptent déjà des signatures post-quantiques pour les comptes sur leur réseau principal : Algorand et NEAR, et Liquid à titre de démonstration."
-text_en = "A few networks already accept post-quantum signatures for accounts on their main network: Algorand and NEAR, and Liquid as a demonstration."
-measures = ["algorand-falcon", "near-pq-keys", "liquid-shrincs"]
+text = "Quelques réseaux acceptent déjà des signatures post-quantiques pour les comptes sur leur réseau principal : Algorand, NEAR, Sui et Zcash (adresses transparentes seulement), et Liquid à titre de démonstration. Partout, c'est au détenteur de changer de clé ou d'adresse."
+text_en = "A few networks already accept post-quantum signatures for accounts on their main network: Algorand, NEAR, Sui and Zcash (transparent addresses only), and Liquid as a demonstration. Everywhere, it is up to the holder to change key or address."
+measures = ["algorand-falcon", "near-pq-keys", "sui-pq-accounts", "zcash-bonsai", "liquid-shrincs"]
 
 [[synthesis.sentence]]
-text = "Aucun de nos relevés ne montre encore un consensus protégé : les validateurs signent toujours avec des courbes elliptiques, et les dates annoncées pour y remédier vont de fin 2027 à 2029."
-text_en = "None of our records yet shows a protected consensus: validators still sign with elliptic curves, and the dates announced to fix this run from late 2027 to 2029."
-measures = ["near-pq-keys", "ethereum-pq-deadline", "solana-quantumglow"]
+text = "Aucun de nos relevés ne montre encore un consensus protégé : les validateurs signent toujours avec des courbes elliptiques. Les dates annoncées se sont rapprochées : premières protections, parfois partielles, dès février 2027 pour Solana, NEAR et Sui, premier semestre 2027 pour Ethereum, fin 2027 pour le remplacement complet chez Solana et NEAR."
+text_en = "None of our records yet shows a protected consensus: validators still sign with elliptic curves. The announced dates have moved closer: first protections, some of them partial, from February 2027 for Solana, NEAR and Sui, the first half of 2027 for Ethereum, and the end of 2027 for full replacement at Solana and NEAR."
+measures = ["solana-pq-finality", "near-hybrid-consensus", "sui-pq-consensus", "ethereum-pq-deadline", "solana-quantumglow"]
 
 [[synthesis.sentence]]
-text = "Les autres préparent le terrain : Solana a agrandi ses transactions et teste un prototype, Sui a activé ML-DSA sur son réseau d'essai, Ethereum, BNB Chain, Bitcoin et XRP Ledger ont publié des propositions ou des feuilles de route."
-text_en = "The others are preparing: Solana has enlarged its transactions and is testing a prototype, Sui has enabled ML-DSA on its test network, Ethereum, BNB Chain, Bitcoin and XRP Ledger have published proposals or roadmaps."
-measures = ["solana-v1-tx-4096", "sui-pq-testnet", "ethereum-pq-deadline", "bnb-bep-713"]
+text = "Les autres en sont aux essais ou aux propositions : Solana signe en ML-DSA sur un réseau de test public, BNB Chain et Hyperliquid ont ouvert des fonctions sur leur testnet, Ethereum et XRP Ledger sur des réseaux de développement, et Bitcoin discute de propositions."
+text_en = "The others are testing or drafting: Solana signs with ML-DSA on a public test network, BNB Chain and Hyperliquid have opened features on their testnets, Ethereum and XRP Ledger on development networks, and Bitcoin is discussing proposals."
+measures = ["solana-edgenet-ml-dsa", "bnb-hooke", "hyperliquid-slh-dsa-testnet", "ethereum-pq-devnets", "xrpl-pq-tests", "bitcoin-waystone"]
 
 # ---- Solana ----------------------------------------------------------------
 
@@ -57,14 +57,15 @@ title = "Transactions v1 de 4096 o (SIMD-0296 / SIMD-0385)"
 title_en = "Version 1 transactions of 4096 B (SIMD-0296 / SIMD-0385)"
 lead = "Solana a déjà augmenté la place disponible pour de futures signatures post-quantiques : sur le réseau principal, une transaction au format v1 peut désormais atteindre 4 096 octets. Cet agrandissement prépare l'adoption de nouvelles signatures ; à lui seul, il ne protège pas les transactions contre le risque quantique."
 lead_en = "Solana has already made more room for future post-quantum signatures: on mainnet, a v1 transaction can now reach 4,096 bytes. This prepares the adoption of new signatures; on its own, it does not protect transactions against the quantum threat."
-summary = "Seule mesure de niveau protocole déjà active. Elle ne rend rien résistant : elle fait de la place pour une signature post-quantique. Anza annonce une nouvelle hausse de la limite avec le déploiement du 31 mars 2027."
-summary_en = "The only protocol-level measure already active. It makes nothing quantum-resistant: it makes room for a post-quantum signature. Anza announces a further increase of the limit with the March 31, 2027 deployment."
+summary = "Active, mais ne rend rien résistant : elle fait de la place pour une signature post-quantique. La Solana Foundation annonce 8 Ko en janvier 2027 (SIMD-0742, encore à l'état de brouillon), puis 12 Ko en février."
+summary_en = "Active, but makes nothing quantum-resistant: it makes room for a post-quantum signature. The Solana Foundation announces 8 KB in January 2027 (SIMD-0742, still a draft), then 12 KB in February."
 since = "2026-09-15"
 status = "read"
-retrieved = "2026-12-07"
+retrieved = "2026-12-24"
 sources = [
   { label = "Solana, « Larger Transaction Sizes »", label_en = "Solana, “Larger Transaction Sizes”", url = "https://solana.com/upgrades/larger-transaction-sizes" },
-  { label = "Anza, « Solana's Post-Quantum Path In the AI Era » (2026-12-03)", label_en = "Anza, “Solana's Post-Quantum Path In the AI Era” (2026-12-03)", url = "https://www.anza.xyz/blog/solanas-post-quantum-path-in-the-ai-era" },
+  { label = "Solana Foundation, feuille de route avancée à février (2026-12-17)", label_en = "Solana Foundation, roadmap moved up to February (2026-12-17)", url = "https://solana.com/news/solana-accelerates-post-quantum-roadmap-to-february-including-consensus" },
+  { label = "SIMD-0742 (brouillon)", label_en = "SIMD-0742 (draft)", url = "https://github.com/solana-foundation/solana-improvement-documents/pull/742" },
 ]
 showcases = ["tx-limits"]
 
@@ -80,6 +81,22 @@ summary_en = "One-time hash-based signatures for optional cold custody, with no 
 status = "read"
 retrieved = "2026-11-14"
 sources = [{ label = "Solana Foundation, « quantum readiness » (2026-04-27)", label_en = "Solana Foundation, “quantum readiness” (2026-04-27)", url = "https://solana.com/news/quantum-readiness" }]
+
+[[measure]]
+id = "solana-squads-pq-multisig"
+chain = "solana"
+surface = "accounts"
+level = "implemented"
+title = "Multisig post-quantique de Squads, sans ouverture générale constatée"
+title_en = "Squads post-quantum multisig, general availability not observed"
+summary = "La Solana Foundation le dit en service sur le mainnet depuis décembre 2026, avec ML-DSA-44 et Falcon-512. La presse le décrit comme un premier essai, avec une ouverture générale début 2027. Classé « non activé » tant que cet écart n'est pas levé dans une source de Squads."
+summary_en = "The Solana Foundation says it has been live on mainnet since December 2026, with ML-DSA-44 and Falcon-512. The press describes a first test, with general availability in early 2027. Listed as “not activated” until a Squads source settles the discrepancy."
+since = "2026-12"
+status = "to_verify"
+retrieved = "2026-12-24"
+sources = [
+  { label = "Solana Foundation, feuille de route avancée à février (2026-12-17)", label_en = "Solana Foundation, roadmap moved up to February (2026-12-17)", url = "https://solana.com/news/solana-accelerates-post-quantum-roadmap-to-february-including-consensus" },
+]
 
 [[measure]]
 id = "solana-falcon-clients"
@@ -114,6 +131,25 @@ sources = [{ label = "Anza, « Solana's Post-Quantum Path In the AI Era » (2026
 showcases = ["tx-limits"]
 
 [[measure]]
+id = "solana-edgenet-ml-dsa"
+chain = "solana"
+surface = "accounts"
+level = "implemented"
+title = "Transactions signées ML-DSA-44 sur un réseau de test public (edgenet)"
+title_en = "Transactions signed with ML-DSA-44 on a public test network (edgenet)"
+summary = "Le format de transaction v2 (SIMD-0759) accepte une signature ML-DSA-44 à la place d'Ed25519. Il tourne sur edgenet, un réseau de test ouvert le 17 décembre 2026, avec une limite de 8 192 octets. Pas encore sur le mainnet."
+summary_en = "The v2 transaction format (SIMD-0759) accepts an ML-DSA-44 signature instead of Ed25519. It runs on edgenet, a test network opened on December 17, 2026, with an 8,192-byte limit. Not on mainnet yet."
+since = "2026-12-17"
+status = "read"
+retrieved = "2026-12-24"
+sources = [
+  { label = "Solana, « Post-Quantum Transaction Signing »", label_en = "Solana, “Post-Quantum Transaction Signing”", url = "https://solana.com/upgrades/post-quantum-transaction-signing" },
+  { label = "Solana, edgenet", label_en = "Solana, edgenet", url = "https://edgenet.solana.com/" },
+  { label = "SIMD-0759", label_en = "SIMD-0759", url = "https://github.com/solana-foundation/solana-improvement-documents/pull/759" },
+]
+showcases = ["tx-limits"]
+
+[[measure]]
 id = "solana-account-migration-prototype"
 chain = "solana"
 surface = "accounts"
@@ -132,16 +168,17 @@ id = "solana-pq-roadmap"
 chain = "solana"
 surface = "accounts"
 level = "proposed"
-title = "Feuille de route datée : actifs au 31 mars 2027, consensus fin 2027"
-title_en = "Dated roadmap: assets by March 31, 2027, consensus by end of 2027"
-summary = "Phase 1, « securing assets » : livrée au 31 mars 2027. Phase 2, sécuriser la vivacité : remplacer la cryptographie du consensus sur le mainnet fin 2027. Remplace la position d'avril 2026, sans date (« no change is required today or likely anytime soon »)."
-summary_en = "Phase 1, “securing assets”: ships by March 31, 2027. Phase 2, securing liveness: replace the consensus cryptography on mainnet by end of 2027. Replaces the undated April 2026 position (“no change is required today or likely anytime soon”)."
-since = "2026-12-03"
+title = "Feuille de route avancée : signatures et finalité en février 2027, Quantumglow fin 2027"
+title_en = "Roadmap moved up: signatures and finality in February 2027, Quantumglow by end of 2027"
+summary = "Annoncé le 17 décembre 2026 : signatures natives sur le mainnet en février 2027, en commençant par ML-DSA-44, et couche de finalité post-quantique le même mois. Quantumglow, qui remplace la cryptographie du consensus, reste prévu fin 2027. Remplace l'échéance du 31 mars 2027, donnée le 3 décembre. Rien de cela n'est encore actif."
+summary_en = "Announced on December 17, 2026: native signatures on mainnet in February 2027, starting with ML-DSA-44, and a post-quantum finality layer the same month. Quantumglow, which replaces the consensus cryptography, is still planned for the end of 2027. Replaces the March 31, 2027 deadline given on December 3. None of this is active yet."
+since = "2026-12-17"
 status = "read"
-retrieved = "2026-12-07"
+retrieved = "2026-12-24"
 sources = [
+  { label = "Solana Foundation, feuille de route avancée à février (2026-12-17)", label_en = "Solana Foundation, roadmap moved up to February (2026-12-17)", url = "https://solana.com/news/solana-accelerates-post-quantum-roadmap-to-february-including-consensus" },
+  { label = "Solana Foundation, « Solana is Going Post-Quantum » (2026-12-03)", label_en = "Solana Foundation, “Solana is Going Post-Quantum” (2026-12-03)", url = "https://solana.com/news/solana-is-going-post-quantum" },
   { label = "Anza, « Solana's Post-Quantum Path In the AI Era » (2026-12-03)", label_en = "Anza, “Solana's Post-Quantum Path In the AI Era” (2026-12-03)", url = "https://www.anza.xyz/blog/solanas-post-quantum-path-in-the-ai-era" },
-  { label = "Solana Foundation, « Solana is Going Post-Quantum » (2026-12-03, non relu : HTTP 429)", label_en = "Solana Foundation, “Solana is Going Post-Quantum” (2026-12-03, not read: HTTP 429)", url = "https://solana.com/news/solana-is-going-post-quantum" },
 ]
 showcases = ["account-migration"]
 
@@ -149,15 +186,19 @@ showcases = ["account-migration"]
 id = "solana-pq-key-registry"
 chain = "solana"
 surface = "accounts"
-level = "proposed"
-title = "Registre de clés post-quantiques (programme natif)"
-title_en = "Post-quantum key registry (native program)"
-summary = "Nouveau programme natif : un portefeuille engage la racine de Merkle de ses clés PQ contre un dépôt remboursable ; la clé n'a plus à voyager dans chaque transaction. Le billet ne lui donne pas d'échéance propre."
-summary_en = "New native program: a wallet commits the Merkle root of its PQ keys against a refundable deposit; the key no longer travels in every transaction. The post gives it no deadline of its own."
+level = "implemented"
+title = "Registre de clés post-quantiques de secours, en démonstration"
+title_en = "Registry of backup post-quantum keys, as a demo"
+summary = "Un détenteur enregistre d'avance une clé de secours (Falcon-512, ML-DSA-44 ou SLH-DSA-128s) liée à sa clé Ed25519. Le programme existe et est testé sur un validateur local ; son dépôt indique « Status: demo », sans audit ni adresse définitive. La Solana Foundation l'annonçait pour décembre 2026 : mise en service non constatée au relevé."
+summary_en = "A holder registers in advance a backup key (Falcon-512, ML-DSA-44 or SLH-DSA-128s) tied to their Ed25519 key. The program exists and is tested on a local validator; its repository says “Status: demo”, with no audit and no final address. The Solana Foundation announced it for December 2026: launch not observed at survey time."
 since = "2026-12-03"
 status = "read"
-retrieved = "2026-12-07"
-sources = [{ label = "Anza, « Solana's Post-Quantum Path In the AI Era » (2026-12-03)", label_en = "Anza, “Solana's Post-Quantum Path In the AI Era” (2026-12-03)", url = "https://www.anza.xyz/blog/solanas-post-quantum-path-in-the-ai-era" }]
+retrieved = "2026-12-24"
+sources = [
+  { label = "solana-program/pq-key-registry", label_en = "solana-program/pq-key-registry", url = "https://github.com/solana-program/pq-key-registry" },
+  { label = "Solana Foundation, feuille de route avancée à février (2026-12-17)", label_en = "Solana Foundation, roadmap moved up to February (2026-12-17)", url = "https://solana.com/news/solana-accelerates-post-quantum-roadmap-to-february-including-consensus" },
+  { label = "Solana Foundation, « Solana is Going Post-Quantum » (2026-12-03)", label_en = "Solana Foundation, “Solana is Going Post-Quantum” (2026-12-03)", url = "https://solana.com/news/solana-is-going-post-quantum" },
+]
 showcases = ["key-transport"]
 
 [[measure]]
@@ -207,19 +248,38 @@ sources = [{ label = "Anza, « Solana's Post-Quantum Path In the AI Era » (2026
 showcases = ["quorum-certificate"]
 
 [[measure]]
+id = "solana-pq-finality"
+chain = "solana"
+surface = "consensus"
+level = "proposed"
+title = "Couche de finalité post-quantique par-dessus Alpenglow (SIMD-0772)"
+title_en = "Post-quantum finality layer on top of Alpenglow (SIMD-0772)"
+summary = "Les validateurs volontaires signeraient aussi en ML-DSA-44 les blocs déjà finalisés ; il faut au moins 60 % de la mise. Un bloc finalisé ne pourrait plus être annulé en cassant les courbes elliptiques, mais les votes BLS restent en place. Texte accepté dans le dépôt des propositions le 23 décembre 2026, encore à l'état de brouillon."
+summary_en = "Volunteer validators would also sign already finalized blocks with ML-DSA-44; at least 60% of stake is required. A finalized block could no longer be reverted by breaking elliptic curves, but BLS votes stay in place. Text merged into the proposals repository on December 23, 2026, still a draft."
+since = "2026-12-23"
+status = "read"
+retrieved = "2026-12-24"
+sources = [
+  { label = "SIMD-0772 (brouillon)", label_en = "SIMD-0772 (draft)", url = "https://github.com/solana-foundation/solana-improvement-documents/pull/772" },
+  { label = "Solana Foundation, feuille de route avancée à février (2026-12-17)", label_en = "Solana Foundation, roadmap moved up to February (2026-12-17)", url = "https://solana.com/news/solana-accelerates-post-quantum-roadmap-to-february-including-consensus" },
+]
+showcases = ["quorum-certificate"]
+
+[[measure]]
 id = "solana-quantumglow"
 chain = "solana"
 surface = "consensus"
 level = "proposed"
 title = "Quantumglow : variante post-quantique d'Alpenglow"
 title_en = "Quantumglow: post-quantum variant of Alpenglow"
-summary = "Proposée par Anza en juillet 2026 ; « the proposed post-quantum upgrade to the Alpenglow consensus protocol ». Anza vise un consensus post-quantique sur le mainnet fin 2027 ; le billet ne rattache pas explicitement Quantumglow à cette échéance."
-summary_en = "Proposed by Anza in July 2026; “the proposed post-quantum upgrade to the Alpenglow consensus protocol”. Anza targets post-quantum consensus on mainnet by end of 2027; the post does not explicitly tie Quantumglow to that deadline."
+summary = "Publiée par Anza en juillet 2026. Remplace les signatures BLS du consensus par des signatures à base de hachage. La Solana Foundation la prévoit explicitement pour fin 2027, après la couche de finalité de février."
+summary_en = "Published by Anza in July 2026. Replaces the BLS signatures of consensus with hash-based signatures. The Solana Foundation explicitly plans it for the end of 2027, after the February finality layer."
 since = "2026-07-30"
 status = "read"
-retrieved = "2026-12-07"
+retrieved = "2026-12-24"
 sources = [
-  { label = "Anza, « Solana's Post-Quantum Path In the AI Era » (2026-12-03)", label_en = "Anza, “Solana's Post-Quantum Path In the AI Era” (2026-12-03)", url = "https://www.anza.xyz/blog/solanas-post-quantum-path-in-the-ai-era" },
+  { label = "Solana Foundation, feuille de route avancée à février (2026-12-17)", label_en = "Solana Foundation, roadmap moved up to February (2026-12-17)", url = "https://solana.com/news/solana-accelerates-post-quantum-roadmap-to-february-including-consensus" },
+  { label = "Solana Foundation, « Solana is Going Post-Quantum » (2026-12-03)", label_en = "Solana Foundation, “Solana is Going Post-Quantum” (2026-12-03)", url = "https://solana.com/news/solana-is-going-post-quantum" },
   { label = "Anza, index du blog (date du billet Quantumglow)", label_en = "Anza, blog index (date of the Quantumglow post)", url = "https://www.anza.xyz/blog" },
 ]
 showcases = ["quorum-certificate"]
@@ -231,11 +291,14 @@ surface = "consensus"
 level = "research"
 title = "Agrégation post-quantique des votes d'Alpenglow"
 title_en = "Post-quantum aggregation of Alpenglow votes"
-summary = "Alpenglow repose sur BLS. Anza citait en avril deux pistes sans en retenir une : leanXMSS agrégé par SNARK, et Falcon agrégé par LaBRADOR, dont les implications post-quantiques ne sont « pas entièrement résolues ». Chez Solana, la latence de preuve compte plus que la bande passante."
-summary_en = "Alpenglow relies on BLS. In April, Anza cited two leads without picking one: leanXMSS aggregated by SNARK, and Falcon aggregated by LaBRADOR, whose post-quantum implications are “not fully resolved”. For Solana, proof latency matters more than bandwidth."
+summary = "Alpenglow, en service sur le mainnet depuis octobre 2026, repose sur BLS. Anza citait en avril deux pistes sans en retenir une : leanXMSS agrégé par SNARK, et Falcon agrégé par LaBRADOR, dont les implications post-quantiques ne sont « pas entièrement résolues ». Chez Solana, la latence de preuve compte plus que la bande passante."
+summary_en = "Alpenglow, live on mainnet since October 2026, relies on BLS. In April, Anza cited two leads without picking one: leanXMSS aggregated by SNARK, and Falcon aggregated by LaBRADOR, whose post-quantum implications are “not fully resolved”. For Solana, proof latency matters more than bandwidth."
 status = "read"
-retrieved = "2026-11-14"
-sources = [{ label = "Anza, « Securing Solana Against a Powerful Quantum Adversary » (2026-04-27)", label_en = "Anza, “Securing Solana Against a Powerful Quantum Adversary” (2026-04-27)", url = "https://www.anza.xyz/blog/securing-solana-against-a-powerful-quantum-adversary" }]
+retrieved = "2026-12-24"
+sources = [
+  { label = "Anza, « Securing Solana Against a Powerful Quantum Adversary » (2026-04-27)", label_en = "Anza, “Securing Solana Against a Powerful Quantum Adversary” (2026-04-27)", url = "https://www.anza.xyz/blog/securing-solana-against-a-powerful-quantum-adversary" },
+  { label = "Solana Foundation, feuille de route avancée à février (2026-12-17)", label_en = "Solana Foundation, roadmap moved up to February (2026-12-17)", url = "https://solana.com/news/solana-accelerates-post-quantum-roadmap-to-february-including-consensus" },
+]
 showcases = ["quorum-certificate"]
 
 # ---- Normes ----------------------------------------------------------------
@@ -273,11 +336,14 @@ surface = "standards"
 level = "proposed"
 title = "FIPS 206 (FN-DSA / Falcon), en préparation"
 title_en = "FIPS 206 (FN-DSA / Falcon), in preparation"
-summary = "Ni version finale ni brouillon public trouvés au 2026-12-07. Le 28 septembre 2026, le NIST annonçait encore vouloir « produire un brouillon (puis une version finale) », avec une procédure de signature unique en virgule fixe."
-summary_en = "Neither a final version nor a public draft found as of 2026-12-07. On September 28, 2026, NIST still announced it would “produce a draft (and eventually a final version)”, with a single fixed-point signing procedure."
+summary = "Ni version finale ni brouillon public trouvés au 2026-12-24. Le 28 septembre 2026, le NIST annonçait encore vouloir « produire un brouillon (puis une version finale) », avec une procédure de signature unique en virgule fixe."
+summary_en = "Neither a final version nor a public draft found as of 2026-12-24. On September 28, 2026, NIST still announced it would “produce a draft (and eventually a final version)”, with a single fixed-point signing procedure."
 status = "read"
-retrieved = "2026-12-07"
-sources = [{ label = "NIST, pqc-forum, « New plan for FN-DSA » (2026-09-28)", label_en = "NIST, pqc-forum, “New plan for FN-DSA” (2026-09-28)", url = "https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/7z-y5qp-W2Y/m/a11CmUsuBQAJ" }]
+retrieved = "2026-12-24"
+sources = [
+  { label = "NIST, actualités du projet post-quantique", label_en = "NIST, post-quantum project news", url = "https://csrc.nist.gov/projects/post-quantum-cryptography/news" },
+  { label = "NIST, pqc-forum, « New plan for FN-DSA » (2026-09-28)", label_en = "NIST, pqc-forum, “New plan for FN-DSA” (2026-09-28)", url = "https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/7z-y5qp-W2Y/m/a11CmUsuBQAJ" },
+]
 
 # ---- Autres chaînes --------------------------------------------------------
 
@@ -296,20 +362,52 @@ retrieved = "2026-12-07"
 sources = [{ label = "Algorand, « How Algorand uses post-quantum signatures » (2026-11-02)", label_en = "Algorand, “How Algorand uses post-quantum signatures” (2026-11-02)", url = "https://algorand.co/blog/how-algorand-uses-post-quantum-signatures" }]
 
 [[measure]]
+id = "algorand-pq-consensus"
+chain = "algorand"
+surface = "consensus"
+level = "proposed"
+title = "Signatures post-quantiques dans les votes du consensus, annoncées pour le T2 2027"
+title_en = "Post-quantum signatures in consensus votes, announced for Q2 2027"
+summary = "Au T2 2027, Algorand veut exiger des comptes post-quantiques pour les validateurs et introduire des signatures post-quantiques dans les votes. Le tirage au sort des comités (VRF) resterait en recherche à cette date ; une résistance large est attendue au second semestre."
+summary_en = "In Q2 2027, Algorand plans to require post-quantum accounts for validators and to introduce post-quantum signatures into votes. Committee selection (VRF) would still be in research by then; broad resilience is expected in the second half of the year."
+since = "2026-12-10"
+status = "read"
+retrieved = "2026-12-24"
+sources = [
+  { label = "Algorand, « PQ Matters » (2026-12-10)", label_en = "Algorand, “PQ Matters” (2026-12-10)", url = "https://algorand.co/blog/pq-matters-december-2026" },
+]
+
+[[measure]]
 id = "near-pq-keys"
 chain = "near"
 surface = "accounts"
 level = "production"
 title = "Clés ML-DSA-65 (FIPS 204) sur le mainnet"
 title_en = "ML-DSA-65 keys (FIPS 204) on mainnet"
-summary = "nearcore 2.13.0 « stabilized the FIPS 204 ML-DSA-65 post-quantum signature scheme » ; vote de la mise à jour du protocole à partir du 20 juillet ; la date d'activation effective sur le mainnet n'est pas relevée. Première étape de la feuille de route de NEAR, présentée comme faite en août 2026. Le consensus, lui, reste en Ed25519 : Near One vise un consensus post-quantique fin 2027."
-summary_en = "nearcore 2.13.0 “stabilized the FIPS 204 ML-DSA-65 post-quantum signature scheme”; protocol upgrade voting from July 20; the effective mainnet activation date is not recorded. First step of NEAR's roadmap, described as done in August 2026. Consensus still uses Ed25519: Near One aims for post-quantum consensus by end of 2027."
+summary = "Un compte peut signer en ML-DSA-65 depuis la mise à jour 2.13, active sur le mainnet le 20 juillet 2026. Le changement est facultatif et l'adresse reste la même. Le consensus, lui, reste en Ed25519."
+summary_en = "An account can sign with ML-DSA-65 since the 2.13 upgrade, live on mainnet on July 20, 2026. The change is optional and the address stays the same. Consensus still uses Ed25519."
 since = "2026-07-20"
 status = "read"
-retrieved = "2026-12-07"
+retrieved = "2026-12-24"
 sources = [
+  { label = "NEAR, bilan 2026 (2026-12-18)", label_en = "NEAR, 2026 recap (2026-12-18)", url = "https://www.near.org/blog/near-2026-milestones" },
   { label = "nearcore 2.13.0 (notes de version)", label_en = "nearcore 2.13.0 (release notes)", url = "https://github.com/near/nearcore/releases/tag/2.13.0" },
-  { label = "NEAR, « quantum-safe roadmap » (2026-08-24)", label_en = "NEAR, “quantum-safe roadmap” (2026-08-24)", url = "https://near.org/blog/near-quantum-safe-roadmap" },
+]
+
+[[measure]]
+id = "near-hybrid-consensus"
+chain = "near"
+surface = "consensus"
+level = "proposed"
+title = "Consensus hybride : points de contrôle ML-DSA en plus d'Ed25519"
+title_en = "Hybrid consensus: ML-DSA checkpoints on top of Ed25519"
+summary = "Des points de contrôle périodiques signés en ML-DSA s'ajouteraient aux signatures actuelles : mainnet attendu début février 2027, signature hybride obligatoire en mars. Un consensus post-quantique efficace reste visé pour fin 2027."
+summary_en = "Periodic checkpoints signed with ML-DSA would be added to today's signatures: mainnet expected in early February 2027, hybrid signing enforced in March. Efficient post-quantum consensus is still targeted for late 2027."
+since = "2026-12-18"
+status = "read"
+retrieved = "2026-12-24"
+sources = [
+  { label = "NEAR, bilan 2026 (2026-12-18)", label_en = "NEAR, 2026 recap (2026-12-18)", url = "https://www.near.org/blog/near-2026-milestones" },
 ]
 
 [[measure]]
@@ -327,20 +425,37 @@ retrieved = "2026-12-07"
 sources = [{ label = "Blockstream (2026-03-03)", url = "https://blog.blockstream.com/blockstream-research-demonstrates-quantum-resistant-transaction-signing-on-liquid-using-simplicity-smart-contracts/" }]
 
 [[measure]]
-id = "sui-pq-testnet"
+id = "sui-pq-accounts"
 chain = "sui"
 surface = "accounts"
-level = "implemented"
-title = "Signatures ML-DSA-65 des comptes : testnet, mainnet en préparation"
-title_en = "ML-DSA-65 account signatures: testnet, mainnet in preparation"
-summary = "Activées sur le testnet par le protocole 143 (version publiée le 24 novembre 2026). Une version du 6 décembre annonce le protocole 145 qui les active sur le mainnet : activation non constatée au relevé. Objectif affiché : mainnet au premier trimestre 2027."
-summary_en = "Enabled on testnet by protocol 143 (release published on November 24, 2026). A December 6 release announces protocol 145, which enables them on mainnet: activation not observed at survey time. Stated goal: mainnet in Q1 2027."
-since = "2026-11-24"
+level = "production"
+title = "Signatures ML-DSA-65 des comptes sur le mainnet"
+title_en = "ML-DSA-65 account signatures on mainnet"
+summary = "Actives sur le mainnet depuis le 9 décembre 2026. Un compte peut changer de clé sans changer d'adresse ni déplacer ses actifs ; c'est facultatif. Le portefeuille Slush doit l'ouvrir au public en janvier 2027. Les validateurs signent toujours avec des courbes elliptiques."
+summary_en = "Live on mainnet since December 9, 2026. An account can change its key without changing its address or moving its assets; this is optional. The Slush wallet is due to open it to the public in January 2027. Validators still sign with elliptic curves."
+since = "2026-12-09"
 status = "read"
-retrieved = "2026-12-07"
+retrieved = "2026-12-24"
 sources = [
-  { label = "Sui, notes de version testnet-v1.85.1 et v1.85.3", label_en = "Sui, testnet-v1.85.1 and v1.85.3 release notes", url = "https://github.com/MystenLabs/sui/releases" },
-  { label = "Sui, « Making Sui quantum-ready » (mis à jour le 2026-12-03)", label_en = "Sui, “Making Sui quantum-ready” (updated 2026-12-03)", url = "https://www.sui.io/blog/making-sui-quantum-ready" },
+  { label = "Sui, signatures post-quantiques sur le mainnet (2026-12-09)", label_en = "Sui, post-quantum signatures on mainnet (2026-12-09)", url = "https://www.sui.io/blog/post-quantum-signatures-mainnet" },
+  { label = "Sui, page post-quantique", label_en = "Sui, post-quantum page", url = "https://www.sui.io/post-quantum" },
+]
+
+[[measure]]
+id = "sui-pq-consensus"
+chain = "sui"
+surface = "consensus"
+level = "proposed"
+title = "Consensus et points de contrôle signés en ML-DSA-44, prévus en février 2027"
+title_en = "Consensus and checkpoints signed with ML-DSA-44, planned for February 2027"
+summary = "Sui prévoit de passer à ML-DSA-44 les signatures de blocs de Mysticeti et celles des points de contrôle. Rien n'est encore actif."
+summary_en = "Sui plans to move Mysticeti block signatures and checkpoint signatures to ML-DSA-44. Nothing is active yet."
+since = "2026-12-09"
+status = "read"
+retrieved = "2026-12-24"
+sources = [
+  { label = "Sui, signatures post-quantiques sur le mainnet (2026-12-09)", label_en = "Sui, post-quantum signatures on mainnet (2026-12-09)", url = "https://www.sui.io/blog/post-quantum-signatures-mainnet" },
+  { label = "Sui, page post-quantique", label_en = "Sui, post-quantum page", url = "https://www.sui.io/post-quantum" },
 ]
 
 [[measure]]
@@ -348,36 +463,71 @@ id = "ethereum-leanxmss"
 chain = "ethereum"
 surface = "consensus"
 level = "proposed"
-title = "Registre de clés leanXMSS des validateurs (EIP-8450, brouillon)"
-title_en = "leanXMSS key registry for validators (EIP-8450, draft)"
-summary = "Chaque validateur enregistre une clé leanXMSS à base de hachage, dormante jusqu'à une fourche ultérieure. L'agrégation des signatures se fera dans leanVM, la zkVM retenue par l'EF."
-summary_en = "Each validator registers a hash-based leanXMSS key, dormant until a later fork. Signatures will be aggregated in leanVM, the zkVM chosen by the EF."
+title = "Enregistrement de clés post-quantiques par les validateurs (EIP-8483, EIP-8450)"
+title_en = "Post-quantum key registration by validators (EIP-8483, EIP-8450)"
+summary = "EIP-8483, prévue dans Hegotá, permet aux validateurs d'enregistrer d'avance une clé post-quantique. L'enregistrement seul ne change pas les signatures du consensus. EIP-8450, un registre de clés leanXMSS à base de hachage, reste un brouillon."
+summary_en = "EIP-8483, scheduled for Hegotá, lets validators register a post-quantum key ahead of time. Registration alone does not change consensus signatures. EIP-8450, a registry of hash-based leanXMSS keys, is still a draft."
 since = "2026-10-15"
 status = "read"
-retrieved = "2026-12-07"
+retrieved = "2026-12-24"
 sources = [
-  { label = "EIP-8450, « Post-Quantum Consensus Key Registry » (brouillon)", label_en = "EIP-8450, “Post-Quantum Consensus Key Registry” (draft)", url = "https://eips.ethereum.org/EIPS/eip-8450" },
+  { label = "pq.ethereum.org, FAQ", label_en = "pq.ethereum.org, FAQ", url = "https://pq.ethereum.org/faq/" },
+  { label = "EIP-8450 (brouillon)", label_en = "EIP-8450 (draft)", url = "https://eips.ethereum.org/EIPS/eip-8450" },
   { label = "Ethereum Foundation, « PQAI #1 » (2026-11-24)", label_en = "Ethereum Foundation, “PQAI #1” (2026-11-24)", url = "https://blog.ethereum.org/2026/11/24/pqai-1" },
 ]
 showcases = ["quorum-certificate"]
+
+[[measure]]
+id = "ethereum-pq-orbit"
+chain = "ethereum"
+surface = "consensus"
+level = "proposed"
+title = "PQ Orbit : votes signés en XMSS, sans agrégation (EIP-8558, brouillon)"
+title_en = "PQ Orbit: votes signed with XMSS, without aggregation (EIP-8558, draft)"
+summary = "Solution provisoire retenue le 22 décembre 2026 comme changement principal d'Izar : des signatures XMSS individuelles, sans preuve d'agrégation. Les paramètres et la date d'Izar restent ouverts."
+summary_en = "Interim design chosen on December 22, 2026 as the lead change of Izar: individual XMSS signatures, with no aggregation proof. The parameters and the date of Izar remain open."
+since = "2026-12-22"
+status = "read"
+retrieved = "2026-12-24"
+sources = [
+  { label = "EIP-8558 (brouillon)", label_en = "EIP-8558 (draft)", url = "https://eips.ethereum.org/EIPS/eip-8558" },
+  { label = "pq.ethereum.org, mises à jour", label_en = "pq.ethereum.org, updates", url = "https://pq.ethereum.org/updates/" },
+]
+showcases = ["quorum-certificate"]
+
+[[measure]]
+id = "ethereum-pq-devnets"
+chain = "ethereum"
+surface = "accounts"
+level = "implemented"
+title = "Réseaux de développement post-quantiques (Hegotá)"
+title_en = "Post-quantum development networks (Hegotá)"
+summary = "Des réseaux de développement font tourner les changements prévus, dont les transactions Frame (EIP-8141), qui laisseront un compte utiliser un autre schéma de signature. Rien sur le mainnet, et aucun compte ne sera migré automatiquement."
+summary_en = "Development networks run the planned changes, including Frame transactions (EIP-8141), which will let an account use another signature scheme. Nothing on mainnet, and no account will be migrated automatically."
+since = "2026-12-08"
+status = "read"
+retrieved = "2026-12-24"
+sources = [
+  { label = "Ethereum Foundation, « PQAI #2 » (2026-12-08)", label_en = "Ethereum Foundation, “PQAI #2” (2026-12-08)", url = "https://blog.ethereum.org/2026/12/08/pqai-2" },
+  { label = "pq.ethereum.org, FAQ", label_en = "pq.ethereum.org, FAQ", url = "https://pq.ethereum.org/faq/" },
+]
 
 [[measure]]
 id = "ethereum-pq-deadline"
 chain = "ethereum"
 surface = "consensus"
 level = "proposed"
-title = "Sécurité post-quantique visée avant fin 2027 (objectif de l'EF), après une échéance interne en décembre 2029"
-title_en = "Post-quantum security aimed for before end of 2027 (EF goal), after an internal December 2029 deadline"
-summary = "Le 2 décembre 2026, l'EF vise la sécurité post-quantique d'Ethereum avant fin 2027, « without compromising security, liveness, or decentralization » ; pq.ethereum.org précise que c'est un objectif, pas une date de fork. Avant : exécution, consensus et données. Justin Drake a proposé décembre 2028 à Devcon ; 2029 reste l'échéance interne, « non-negotiable at least until January 2027 » (priorités de septembre) ; PQAI #0 annonce une revue en janvier."
-summary_en = "On December 2, 2026, the EF aims for Ethereum's post-quantum security before the end of 2027, “without compromising security, liveness, or decentralization”; pq.ethereum.org states this is a goal, not a fork date. Before: execution, consensus and data. Justin Drake proposed December 2028 at Devcon; 2029 remains the internal deadline, “non-negotiable at least until January 2027” (September priorities); PQAI #0 announces a review in January."
-since = "2026-09-07"
+title = "Un Ethereum post-quantique visé au premier semestre 2027"
+title_en = "A post-quantum Ethereum targeted for the first half of 2027"
+summary = "pq.ethereum.org vise le premier semestre 2027, en deux mises à jour : Hegotá pour les comptes (T1), puis Izar pour le consensus (T1 ou T2). C'est un objectif : aucun fork de la feuille de route n'a de date. Il remplace fin 2027 (2 décembre), et avant cela décembre 2028 et décembre 2029."
+summary_en = "pq.ethereum.org targets the first half of 2027, in two upgrades: Hegotá for accounts (Q1), then Izar for consensus (Q1 or Q2). It is a goal: no fork on the roadmap has a date. It replaces the end of 2027 (December 2), and before that December 2028 and December 2029."
+since = "2026-12-08"
 status = "read"
-retrieved = "2026-12-08"
+retrieved = "2026-12-24"
 sources = [
-  { label = "Ethereum Foundation, pq.ethereum.org (déclaration du 2026-12-02)", label_en = "Ethereum Foundation, pq.ethereum.org (statement of 2026-12-02)", url = "https://pq.ethereum.org/" },
-  { label = "Ethereum Foundation sur X (2026-12-02)", label_en = "Ethereum Foundation on X (2026-12-02)", url = "https://x.com/ethereumfndn/status/2128199550837948711" },
-  { label = "Ethereum Foundation, « Protocol: Current and Emerging Priorities » (2026-09-07)", label_en = "Ethereum Foundation, “Protocol: Current and Emerging Priorities” (2026-09-07)", url = "https://blog.ethereum.org/2026/09/07/protocol-priorities" },
-  { label = "Ethereum Foundation, « PQAI #0 » (2026-11-23)", label_en = "Ethereum Foundation, “PQAI #0” (2026-11-23)", url = "https://blog.ethereum.org/2026/11/23/pqai-0" },
+  { label = "pq.ethereum.org", label_en = "pq.ethereum.org", url = "https://pq.ethereum.org/" },
+  { label = "pq.ethereum.org, FAQ", label_en = "pq.ethereum.org, FAQ", url = "https://pq.ethereum.org/faq/" },
+  { label = "Ethereum Foundation, « PQAI #2 » (2026-12-08)", label_en = "Ethereum Foundation, “PQAI #2” (2026-12-08)", url = "https://blog.ethereum.org/2026/12/08/pqai-2" },
 ]
 
 [[measure]]
@@ -395,32 +545,88 @@ sources = [{ label = "BIP-361", url = "https://github.com/bitcoin/bips/blob/mast
 showcases = ["account-migration"]
 
 [[measure]]
+id = "bitcoin-waystone"
+chain = "bitcoin"
+surface = "accounts"
+level = "proposed"
+title = "Waystone : nouveau type de sortie et signatures SHRINCS (proposition)"
+title_en = "Waystone: new output type and SHRINCS signatures (proposal)"
+summary = "Proposition du 17 décembre 2026 : un nouveau type de sortie (P2MR) et des signatures à base de hachage SHRINCS, seules ou combinées à une courbe elliptique. Le brouillon de BIP sur SHRINCS est ouvert depuis le 10 décembre, non fusionné. Ni consensus de la communauté ni date d'activation."
+summary_en = "Proposal of December 17, 2026: a new output type (P2MR) and SHRINCS hash-based signatures, alone or combined with an elliptic curve. The draft BIP on SHRINCS has been open since December 10, unmerged. No community consensus and no activation date."
+since = "2026-12-17"
+status = "read"
+retrieved = "2026-12-24"
+sources = [
+  { label = "Delving Bitcoin, « Waystone » (2026-12-17)", label_en = "Delving Bitcoin, “Waystone” (2026-12-17)", url = "https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789" },
+  { label = "bitcoin/bips PR 2407 (BIP 363, SHRINCS)", label_en = "bitcoin/bips PR 2407 (BIP 363, SHRINCS)", url = "https://github.com/bitcoin/bips/pull/2407" },
+]
+
+[[measure]]
 id = "bnb-bep-713"
 chain = "bnb"
 surface = "accounts"
 level = "proposed"
 title = "BEP-713 : feuille de route post-quantique en quatre phases"
 title_en = "BEP-713: four-phase post-quantum roadmap"
-summary = "Phase 0 : outils de vérification de signatures post-quantiques, testés par des comptes intelligents ERC-4337 ; testnet visé « in 4–8 weeks, around January 2027 », sans date de mainnet. Plus tard, un compte existant pourrait enregistrer une clé post-quantique en gardant son adresse. L'agrégation des votes « still depends on further research »."
-summary_en = "Phase 0: tools to verify post-quantum signatures, tested with ERC-4337 smart accounts; testnet targeted “in 4–8 weeks, around January 2027”, no mainnet date. Later, an existing account could register a post-quantum key and keep its address. Vote aggregation “still depends on further research”."
+summary = "Phase 0 : outils de vérification de signatures post-quantiques, sur le testnet depuis le 21 décembre 2026 (mise à jour Hooke). Plus tard, un compte existant pourrait enregistrer une clé post-quantique en gardant son adresse. L'agrégation des votes « still depends on further research ». Le BEP reste un brouillon."
+summary_en = "Phase 0: tools to verify post-quantum signatures, on testnet since December 21, 2026 (Hooke upgrade). Later, an existing account could register a post-quantum key and keep its address. Vote aggregation “still depends on further research”. The BEP is still a draft."
 since = "2026-12-03"
 status = "read"
-retrieved = "2026-12-08"
-sources = [{ label = "BNB Chain, « BNB Chain's Next Steps in Post-Quantum Security » (2026-12-03)", label_en = "BNB Chain, “BNB Chain's Next Steps in Post-Quantum Security” (2026-12-03)", url = "https://www.bnbchain.org/en/blog/bnb-chains-next-steps-in-post-quantum-security" }]
+retrieved = "2026-12-24"
+sources = [
+  { label = "BNB Chain, « BNB Chain's Next Steps in Post-Quantum Security » (2026-12-03)", label_en = "BNB Chain, “BNB Chain's Next Steps in Post-Quantum Security” (2026-12-03)", url = "https://www.bnbchain.org/en/blog/bnb-chains-next-steps-in-post-quantum-security" },
+  { label = "BNB Chain, mise à jour Hooke", label_en = "BNB Chain, Hooke upgrade", url = "https://docs.bnbchain.org/announce/hooke-bsc/" },
+]
+
+[[measure]]
+id = "bnb-hooke"
+chain = "bnb"
+surface = "programs"
+level = "implemented"
+title = "Vérification ML-DSA-65 et SLH-DSA sur le testnet (Hooke, BEP-736)"
+title_en = "ML-DSA-65 and SLH-DSA verification on testnet (Hooke, BEP-736)"
+summary = "Deux fonctions intégrées permettent à un contrat, par exemple un compte intelligent, de vérifier une signature post-quantique. Actives sur le testnet Chapel depuis le 21 décembre 2026 ; mainnet visé entre la mi-janvier et la fin janvier 2027. Les comptes ordinaires et les validateurs ne changent pas."
+summary_en = "Two built-in functions let a contract, such as a smart account, verify a post-quantum signature. Active on the Chapel testnet since December 21, 2026; mainnet targeted for mid to late January 2027. Ordinary accounts and validators do not change."
+since = "2026-12-21"
+status = "read"
+retrieved = "2026-12-24"
+sources = [
+  { label = "BNB Chain, mise à jour Hooke", label_en = "BNB Chain, Hooke upgrade", url = "https://docs.bnbchain.org/announce/hooke-bsc/" },
+  { label = "BNB Chain, bilan du testnet (2026-12-24)", label_en = "BNB Chain, testnet findings (2026-12-24)", url = "https://www.bnbchain.org/en/blog/building-post-quantum-security-on-bsc-what-weve-learned-on-testnet" },
+]
 
 [[measure]]
 id = "xrpl-pq-roadmap"
 chain = "xrpl"
 surface = "accounts"
 level = "proposed"
-title = "Feuille de route de Ripple : signatures post-quantiques natives d'ici 2028"
-title_en = "Ripple's roadmap: native post-quantum signatures by 2028"
-summary = "Quatre phases ; signatures hybrides en devnet au second semestre 2026, puis un amendement XRPL pour des signatures post-quantiques natives, « targeting full transition no later than 2028 ». La presse rapporte que Ripple en ferait une priorité de 2027 : non relu dans une source de Ripple."
-summary_en = "Four phases; hybrid signatures on devnet in the second half of 2026, then an XRPL amendment for native post-quantum signatures, “targeting full transition no later than 2028”. The press reports Ripple would make it a 2027 priority: not read in a Ripple source."
-since = "2026-04-20"
+title = "Feuille de route avancée : signatures prêtes au vote fin T1 2027, transition en 2027"
+title_en = "Roadmap moved up: signatures ready for a vote by end of Q1 2027, transition through 2027"
+summary = "Ripple et la XRP Ledger Foundation veulent soumettre des signatures post-quantiques au vote des validateurs d'ici fin mars 2027, puis achever la transition du mainnet au cours de 2027. L'objectif d'avril 2026 était 2028. Feuille de route technique attendue en janvier."
+summary_en = "Ripple and the XRP Ledger Foundation plan to put post-quantum signatures to a validator vote by end of March 2027, then complete the mainnet transition through 2027. The April 2026 goal was 2028. Technical roadmap expected in January."
+since = "2026-12-23"
 status = "read"
-retrieved = "2026-12-08"
-sources = [{ label = "Ripple, « Post-Quantum Readiness on the XRP Ledger » (2026-04-20)", label_en = "Ripple, “Post-Quantum Readiness on the XRP Ledger” (2026-04-20)", url = "https://ripple.com/insights/post-quantum-readiness-on-the-xrp-ledger/" }]
+retrieved = "2026-12-24"
+sources = [
+  { label = "XRP Ledger, accélération post-quantique (2026-12-23)", label_en = "XRP Ledger, post-quantum acceleration (2026-12-23)", url = "https://xrpl.org/blog/2026/accelerating-post-quantum-readiness-on-xrpl" },
+  { label = "Ripple, « Post-Quantum Readiness on the XRP Ledger » (2026-04-20)", label_en = "Ripple, “Post-Quantum Readiness on the XRP Ledger” (2026-04-20)", url = "https://ripple.com/insights/post-quantum-readiness-on-the-xrp-ledger/" },
+]
+
+[[measure]]
+id = "xrpl-pq-tests"
+chain = "xrpl"
+surface = "accounts"
+level = "implemented"
+title = "Signatures hybrides et ML-DSA sur des réseaux d'essai"
+title_en = "Hybrid signatures and ML-DSA on test networks"
+summary = "Un prototype de signature hybride, réalisé avec Project Eleven, a été mesuré sur DevNet. Quatre algorithmes post-quantiques, dont ML-DSA, ont été essayés sur AlphaNet, un réseau expérimental. Rien sur le mainnet."
+summary_en = "A hybrid signature prototype, built with Project Eleven, was measured on DevNet. Four post-quantum algorithms, including ML-DSA, were tried on AlphaNet, an experimental network. Nothing on mainnet."
+since = "2026-12-23"
+status = "read"
+retrieved = "2026-12-24"
+sources = [
+  { label = "XRP Ledger, accélération post-quantique (2026-12-23)", label_en = "XRP Ledger, post-quantum acceleration (2026-12-23)", url = "https://xrpl.org/blog/2026/accelerating-post-quantum-readiness-on-xrpl" },
+]
 
 [[measure]]
 id = "hyperliquid-pq-priority"
@@ -437,18 +643,38 @@ retrieved = "2026-12-08"
 sources = [{ label = "Cointelegraph, « Hyperliquid's post-quantum technical proposal expected in Q1 2027 »", label_en = "Cointelegraph, “Hyperliquid's post-quantum technical proposal expected in Q1 2027”", url = "https://cointelegraph.com/news/hyperliquid-post-quantum-technical-proposal-q1-2027" }]
 
 [[measure]]
+id = "hyperliquid-slh-dsa-testnet"
+chain = "hyperliquid"
+surface = "accounts"
+level = "implemented"
+title = "Clé SLH-DSA en plus d'ECDSA, sur le testnet"
+title_en = "SLH-DSA key in addition to ECDSA, on testnet"
+summary = "Sur le testnet seulement, un compte peut exiger une signature SLH-DSA-SHA2-128s en plus de sa signature ECDSA. Aucune date de mainnet."
+summary_en = "On testnet only, an account can require an SLH-DSA-SHA2-128s signature in addition to its ECDSA signature. No mainnet date."
+since = "2026-12-20"
+status = "read"
+retrieved = "2026-12-24"
+sources = [
+  { label = "Hyperliquid, documentation « Core endpoint »", label_en = "Hyperliquid, “Core endpoint” documentation", url = "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/core-endpoint" },
+  { label = "hyperliquid-dex/slh-auth-example", label_en = "hyperliquid-dex/slh-auth-example", url = "https://github.com/hyperliquid-dex/slh-auth-example" },
+]
+
+[[measure]]
 id = "zcash-bonsai"
 chain = "zcash"
 surface = "accounts"
-level = "proposed"
-title = "Bonsai : signatures à base de hachage (SPHINCS) pour le pool transparent"
-title_en = "Bonsai: hash-based signatures (SPHINCS) for the transparent pool"
-summary = "Proposé le 3 décembre 2026 par Zakura (équipe d'un nœud complet Zcash), pour le seul pool transparent ; objectif : livrer « within weeks », sans ZIP ni hauteur d'activation fixées. Connu par la presse."
-summary_en = "Proposed on December 3, 2026 by Zakura (a Zcash full-node team), for the transparent pool only; goal: ship “within weeks”, with no ZIP number or activation height set. Known from the press."
-since = "2026-12-03"
-status = "to_verify"
-retrieved = "2026-12-08"
-sources = [{ label = "Unchained, « Zakura Aims to Bring Post-Quantum Bonsai Signatures to Zcash Within Weeks »", label_en = "Unchained, “Zakura Aims to Bring Post-Quantum Bonsai Signatures to Zcash Within Weeks”", url = "https://unchainedcrypto.com/zakura-aims-to-bring-post-quantum-bonsai-signatures-to-zcash-within-weeks/" }]
+level = "production"
+title = "Bonsai : signatures à base de hachage pour de nouvelles adresses transparentes"
+title_en = "Bonsai: hash-based signatures for new transparent addresses"
+summary = "Actives sur le mainnet depuis la mise à jour NU8, le 17 décembre 2026. Il faut un portefeuille compatible et déplacer ses fonds vers une nouvelle adresse. Ces adresses sont publiques ; les paiements confidentiels ne changent pas. La spécification indique qu'aucune revue de sécurité indépendante n'a encore eu lieu."
+summary_en = "Live on mainnet since the NU8 upgrade on December 17, 2026. It takes a compatible wallet and moving funds to a new address. These addresses are public; shielded payments do not change. The specification says no independent security review has taken place yet."
+since = "2026-12-17"
+status = "read"
+retrieved = "2026-12-24"
+sources = [
+  { label = "Zcash Foundation, « NU8 is live » (2026-12-17)", label_en = "Zcash Foundation, “NU8 is live” (2026-12-17)", url = "https://forum.zcashcommunity.com/t/nu8-is-live-post-quantum-signatures-arrive-on-zcash-mainnet/60258" },
+  { label = "ZIP 273 (brouillon)", label_en = "ZIP 273 (draft)", url = "https://zips.z.cash/zip-0273" },
+]
 
 # ---- Chronologie (dates relevées dans les sources) -------------------------
 #
@@ -481,11 +707,14 @@ measures = ["solana-pq-roadmap"]
 date = "2026-07-20"
 kind = "done"
 chain = "near"
-title = "NEAR : début du vote de la mise à jour qui stabilise ML-DSA-65"
-title_en = "NEAR: voting starts on the upgrade that stabilizes ML-DSA-65"
+title = "NEAR : signatures ML-DSA-65 des comptes sur le mainnet (mise à jour 2.13)"
+title_en = "NEAR: ML-DSA-65 account signatures on mainnet (2.13 upgrade)"
 status = "read"
-retrieved = "2026-12-07"
-sources = [{ label = "nearcore 2.13.0", url = "https://github.com/near/nearcore/releases/tag/2.13.0" }]
+retrieved = "2026-12-24"
+sources = [
+  { label = "NEAR, bilan 2026 (2026-12-18)", label_en = "NEAR, 2026 recap (2026-12-18)", url = "https://www.near.org/blog/near-2026-milestones" },
+  { label = "nearcore 2.13.0 (notes de version)", label_en = "nearcore 2.13.0 (release notes)", url = "https://github.com/near/nearcore/releases/tag/2.13.0" },
+]
 measures = ["near-pq-keys"]
 
 [[event]]
@@ -574,7 +803,7 @@ title_en = "Sui publishes testnet-v1.85.1, which enables ML-DSA-65 on testnet (p
 status = "read"
 retrieved = "2026-12-07"
 sources = [{ label = "Sui, testnet-v1.85.1", url = "https://github.com/MystenLabs/sui/releases" }]
-measures = ["sui-pq-testnet"]
+measures = ["sui-pq-accounts"]
 
 [[event]]
 date = "2026-12-01"
@@ -602,40 +831,12 @@ measures = ["solana-pq-roadmap", "solana-pq-key-registry"]
 date = "2026-12-06"
 kind = "done"
 chain = "sui"
-title = "Sui publie la version qui active ML-DSA-65 sur le mainnet (protocole 145), activation non constatée"
-title_en = "Sui publishes the release that enables ML-DSA-65 on mainnet (protocol 145), activation not observed"
+title = "Sui publie la version qui active ML-DSA-65 sur le mainnet (protocole 145)"
+title_en = "Sui publishes the release that enables ML-DSA-65 on mainnet (protocol 145)"
 status = "read"
 retrieved = "2026-12-07"
 sources = [{ label = "Sui, testnet-v1.85.3", url = "https://github.com/MystenLabs/sui/releases" }]
-measures = ["sui-pq-testnet"]
-
-[[event]]
-date = "2027-03"
-kind = "target"
-chain = "sui"
-actor = "Sui (Mysten Labs)"
-done_when = "Signatures ML-DSA-65 acceptées pour les comptes sur le mainnet (version de protocole 145 active)."
-done_when_en = "ML-DSA-65 signatures accepted for accounts on mainnet (protocol version 145 active)."
-title = "Sui : authentification post-quantique native des comptes sur le mainnet (T1 2027)"
-title_en = "Sui: native post-quantum account authentication on mainnet (Q1 2027)"
-status = "read"
-retrieved = "2026-12-07"
-sources = [{ label = "Sui, « Making Sui quantum-ready »", label_en = "Sui, “Making Sui quantum-ready”", url = "https://www.sui.io/blog/making-sui-quantum-ready" }]
-measures = ["sui-pq-testnet"]
-
-[[event]]
-date = "2027-03-31"
-kind = "target"
-chain = "solana"
-actor = "Anza"
-done_when = "Phase « securing assets » active sur le mainnet : le registre natif permet à un portefeuille d'enregistrer des clés post-quantiques de secours, liées à sa clé Ed25519."
-done_when_en = "“Securing assets” phase active on mainnet: the native registry lets a wallet register backup post-quantum keys, linked to its Ed25519 key."
-title = "Solana, phase 1 : actifs sécurisés sur le mainnet (« securing assets »)"
-title_en = "Solana, phase 1: assets secured on mainnet (“securing assets”)"
-status = "read"
-retrieved = "2026-12-07"
-sources = [{ label = "Anza (2026-12-03)", url = "https://www.anza.xyz/blog/solanas-post-quantum-path-in-the-ai-era" }]
-measures = ["solana-pq-roadmap"]
+measures = ["sui-pq-accounts"]
 
 [[event]]
 date = "2027-12"
@@ -644,40 +845,15 @@ chain = "solana"
 actor = "Anza"
 done_when = "Votes et certificats du consensus signés en post-quantique sur le mainnet."
 done_when_en = "Consensus votes and certificates signed post-quantum on mainnet."
-title = "Solana, phase 2 : cryptographie du consensus remplacée sur le mainnet"
-title_en = "Solana, phase 2: consensus cryptography replaced on mainnet"
+title = "Solana : Quantumglow, cryptographie du consensus remplacée sur le mainnet"
+title_en = "Solana: Quantumglow, consensus cryptography replaced on mainnet"
 status = "read"
-retrieved = "2026-12-07"
-sources = [{ label = "Anza (2026-12-03)", url = "https://www.anza.xyz/blog/solanas-post-quantum-path-in-the-ai-era" }]
-measures = ["solana-pq-roadmap"]
-
-[[event]]
-date = "2028-12"
-kind = "target"
-chain = "ethereum"
-actor = "Justin Drake (Ethereum Foundation)"
-done_when = "Date adoptée par l'Ethereum Foundation, puis L1 résistant au quantique sur le mainnet (exécution, consensus et données)."
-done_when_en = "Date adopted by the Ethereum Foundation, then a quantum-resistant L1 on mainnet (execution, consensus and data)."
-title = "Ethereum : cible proposée par Justin Drake (non adoptée)"
-title_en = "Ethereum: target proposed by Justin Drake (not adopted)"
-status = "read"
-retrieved = "2026-12-07"
-sources = [{ label = "EF, « PQAI #0 »", label_en = "EF, “PQAI #0”", url = "https://blog.ethereum.org/2026/11/23/pqai-0" }]
-measures = ["ethereum-pq-deadline"]
-
-[[event]]
-date = "2029-12"
-kind = "target"
-chain = "ethereum"
-actor = "Ethereum Foundation"
-done_when = "Fork du mainnet qui rend le L1 résistant au quantique (exécution, consensus et données)."
-done_when_en = "Mainnet fork that makes the L1 quantum-resistant (execution, consensus and data)."
-title = "Ethereum : échéance interne de l'EF pour un L1 résistant au quantique"
-title_en = "Ethereum: the EF's internal deadline for a quantum-resistant L1"
-status = "read"
-retrieved = "2026-12-07"
-sources = [{ label = "EF, priorités du protocole", label_en = "EF, protocol priorities", url = "https://blog.ethereum.org/2026/09/07/protocol-priorities" }]
-measures = ["ethereum-pq-deadline"]
+retrieved = "2026-12-24"
+sources = [
+  { label = "Solana Foundation, feuille de route avancée à février (2026-12-17)", label_en = "Solana Foundation, roadmap moved up to February (2026-12-17)", url = "https://solana.com/news/solana-accelerates-post-quantum-roadmap-to-february-including-consensus" },
+  { label = "Anza, « Solana's Post-Quantum Path In the AI Era » (2026-12-03)", label_en = "Anza, “Solana's Post-Quantum Path In the AI Era” (2026-12-03)", url = "https://www.anza.xyz/blog/solanas-post-quantum-path-in-the-ai-era" },
+]
+measures = ["solana-quantumglow"]
 
 [[event]]
 date = "2026-12-02"
@@ -742,24 +918,12 @@ done_when = "Brouillons de BIP publiés : un schéma de signature post-quantique
 done_when_en = "BIP drafts published: a post-quantum signature scheme, its Script integration and a new output type. These are proposals only: public review and a soft fork would follow."
 title = "Bitcoin : brouillons de BIP post-quantiques promis pour fin janvier 2027"
 title_en = "Bitcoin: post-quantum BIP drafts promised by end of January 2027"
-status = "to_verify"
-retrieved = "2026-12-08"
-sources = [{ label = "The Block (2026-12-04)", url = "https://www.theblock.co/news/ecosystems/2026-12-04-f2pool-cofounder-backs-post-quantum-bitcoin-upgrade-developers-target-january-proposals-450176" }]
-measures = ["bitcoin-bip-361"]
-
-[[event]]
-date = "2027-01"
-kind = "target"
-chain = "bnb"
-actor = "BNB Chain"
-done_when = "Outils de vérification de signatures post-quantiques (phase 0) disponibles sur le testnet. Aucune date de mainnet annoncée."
-done_when_en = "Post-quantum signature verification tools (phase 0) available on testnet. No mainnet date announced."
-title = "BNB Chain : phase 0 de BEP-713 sur le testnet (« around January 2027 »)"
-title_en = "BNB Chain: BEP-713 phase 0 on testnet (“around January 2027”)"
 status = "read"
-retrieved = "2026-12-08"
-sources = [{ label = "BNB Chain (2026-12-03)", url = "https://www.bnbchain.org/en/blog/bnb-chains-next-steps-in-post-quantum-security" }]
-measures = ["bnb-bep-713"]
+retrieved = "2026-12-24"
+sources = [
+  { label = "Delving Bitcoin, déclaration commune (2026-12-03)", label_en = "Delving Bitcoin, joint statement (2026-12-03)", url = "https://delvingbitcoin.org/t/joint-statement-on-post-quantum-signature-prioritization/3166" },
+]
+measures = ["bitcoin-bip-361"]
 
 [[event]]
 date = "2027-03"
@@ -778,43 +942,346 @@ measures = ["hyperliquid-pq-priority"]
 [[event]]
 date = "2027-12"
 kind = "target"
+chain = "near"
+actor = "Near One"
+done_when = "Consensus post-quantique efficace actif sur le mainnet, en remplacement du mode hybride par points de contrôle."
+done_when_en = "Efficient post-quantum consensus active on mainnet, replacing the hybrid checkpoint mode."
+title = "NEAR : consensus post-quantique efficace visé fin 2027"
+title_en = "NEAR: efficient post-quantum consensus targeted for late 2027"
+status = "read"
+retrieved = "2026-12-24"
+sources = [
+  { label = "NEAR, bilan 2026 (2026-12-18)", label_en = "NEAR, 2026 recap (2026-12-18)", url = "https://www.near.org/blog/near-2026-milestones" },
+]
+measures = ["near-hybrid-consensus"]
+
+[[event]]
+date = "2026-12-08"
+kind = "done"
+chain = "ethereum"
+title = "Ethereum avance son objectif post-quantique au premier semestre 2027"
+title_en = "Ethereum moves its post-quantum goal up to the first half of 2027"
+status = "read"
+retrieved = "2026-12-24"
+sources = [
+  { label = "Ethereum Foundation, « PQAI #2 » (2026-12-08)", label_en = "Ethereum Foundation, “PQAI #2” (2026-12-08)", url = "https://blog.ethereum.org/2026/12/08/pqai-2" },
+  { label = "pq.ethereum.org, FAQ", label_en = "pq.ethereum.org, FAQ", url = "https://pq.ethereum.org/faq/" },
+]
+measures = ["ethereum-pq-deadline"]
+
+[[event]]
+date = "2026-12-09"
+kind = "done"
+chain = "sui"
+title = "Sui : signatures ML-DSA-65 des comptes actives sur le mainnet"
+title_en = "Sui: ML-DSA-65 account signatures live on mainnet"
+status = "read"
+retrieved = "2026-12-24"
+sources = [
+  { label = "Sui, signatures post-quantiques sur le mainnet (2026-12-09)", label_en = "Sui, post-quantum signatures on mainnet (2026-12-09)", url = "https://www.sui.io/blog/post-quantum-signatures-mainnet" },
+]
+measures = ["sui-pq-accounts"]
+
+[[event]]
+date = "2026-12-10"
+kind = "done"
+chain = "bitcoin"
+title = "Bitcoin : brouillon de BIP 363 (signatures SHRINCS) ouvert à la discussion"
+title_en = "Bitcoin: draft BIP 363 (SHRINCS signatures) opened for discussion"
+status = "read"
+retrieved = "2026-12-24"
+sources = [
+  { label = "bitcoin/bips PR 2407 (BIP 363, SHRINCS)", label_en = "bitcoin/bips PR 2407 (BIP 363, SHRINCS)", url = "https://github.com/bitcoin/bips/pull/2407" },
+]
+measures = ["bitcoin-waystone"]
+
+[[event]]
+date = "2026-12-17"
+kind = "done"
+chain = "bitcoin"
+title = "Bitcoin : publication de la proposition Waystone"
+title_en = "Bitcoin: Waystone proposal published"
+status = "read"
+retrieved = "2026-12-24"
+sources = [
+  { label = "Delving Bitcoin, « Waystone » (2026-12-17)", label_en = "Delving Bitcoin, “Waystone” (2026-12-17)", url = "https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789" },
+]
+measures = ["bitcoin-waystone"]
+
+[[event]]
+date = "2026-12-17"
+kind = "done"
+chain = "solana"
+title = "Solana avance sa feuille de route à février 2027 et ouvre edgenet, réseau de test ML-DSA-44"
+title_en = "Solana moves its roadmap up to February 2027 and opens edgenet, an ML-DSA-44 test network"
+status = "read"
+retrieved = "2026-12-24"
+sources = [
+  { label = "Solana Foundation, feuille de route avancée à février (2026-12-17)", label_en = "Solana Foundation, roadmap moved up to February (2026-12-17)", url = "https://solana.com/news/solana-accelerates-post-quantum-roadmap-to-february-including-consensus" },
+  { label = "Solana, edgenet", label_en = "Solana, edgenet", url = "https://edgenet.solana.com/" },
+]
+measures = ["solana-pq-roadmap", "solana-edgenet-ml-dsa"]
+
+[[event]]
+date = "2026-12-17"
+kind = "done"
+chain = "zcash"
+title = "Zcash active NU8 : adresses transparentes post-quantiques (Bonsai) sur le mainnet"
+title_en = "Zcash activates NU8: post-quantum transparent addresses (Bonsai) on mainnet"
+status = "read"
+retrieved = "2026-12-24"
+sources = [
+  { label = "Zcash Foundation, « NU8 is live » (2026-12-17)", label_en = "Zcash Foundation, “NU8 is live” (2026-12-17)", url = "https://forum.zcashcommunity.com/t/nu8-is-live-post-quantum-signatures-arrive-on-zcash-mainnet/60258" },
+]
+measures = ["zcash-bonsai"]
+
+[[event]]
+date = "2026-12-20"
+kind = "done"
+chain = "hyperliquid"
+title = "Hyperliquid documente une clé SLH-DSA en plus d'ECDSA sur son testnet"
+title_en = "Hyperliquid documents an SLH-DSA key in addition to ECDSA on its testnet"
+status = "read"
+retrieved = "2026-12-24"
+sources = [
+  { label = "Hyperliquid, documentation « Core endpoint »", label_en = "Hyperliquid, “Core endpoint” documentation", url = "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/core-endpoint" },
+  { label = "hyperliquid-dex/slh-auth-example", label_en = "hyperliquid-dex/slh-auth-example", url = "https://github.com/hyperliquid-dex/slh-auth-example" },
+]
+measures = ["hyperliquid-slh-dsa-testnet"]
+
+[[event]]
+date = "2026-12-21"
+kind = "done"
+chain = "bnb"
+title = "BNB Chain active la vérification ML-DSA-65 et SLH-DSA sur son testnet (Hooke)"
+title_en = "BNB Chain activates ML-DSA-65 and SLH-DSA verification on its testnet (Hooke)"
+status = "read"
+retrieved = "2026-12-24"
+sources = [
+  { label = "BNB Chain, mise à jour Hooke", label_en = "BNB Chain, Hooke upgrade", url = "https://docs.bnbchain.org/announce/hooke-bsc/" },
+]
+measures = ["bnb-hooke"]
+
+[[event]]
+date = "2026-12-22"
+kind = "done"
+chain = "ethereum"
+title = "Ethereum retient PQ Orbit pour le consensus de la mise à jour Izar"
+title_en = "Ethereum picks PQ Orbit for consensus in the Izar upgrade"
+status = "read"
+retrieved = "2026-12-24"
+sources = [
+  { label = "pq.ethereum.org, mises à jour", label_en = "pq.ethereum.org, updates", url = "https://pq.ethereum.org/updates/" },
+  { label = "EIP-8558 (brouillon)", label_en = "EIP-8558 (draft)", url = "https://eips.ethereum.org/EIPS/eip-8558" },
+]
+measures = ["ethereum-pq-orbit"]
+
+[[event]]
+date = "2026-12-23"
+kind = "done"
+chain = "xrpl"
+title = "XRP Ledger avance sa transition post-quantique de 2028 à 2027"
+title_en = "XRP Ledger moves its post-quantum transition up from 2028 to 2027"
+status = "read"
+retrieved = "2026-12-24"
+sources = [
+  { label = "XRP Ledger, accélération post-quantique (2026-12-23)", label_en = "XRP Ledger, post-quantum acceleration (2026-12-23)", url = "https://xrpl.org/blog/2026/accelerating-post-quantum-readiness-on-xrpl" },
+]
+measures = ["xrpl-pq-roadmap"]
+
+[[event]]
+date = "2027-01"
+kind = "target"
+chain = "solana"
+actor = "Solana Foundation"
+done_when = "Limite de 8 192 octets active sur le mainnet. Elle fait de la place pour de futures signatures et ne protège rien à elle seule."
+done_when_en = "8,192-byte limit active on mainnet. It makes room for future signatures and protects nothing on its own."
+title = "Solana : transactions jusqu'à 8 Ko sur le mainnet (SIMD-0742)"
+title_en = "Solana: transactions up to 8 KB on mainnet (SIMD-0742)"
+status = "read"
+retrieved = "2026-12-24"
+sources = [
+  { label = "Solana Foundation, feuille de route avancée à février (2026-12-17)", label_en = "Solana Foundation, roadmap moved up to February (2026-12-17)", url = "https://solana.com/news/solana-accelerates-post-quantum-roadmap-to-february-including-consensus" },
+  { label = "SIMD-0742 (brouillon)", label_en = "SIMD-0742 (draft)", url = "https://github.com/solana-foundation/solana-improvement-documents/pull/742" },
+]
+measures = ["solana-v1-tx-4096"]
+
+[[event]]
+date = "2027-01"
+kind = "target"
+chain = "bnb"
+actor = "BNB Chain"
+done_when = "Mise à jour Hooke active sur le mainnet : un contrat peut y vérifier ML-DSA-65 et SLH-DSA. Date exacte non annoncée."
+done_when_en = "Hooke upgrade active on mainnet: a contract can verify ML-DSA-65 and SLH-DSA there. Exact date not announced."
+title = "BNB Chain : vérification post-quantique sur le mainnet (Hooke)"
+title_en = "BNB Chain: post-quantum verification on mainnet (Hooke)"
+status = "read"
+retrieved = "2026-12-24"
+sources = [
+  { label = "BNB Chain, mise à jour Hooke", label_en = "BNB Chain, Hooke upgrade", url = "https://docs.bnbchain.org/announce/hooke-bsc/" },
+]
+measures = ["bnb-hooke"]
+
+[[event]]
+date = "2027-01"
+kind = "target"
+chain = "zcash"
+actor = "Zcash"
+done_when = "NU9 active sur le mainnet, avec les circuits de récupération quantique. Date discutée sur le forum, non arrêtée."
+done_when_en = "NU9 active on mainnet, with the quantum recovery circuits. Date discussed on the forum, not settled."
+title = "Zcash : mise à jour NU9, récupération des fonds face au risque quantique"
+title_en = "Zcash: NU9 upgrade, quantum recovery of funds"
+status = "read"
+retrieved = "2026-12-24"
+sources = [
+  { label = "Forum Zcash, NU9 et Sapling (2026-12-22)", label_en = "Zcash forum, NU9 and Sapling (2026-12-22)", url = "https://forum.zcashcommunity.com/t/proposal-to-disable-sapling-withdrawals-on-jan-12th-until-quantum-recovery-goes-live/60414" },
+]
+measures = ["zcash-bonsai"]
+
+[[event]]
+date = "2027-02"
+kind = "target"
+chain = "solana"
+actor = "Solana Foundation"
+done_when = "Une transaction signée ML-DSA-44 est acceptée sur le mainnet, et la couche de finalité SIMD-0772 y est active. Chaque détenteur devra encore migrer son compte."
+done_when_en = "An ML-DSA-44 signed transaction is accepted on mainnet, and the SIMD-0772 finality layer is active there. Each holder will still have to migrate their account."
+title = "Solana : signatures ML-DSA-44 et finalité post-quantique sur le mainnet"
+title_en = "Solana: ML-DSA-44 signatures and post-quantum finality on mainnet"
+status = "read"
+retrieved = "2026-12-24"
+sources = [
+  { label = "Solana Foundation, feuille de route avancée à février (2026-12-17)", label_en = "Solana Foundation, roadmap moved up to February (2026-12-17)", url = "https://solana.com/news/solana-accelerates-post-quantum-roadmap-to-february-including-consensus" },
+]
+measures = ["solana-pq-roadmap", "solana-edgenet-ml-dsa", "solana-pq-finality"]
+
+[[event]]
+date = "2027-02"
+kind = "target"
+chain = "near"
+actor = "Near One"
+done_when = "Points de contrôle signés en ML-DSA sur le mainnet, en plus des signatures actuelles."
+done_when_en = "Checkpoints signed with ML-DSA on mainnet, on top of today's signatures."
+title = "NEAR : consensus hybride introduit sur le mainnet"
+title_en = "NEAR: hybrid consensus introduced on mainnet"
+status = "read"
+retrieved = "2026-12-24"
+sources = [
+  { label = "NEAR, bilan 2026 (2026-12-18)", label_en = "NEAR, 2026 recap (2026-12-18)", url = "https://www.near.org/blog/near-2026-milestones" },
+]
+measures = ["near-hybrid-consensus"]
+
+[[event]]
+date = "2027-02"
+kind = "target"
+chain = "sui"
+actor = "Sui"
+done_when = "Blocs de Mysticeti et points de contrôle signés en ML-DSA-44 sur le mainnet."
+done_when_en = "Mysticeti blocks and checkpoints signed with ML-DSA-44 on mainnet."
+title = "Sui : consensus et points de contrôle signés en ML-DSA-44"
+title_en = "Sui: consensus and checkpoints signed with ML-DSA-44"
+status = "read"
+retrieved = "2026-12-24"
+sources = [
+  { label = "Sui, signatures post-quantiques sur le mainnet (2026-12-09)", label_en = "Sui, post-quantum signatures on mainnet (2026-12-09)", url = "https://www.sui.io/blog/post-quantum-signatures-mainnet" },
+]
+measures = ["sui-pq-consensus"]
+
+[[event]]
+date = "2027-03"
+kind = "target"
 chain = "ethereum"
 actor = "Ethereum Foundation"
-done_when = "Ethereum sécurisé contre le quantique sur le mainnet (signatures des comptes et des validateurs), « without compromising security, liveness, or decentralization ». Objectif, pas une date de fork."
-done_when_en = "Ethereum secured against quantum attacks on mainnet (account and validator signatures), “without compromising security, liveness, or decentralization”. A goal, not a fork date."
-title = "Ethereum : sécurité post-quantique visée avant fin 2027 (objectif de l'EF)"
-title_en = "Ethereum: post-quantum security aimed for before end of 2027 (EF goal)"
+done_when = "Hegotá active sur le mainnet : un compte peut utiliser une signature post-quantique (EIP-8141). Préférence de l'EF, pas une date de fork."
+done_when_en = "Hegotá active on mainnet: an account can use a post-quantum signature (EIP-8141). The EF's preference, not a fork date."
+title = "Ethereum : mise à jour Hegotá sur le mainnet au T1 2027"
+title_en = "Ethereum: Hegotá upgrade on mainnet in Q1 2027"
 status = "read"
-retrieved = "2026-12-08"
-sources = [{ label = "Ethereum Foundation, pq.ethereum.org (déclaration du 2026-12-02)", label_en = "Ethereum Foundation, pq.ethereum.org (statement of 2026-12-02)", url = "https://pq.ethereum.org/" }]
-measures = ["ethereum-pq-deadline"]
+retrieved = "2026-12-24"
+sources = [
+  { label = "Ethereum Foundation, « PQAI #2 » (2026-12-08)", label_en = "Ethereum Foundation, “PQAI #2” (2026-12-08)", url = "https://blog.ethereum.org/2026/12/08/pqai-2" },
+  { label = "pq.ethereum.org, FAQ", label_en = "pq.ethereum.org, FAQ", url = "https://pq.ethereum.org/faq/" },
+]
+measures = ["ethereum-pq-deadline", "ethereum-pq-devnets", "ethereum-leanxmss"]
+
+[[event]]
+date = "2027-03"
+kind = "target"
+chain = "near"
+actor = "Near One"
+done_when = "La signature hybride est exigée des validateurs sur le mainnet."
+done_when_en = "Hybrid signing is required from validators on mainnet."
+title = "NEAR : signature hybride obligatoire pour le consensus"
+title_en = "NEAR: hybrid signing enforced for consensus"
+status = "read"
+retrieved = "2026-12-24"
+sources = [
+  { label = "NEAR, bilan 2026 (2026-12-18)", label_en = "NEAR, 2026 recap (2026-12-18)", url = "https://www.near.org/blog/near-2026-milestones" },
+]
+measures = ["near-hybrid-consensus"]
+
+[[event]]
+date = "2027-03"
+kind = "target"
+chain = "xrpl"
+actor = "Ripple, XRP Ledger Foundation"
+done_when = "Code des signatures post-quantiques proposé à la revue et au vote des validateurs. Le vote ouvert n'est pas une activation."
+done_when_en = "Post-quantum signature code proposed for validator review and vote. An open vote is not an activation."
+title = "XRP Ledger : signatures post-quantiques soumises au vote des validateurs"
+title_en = "XRP Ledger: post-quantum signatures put to a validator vote"
+status = "read"
+retrieved = "2026-12-24"
+sources = [
+  { label = "XRP Ledger, accélération post-quantique (2026-12-23)", label_en = "XRP Ledger, post-quantum acceleration (2026-12-23)", url = "https://xrpl.org/blog/2026/accelerating-post-quantum-readiness-on-xrpl" },
+]
+measures = ["xrpl-pq-roadmap"]
+
+[[event]]
+date = "2027-06"
+kind = "target"
+chain = "algorand"
+actor = "Algorand"
+done_when = "Votes du consensus signés en post-quantique sur le mainnet, avec des comptes post-quantiques exigés des validateurs."
+done_when_en = "Consensus votes signed post-quantum on mainnet, with post-quantum accounts required from validators."
+title = "Algorand : signatures post-quantiques dans les votes du consensus (T2 2027)"
+title_en = "Algorand: post-quantum signatures in consensus votes (Q2 2027)"
+status = "read"
+retrieved = "2026-12-24"
+sources = [
+  { label = "Algorand, « PQ Matters » (2026-12-10)", label_en = "Algorand, “PQ Matters” (2026-12-10)", url = "https://algorand.co/blog/pq-matters-december-2026" },
+]
+measures = ["algorand-pq-consensus"]
+
+[[event]]
+date = "2027-06"
+kind = "target"
+chain = "ethereum"
+actor = "pq.ethereum.org (Ethlabs, Ethereum Foundation)"
+done_when = "Hegotá et Izar actives sur le mainnet : comptes et validateurs peuvent signer en post-quantique. Objectif, pas une date de fork."
+done_when_en = "Hegotá and Izar active on mainnet: accounts and validators can sign post-quantum. A goal, not a fork date."
+title = "Ethereum : post-quantique visé au premier semestre 2027"
+title_en = "Ethereum: post-quantum targeted for the first half of 2027"
+status = "read"
+retrieved = "2026-12-24"
+sources = [
+  { label = "pq.ethereum.org", label_en = "pq.ethereum.org", url = "https://pq.ethereum.org/" },
+  { label = "pq.ethereum.org, FAQ", label_en = "pq.ethereum.org, FAQ", url = "https://pq.ethereum.org/faq/" },
+]
+measures = ["ethereum-pq-deadline", "ethereum-pq-orbit"]
 
 [[event]]
 date = "2027-12"
 kind = "target"
-chain = "near"
-actor = "Near One"
-done_when = "Consensus post-quantique actif sur le mainnet : les validateurs ne signent plus seulement en Ed25519."
-done_when_en = "Post-quantum consensus active on mainnet: validators no longer sign with Ed25519 only."
-title = "NEAR : consensus post-quantique visé fin 2027"
-title_en = "NEAR: post-quantum consensus aimed for end of 2027"
-status = "read"
-retrieved = "2026-12-08"
-sources = [{ label = "NEAR, « quantum-safe roadmap » (2026-08-24)", label_en = "NEAR, “quantum-safe roadmap” (2026-08-24)", url = "https://near.org/blog/near-quantum-safe-roadmap" }]
-measures = ["near-pq-keys"]
-
-[[event]]
-date = "2028"
-kind = "target"
 chain = "xrpl"
-actor = "Ripple"
-done_when = "Amendement XRPL de signatures post-quantiques natives activé sur le mainnet (« no later than 2028 »)."
-done_when_en = "XRPL amendment for native post-quantum signatures active on mainnet (“no later than 2028”)."
-title = "XRP Ledger : transition complète vers des signatures post-quantiques d'ici 2028"
-title_en = "XRP Ledger: full transition to post-quantum signatures by 2028"
+actor = "Ripple, XRP Ledger Foundation"
+done_when = "Signatures post-quantiques activées sur le mainnet et transition achevée."
+done_when_en = "Post-quantum signatures activated on mainnet and transition completed."
+title = "XRP Ledger : transition post-quantique complète du mainnet en 2027"
+title_en = "XRP Ledger: full post-quantum transition of mainnet through 2027"
 status = "read"
-retrieved = "2026-12-08"
-sources = [{ label = "Ripple (2026-04-20)", url = "https://ripple.com/insights/post-quantum-readiness-on-the-xrp-ledger/" }]
+retrieved = "2026-12-24"
+sources = [
+  { label = "XRP Ledger, accélération post-quantique (2026-12-23)", label_en = "XRP Ledger, post-quantum acceleration (2026-12-23)", url = "https://xrpl.org/blog/2026/accelerating-post-quantum-readiness-on-xrpl" },
+]
 measures = ["xrpl-pq-roadmap"]
 
 # ---- Showcases : chiffres du modèle reliés aux mesures (FR-16, FR-17) ------

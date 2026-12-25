@@ -62,6 +62,42 @@ Sources de `params/protocol_state.toml` et de `docs/etat-des-lieux.md` §0, lues
 | Algorand, « How Algorand uses post-quantum signatures » (2026-11-02) | https://algorand.co/blog/how-algorand-uses-post-quantum-signatures | comptes Falcon (LogicSig, nov. 2025 ; natifs Falcon-1024, août 2026) | 2026-12-07 |
 | CertiK, tracker post-quantique | https://www.certik.com/post-quantum | 12 projets sur 53 sur le mainnet (contexte, non repris) | 2026-12-07 |
 
+## Veille du 2026-12-24
+
+Sources de `docs/etat-des-lieux.md` §0 quater. Aucune n'alimente un paramètre du modèle.
+
+| Référence | URL | Utilisée pour | Lu |
+|---|---|---|---|
+| Solana Foundation, feuille de route avancée (2026-12-17) | https://solana.com/news/solana-accelerates-post-quantum-roadmap-to-february-including-consensus | février 2027, ML-DSA-44, 8 et 12 Ko, Quantumglow fin 2027 | 2026-12-24 |
+| Solana Foundation, mise à jour du 14 décembre | https://solana.com/news/post-quantum-update-december-14 | échéance du 31 mars encore citée | 2026-12-24 |
+| Solana Foundation, « Solana is Going Post-Quantum » (2026-12-03) | https://solana.com/news/solana-is-going-post-quantum | schémas des clés de secours, Quantumglow | 2026-12-24 |
+| Solana, « Post-Quantum Transaction Signing » | https://solana.com/upgrades/post-quantum-transaction-signing | format v2, taille d'un signataire ML-DSA-44 | 2026-12-24 |
+| Solana, edgenet | https://edgenet.solana.com/ | réseau de test public | 2026-12-24 |
+| SIMD-0742, 0759, 0772 | https://github.com/solana-foundation/solana-improvement-documents | 8 Ko, signataires typés, finalité post-quantique | 2026-12-24 |
+| solana-program/pq-key-registry | https://github.com/solana-program/pq-key-registry | état du registre (démonstration) | 2026-12-24 |
+| pq.ethereum.org : accueil, FAQ, mises à jour | https://pq.ethereum.org/faq/ | objectif du premier semestre 2027, contenu d'Hegotá et d'Izar | 2026-12-24 |
+| Ethereum Foundation, « PQAI #2 » (2026-12-08) | https://blog.ethereum.org/2026/12/08/pqai-2 | Hegotá au T1 2027, réseaux de développement | 2026-12-24 |
+| EIP-8558, PQ Orbit (brouillon) | https://eips.ethereum.org/EIPS/eip-8558 | signatures XMSS individuelles | 2026-12-24 |
+| Delving Bitcoin, déclaration commune (2026-12-03) | https://delvingbitcoin.org/t/joint-statement-on-post-quantum-signature-prioritization/3166 | brouillons promis fin janvier 2027 | 2026-12-24 |
+| Delving Bitcoin, « Waystone » (2026-12-17) | https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789 | P2MR, tailles SHRINCS | 2026-12-24 |
+| bitcoin/bips PR 2407 (BIP 363) | https://github.com/bitcoin/bips/pull/2407 | brouillon SHRINCS | 2026-12-24 |
+| Algorand, « PQ Matters » (2026-12-10) | https://algorand.co/blog/pq-matters-december-2026 | calendrier 2027 | 2026-12-24 |
+| NEAR, bilan 2026 (2026-12-18) | https://www.near.org/blog/near-2026-milestones | activation du 20 juillet, consensus hybride | 2026-12-24 |
+| Sui, signatures sur le mainnet (2026-12-09) | https://www.sui.io/blog/post-quantum-signatures-mainnet | activation, calendrier du consensus | 2026-12-24 |
+| Sui, page post-quantique | https://www.sui.io/post-quantum | état du consensus et des points de contrôle | 2026-12-24 |
+| BNB Chain, Hooke | https://docs.bnbchain.org/announce/hooke-bsc/ | testnet du 21 décembre, mainnet visé | 2026-12-24 |
+| BNB Chain, bilan du testnet (2026-12-24) | https://www.bnbchain.org/en/blog/building-post-quantum-security-on-bsc-what-weve-learned-on-testnet | portée et limites | 2026-12-24 |
+| XRP Ledger (2026-12-23) | https://xrpl.org/blog/2026/accelerating-post-quantum-readiness-on-xrpl | objectif 2027, essais | 2026-12-24 |
+| Zcash Foundation, NU8 (2026-12-17) | https://forum.zcashcommunity.com/t/nu8-is-live-post-quantum-signatures-arrive-on-zcash-mainnet/60258 | activation de Bonsai | 2026-12-24 |
+| ZIP 273 (brouillon) | https://zips.z.cash/zip-0273 | absence de revue indépendante | 2026-12-24 |
+| Forum Zcash, NU9 (2026-12-22) | https://forum.zcashcommunity.com/t/proposal-to-disable-sapling-withdrawals-on-jan-12th-until-quantum-recovery-goes-live/60414 | NU9 visé en janvier 2027 | 2026-12-24 |
+| Hyperliquid, « Core endpoint » | https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/core-endpoint | clé SLH-DSA sur testnet | 2026-12-24 |
+| hyperliquid-dex/slh-auth-example | https://github.com/hyperliquid-dex/slh-auth-example | exemple d'usage | 2026-12-24 |
+| NIST, actualités du projet post-quantique | https://csrc.nist.gov/projects/post-quantum-cryptography/news | absence de brouillon FIPS 206 | 2026-12-24 |
+| NIST, déclaration du 2026-12-03 | https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security | calendrier de retrait à venir | 2026-12-24 |
+| Blockstream, CALLA (2026-12-16) | https://blog.blockstream.com/post-quantum-confidential-assets-for-liquid-introducing-calla | recherche, non déployé | 2026-12-24 |
+| Annonces d'Hyperliquid et d'Anza sur X | — | contexte | non : x.com inaccessible, copies seulement |
+
 ## Menace quantique (relevé du 2026-12-09)
 
 Contexte de `docs/etat-des-lieux.md` §0 ter. N'alimente aucun paramètre du modèle.

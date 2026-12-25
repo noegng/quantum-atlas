@@ -60,9 +60,9 @@ test("timeline: steps taken and announced deadlines are kept apart", () => {
   const t = timeline(state);
   expect(t.done.length + t.targets.length).toBe(state.events.length);
   expect(t.targets.every((e) => e.kind === "target")).toBe(true);
-  // Solana's phase 1 is a deadline, not a fact.
-  expect(t.targets.some((e) => e.chain === "solana" && e.date === "2027-03-31")).toBe(true);
-  expect(t.done.some((e) => e.date === "2027-03-31")).toBe(false);
+  // Solana's native signatures are a deadline, not a fact.
+  expect(t.targets.some((e) => e.chain === "solana" && e.date === "2027-02")).toBe(true);
+  expect(t.done.some((e) => e.date === "2027-02")).toBe(false);
 });
 
 test("every chain of the timeline is listed once for the filter", () => {
@@ -84,9 +84,10 @@ test("deadlines keep their precision and turn overdue only after their period", 
   expect(deadlineEnd("2027-02")).toBe("2027-02-28");
   expect(deadlineEnd("2028-02")).toBe("2028-02-29");
   expect(deadlineEnd("2029")).toBe("2029-12-31");
-  const solana = nextTarget(state, "solana")!;
-  expect(solana.date).toBe("2027-03-31");
-  expect(solana.actor).toBe("Anza");
+  const next = nextTarget(state, "solana")!;
+  expect(next.date).toBe("2027-01");
+  expect(next.actor).toBe("Solana Foundation");
+  const solana = { ...next, date: "2027-03-31" };
   expect(overdue(solana, "2027-03-31")).toBe(false);
   expect(overdue(solana, "2027-04-01")).toBe(true);
   const month = { ...solana, date: "2027-03" };
@@ -118,5 +119,5 @@ test("the network comparison has one row per chain, by level, each with its leve
   // From production down to research.
   const levels = rows.map((r) => LEVELS.indexOf(r.top));
   expect(levels).toEqual([...levels].sort((a, b) => a - b));
-  expect(rows.find((r) => r.chain === "ethereum")?.next?.date).toBe("2027-12");
+  expect(rows.find((r) => r.chain === "ethereum")?.next?.date).toBe("2027-03");
 });
