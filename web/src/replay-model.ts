@@ -4,7 +4,7 @@
 
 import type { Core } from "./core";
 import { tr } from "./i18n";
-import { mergeTraces } from "./provenance";
+import { badgeModel, estimateBadge, mergeTraces, type BadgeModel } from "./provenance";
 import type { Json, ReplayResult, ReplaySample, SigComponent, Trace } from "./types";
 
 // Every sample collected by solana-replay, bundled at build time.
@@ -40,6 +40,14 @@ export function runReplay(core: Core, sample: ReplaySample | null = latestSample
 export function replayTrace(r: ReplayResult): Trace {
   return mergeTraces([r.trace, { weakest: "measured", to_verify: false, params: [] }]);
 }
+
+/** Badge of what the sample shows as collected. */
+export const sampleBadge = (r: ReplayResult): BadgeModel => badgeModel(replayTrace(r));
+
+/** Badge of a replayed variant: today's signature gives back the observed
+ * sizes, any other one is a projection. */
+export const variantBadge = (r: ReplayResult, sig: SigComponent[]): BadgeModel =>
+  sig.every((c) => c.scheme === "ed25519") ? sampleBadge(r) : estimateBadge(replayTrace(r));
 
 const SCHEME_NAME: Readonly<Record<string, string>> = { ed25519: "Ed25519", "falcon-512": "Falcon-512", "ml-dsa-44": "ML-DSA-44" };
 

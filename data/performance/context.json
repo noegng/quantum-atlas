@@ -1,0 +1,100 @@
+{
+  "about": "Hand-written part of the performance registry: what the raw files do not say. Everything else in registry.json is read from data/measured/, params/ and the reference scenarios by scripts/performance.mjs.",
+  "natures": {
+    "measurement": {
+      "fr": { "label": "mesure", "help": "lue sur un de nos bancs, avec sa machine, sa révision et ses répétitions" },
+      "en": { "label": "measurement", "help": "read on one of our benches, with its machine, revision and repetitions" }
+    },
+    "estimate": {
+      "fr": { "label": "estimation", "help": "calculée par le modèle à partir d'autres valeurs, jamais observée" },
+      "en": { "label": "estimate", "help": "computed by the model from other values, never observed" }
+    },
+    "threshold": {
+      "fr": { "label": "seuil", "help": "objectif écrit avant de mesurer ; une limite de protocole (1 232 ou 4 096 octets) est une norme, pas un seuil de performance" },
+      "en": { "label": "threshold", "help": "target written before measuring; a protocol limit (1,232 or 4,096 bytes) is a standard, not a performance threshold" }
+    },
+    "given": {
+      "fr": { "label": "valeur reprise", "help": "recopiée telle quelle d'une norme, d'une publication ou d'une hypothèse ; son badge dit laquelle" },
+      "en": { "label": "quoted value", "help": "copied as is from a standard, a paper or an assumption; its badge says which" }
+    }
+  },
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-26",
+      "digest": "2e3f8d88453eba7f",
+      "en": "First version: the runs of 2026-12-07 (9 signature schemes, 14 aggregation runs), the quoted values, the dashboard threshold and the model's reference scenarios.",
+      "fr": "Première version : les runs du 2026-12-07 (9 schémas de signature, 14 mesures d'agrégation), les valeurs reprises, le seuil du tableau de bord et les scénarios de référence du modèle."
+    }
+  ],
+  "benches": {
+    "pqbench": {
+      "directory": ".",
+      "commands": ["cargo bench -p pqbench", "cargo run -p pqbench --release -- --out data/measured"],
+      "limits": [
+        { "fr": "Une seule machine, ARM : les bibliothèques Ed25519 et Falcon n'y utilisent pas leurs instructions vectorielles, réservées à x86_64.", "en": "One machine only, ARM: the Ed25519 and Falcon libraries do not use their vector instructions there, which exist for x86_64 only." },
+        { "fr": "La vérification part des octets reçus : le décodage de la clé publique est compris.", "en": "Verification starts from the bytes received: decoding the public key is included." },
+        { "fr": "La mémoire pic ne compte que le tas ; la pile n'est pas comptée.", "en": "Peak memory counts the heap only; the stack is not counted." }
+      ],
+      "gaps": [
+        { "fr": "Un seul run : la variation d'un run à l'autre n'est pas connue.", "en": "A single run: the variation from one run to the next is not known." },
+        { "fr": "Aucun run sur x86_64.", "en": "No run on x86_64." }
+      ]
+    },
+    "pqagg": {
+      "directory": "crates/pqagg",
+      "commands": ["cargo run --release -- export"],
+      "limits": [
+        { "fr": "Compilé pour le processeur du banc (target-cpu=native) : à ne pas comparer aux temps de pqbench, compilés autrement et à un autre commit.", "en": "Built for the bench's own processor (target-cpu=native): not to be compared with pqbench times, built differently and at another commit." },
+        { "fr": "La mémoire pic est celle du processus entier, génération des signataires comprise.", "en": "Peak memory is that of the whole process, signer generation included." }
+      ],
+      "gaps": [
+        { "fr": "Un seul run publié, sur une seule machine.", "en": "A single published run, on a single machine." },
+        { "fr": "Le banc actuel fige une version corrigée d'aggregate-falcon-rs : pour rejouer ces mesures de Falcon + LaBRADOR, revenir au commit du banc.", "en": "The current bench pins a corrected aggregate-falcon-rs: to rerun these Falcon + LaBRADOR measurements, go back to the bench commit." },
+        { "fr": "leanVM à 10 000 signatures, taux 1/4 : un essai préalable avec le banc de leanVM donnait 39 s d'agrégation, contre 17,1 s ici. L'écart n'est pas expliqué et l'essai n'a pas de fichier brut (docs/journal.md).", "en": "leanVM at 10,000 signatures, rate 1/4: an earlier trial with leanVM's own bench gave 39 s of aggregation, against 17.1 s here. The gap is not explained and the trial has no raw file (docs/journal.md)." }
+      ]
+    }
+  },
+  "constructions": {
+    "leanvm-xmss": { "limits": [{ "fr": "Paramètres leanXMSS non définitifs ; clés élaguées à 16 indices de feuille.", "en": "leanXMSS parameters not final; keys pruned to 16 leaf indices." }] },
+    "lemur": { "limits": [{ "fr": "Deux signataires distincts, recopiés jusqu'à n ; jeu de paramètres prévu pour 1 024 signataires.", "en": "Two distinct signers, replicated up to n; parameter set sized for 1,024 signers." }] },
+    "falcon-labrador": { "limits": [{ "fr": "Implémentation tierce non auditée ; vérification non succincte ; clés tirées au hasard, donc run non rejouable à l'identique.", "en": "Third-party implementation, not audited; verification not succinct; random keys, so the run cannot be repeated identically." }] }
+  },
+  "records": {
+    "2026-12-07-slh-dsa-128s": { "limits": [{ "fr": "10 échantillons au lieu de 100 : une signature dure plus d'une demi-seconde.", "en": "10 samples instead of 100: one signature takes over half a second." }] },
+    "2026-12-07-leanvm-xmss-rate1-10000": { "limits": [{ "fr": "3 passages seulement, dont un de vérification bien plus lent que les deux autres : lire l'étendue avec la médiane.", "en": "Only 3 runs, one of them much slower to verify than the other two: read the range with the median." }] },
+    "2026-12-07-leanvm-xmss-rate2-10000": { "limits": [{ "fr": "3 passages seulement, dont un de vérification bien plus lent que les deux autres : lire l'étendue avec la médiane.", "en": "Only 3 runs, one of them much slower to verify than the other two: read the range with the median." }] },
+    "2026-12-07-lemur-8192": { "limits": [{ "fr": "Au-delà des 1 024 signataires prévus par le jeu de paramètres, dans la limite de 8 192 admise par les auteurs.", "en": "Beyond the 1,024 signers the parameter set is sized for, within the 8,192 the authors allow." }] },
+    "2026-12-07-lemur-10000": { "limits": [{ "fr": "Au-delà des 8 192 signataires que les auteurs admettent.", "en": "Beyond the 8,192 signers the authors allow." }] },
+    "2026-12-07-falcon-labrador-100": { "limits": [{ "fr": "À n = 100, l'implémentation avorte parfois selon les clés ; ce run a réussi du premier coup.", "en": "At n = 100 the implementation sometimes aborts depending on the keys; this run succeeded at the first attempt." }] }
+  },
+  "missing_fields": {
+    "command": { "fr": "la commande (reprise ici de l'en-tête du banc)", "en": "the command (taken here from the bench's header)" },
+    "machine.memory_bytes": { "fr": "la mémoire vive de la machine", "en": "the machine's memory" }
+  },
+  "cited": [
+    {
+      "id": "anza-prototype-cluster-tps",
+      "value": 18400,
+      "unit": "tps",
+      "provenance": "paper",
+      "status": "verified",
+      "source": "https://www.anza.xyz/blog/solanas-post-quantum-path-in-the-ai-era",
+      "cited_in": "docs/etat-des-lieux.md",
+      "note": { "fr": "Moyenne annoncée par Anza sur 8 validateurs et des transferts simples ; n'entre dans aucun calcul.", "en": "Average announced by Anza over 8 validators and simple transfers; enters no computation." }
+    }
+  ],
+  "thresholds": [
+    {
+      "id": "dashboard-recalculation",
+      "subject": { "fr": "Recalcul du tableau de bord après un réglage", "en": "Dashboard recalculation after a control changes" },
+      "comparison": "<",
+      "value": 100,
+      "unit": "ms",
+      "set_in": "PRD.md",
+      "quote": "objectif : < 100 ms par recalcul",
+      "set_on": "2026-11-10",
+      "gap": { "fr": "Pas encore de mesure enregistrée : le journal cite 0,045 ms par évaluation sous Node 24, sans fichier brut ni affichage compris.", "en": "No recorded measurement yet: the journal quotes 0.045 ms per evaluation under Node 24, without a raw file and without rendering." }
+    }
+  ]
+}

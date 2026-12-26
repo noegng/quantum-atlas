@@ -1,0 +1,1444 @@
+{
+  "format": 1,
+  "version": 1,
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-26",
+      "digest": "2e3f8d88453eba7f",
+      "en": "First version: the runs of 2026-12-07 (9 signature schemes, 14 aggregation runs), the quoted values, the dashboard threshold and the model's reference scenarios.",
+      "fr": "Première version : les runs du 2026-12-07 (9 schémas de signature, 14 mesures d'agrégation), les valeurs reprises, le seuil du tableau de bord et les scénarios de référence du modèle."
+    }
+  ],
+  "natures": {
+    "measurement": {
+      "fr": {
+        "label": "mesure",
+        "help": "lue sur un de nos bancs, avec sa machine, sa révision et ses répétitions"
+      },
+      "en": {
+        "label": "measurement",
+        "help": "read on one of our benches, with its machine, revision and repetitions"
+      }
+    },
+    "estimate": {
+      "fr": {
+        "label": "estimation",
+        "help": "calculée par le modèle à partir d'autres valeurs, jamais observée"
+      },
+      "en": {
+        "label": "estimate",
+        "help": "computed by the model from other values, never observed"
+      }
+    },
+    "threshold": {
+      "fr": {
+        "label": "seuil",
+        "help": "objectif écrit avant de mesurer ; une limite de protocole (1 232 ou 4 096 octets) est une norme, pas un seuil de performance"
+      },
+      "en": {
+        "label": "threshold",
+        "help": "target written before measuring; a protocol limit (1,232 or 4,096 bytes) is a standard, not a performance threshold"
+      }
+    },
+    "given": {
+      "fr": {
+        "label": "valeur reprise",
+        "help": "recopiée telle quelle d'une norme, d'une publication ou d'une hypothèse ; son badge dit laquelle"
+      },
+      "en": {
+        "label": "quoted value",
+        "help": "copied as is from a standard, a paper or an assumption; its badge says which"
+      }
+    }
+  },
+  "missing_fields": {
+    "command": {
+      "fr": "la commande (reprise ici de l'en-tête du banc)",
+      "en": "the command (taken here from the bench's header)"
+    },
+    "machine.memory_bytes": {
+      "fr": "la mémoire vive de la machine",
+      "en": "the machine's memory"
+    }
+  },
+  "runs": [
+    {
+      "id": "pqbench-2026-12-07-6368f55-apple-m5",
+      "bench": "pqbench",
+      "date": "2026-12-07",
+      "machine": {
+        "cpu": "Apple M5",
+        "cores": 10,
+        "memory_bytes": null,
+        "os": "Darwin 27.2.0",
+        "arch": "aarch64"
+      },
+      "revision": {
+        "bench_commit": "6368f55073b42b1de0a9ed1e92a5482a9b502367",
+        "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+        "build": "bench (cargo bench: release settings, opt-level 3)"
+      },
+      "directory": ".",
+      "commands": [
+        "cargo bench -p pqbench",
+        "cargo run -p pqbench --release -- --out data/measured"
+      ],
+      "records": 9,
+      "limits": [
+        {
+          "fr": "Une seule machine, ARM : les bibliothèques Ed25519 et Falcon n'y utilisent pas leurs instructions vectorielles, réservées à x86_64.",
+          "en": "One machine only, ARM: the Ed25519 and Falcon libraries do not use their vector instructions there, which exist for x86_64 only."
+        },
+        {
+          "fr": "La vérification part des octets reçus : le décodage de la clé publique est compris.",
+          "en": "Verification starts from the bytes received: decoding the public key is included."
+        },
+        {
+          "fr": "La mémoire pic ne compte que le tas ; la pile n'est pas comptée.",
+          "en": "Peak memory counts the heap only; the stack is not counted."
+        }
+      ],
+      "missing_fields": [
+        "command",
+        "machine.memory_bytes"
+      ],
+      "gaps": [
+        {
+          "fr": "Un seul run : la variation d'un run à l'autre n'est pas connue.",
+          "en": "A single run: the variation from one run to the next is not known."
+        },
+        {
+          "fr": "Aucun run sur x86_64.",
+          "en": "No run on x86_64."
+        }
+      ]
+    },
+    {
+      "id": "pqagg-2026-12-07-f6d8750-apple-m5",
+      "bench": "pqagg",
+      "date": "2026-12-07",
+      "machine": {
+        "cpu": "Apple M5",
+        "cores": 10,
+        "memory_bytes": 25769803776,
+        "os": "Darwin 27.2.0",
+        "arch": "aarch64"
+      },
+      "revision": {
+        "bench_commit": "f6d8750275ed7ff436877f61f4e086be4ae48e46",
+        "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+        "build": "release (lto thin, codegen-units 1, target-cpu=native)"
+      },
+      "directory": "crates/pqagg",
+      "commands": [
+        "cargo run --release -- export"
+      ],
+      "records": 14,
+      "limits": [
+        {
+          "fr": "Compilé pour le processeur du banc (target-cpu=native) : à ne pas comparer aux temps de pqbench, compilés autrement et à un autre commit.",
+          "en": "Built for the bench's own processor (target-cpu=native): not to be compared with pqbench times, built differently and at another commit."
+        },
+        {
+          "fr": "La mémoire pic est celle du processus entier, génération des signataires comprise.",
+          "en": "Peak memory is that of the whole process, signer generation included."
+        }
+      ],
+      "missing_fields": [
+        "command"
+      ],
+      "gaps": [
+        {
+          "fr": "Un seul run publié, sur une seule machine.",
+          "en": "A single published run, on a single machine."
+        },
+        {
+          "fr": "Le banc actuel fige une version corrigée d'aggregate-falcon-rs : pour rejouer ces mesures de Falcon + LaBRADOR, revenir au commit du banc.",
+          "en": "The current bench pins a corrected aggregate-falcon-rs: to rerun these Falcon + LaBRADOR measurements, go back to the bench commit."
+        },
+        {
+          "fr": "leanVM à 10 000 signatures, taux 1/4 : un essai préalable avec le banc de leanVM donnait 39 s d'agrégation, contre 17,1 s ici. L'écart n'est pas expliqué et l'essai n'a pas de fichier brut (docs/journal.md).",
+          "en": "leanVM at 10,000 signatures, rate 1/4: an earlier trial with leanVM's own bench gave 39 s of aggregation, against 17.1 s here. The gap is not explained and the trial has no raw file (docs/journal.md)."
+        }
+      ]
+    }
+  ],
+  "measurements": [
+    {
+      "id": "2026-12-07-bls12-381",
+      "nature": "measurement",
+      "provenance": "measured",
+      "source": "data/measured/2026-12-07-bls12-381.json",
+      "run": "pqbench-2026-12-07-6368f55-apple-m5",
+      "subject": "bls12-381",
+      "parameter_set": "BLS12-381 min_pk (signature in G2), proof-of-possession DST",
+      "security_level": "classical-128",
+      "library": {
+        "name": "blst",
+        "revision": "0.3.17"
+      },
+      "metrics": {
+        "keygen": {
+          "unit": "ns",
+          "median": 97389.87501518796,
+          "low": 97311.99359338252,
+          "high": 97481.80665584416,
+          "spread": "ci95",
+          "repetitions": 100
+        },
+        "sign": {
+          "unit": "ns",
+          "median": 355837.26376669924,
+          "low": 354677.77777777775,
+          "high": 356658.39227642276,
+          "spread": "ci95",
+          "repetitions": 100
+        },
+        "verify": {
+          "unit": "ns",
+          "median": 808518.9851450296,
+          "low": 806733.2900088418,
+          "high": 809555.6352941176,
+          "spread": "ci95",
+          "repetitions": 100
+        },
+        "aggregate_100": {
+          "unit": "ns",
+          "median": 5030645.85,
+          "low": 5028666.6,
+          "high": 5035783.3,
+          "spread": "ci95",
+          "repetitions": 100
+        },
+        "verify_aggregate_100": {
+          "unit": "ns",
+          "median": 837363.9375,
+          "low": 836770.0714285715,
+          "high": 839159.7246376812,
+          "spread": "ci95",
+          "repetitions": 100
+        },
+        "aggregate_1000": {
+          "unit": "ns",
+          "median": 50305687,
+          "low": 50250625,
+          "high": 50380541.5,
+          "spread": "ci95",
+          "repetitions": 100
+        },
+        "verify_aggregate_1000": {
+          "unit": "ns",
+          "median": 1302539.7219878105,
+          "low": 1301581.086631016,
+          "high": 1303016.0555555555,
+          "spread": "ci95",
+          "repetitions": 100
+        }
+      },
+      "peak_memory_bytes": 7182,
+      "comparable_group": "pqbench-2026-12-07-6368f55-apple-m5",
+      "limits": []
+    },
+    {
+      "id": "2026-12-07-ed25519",
+      "nature": "measurement",
+      "provenance": "measured",
+      "source": "data/measured/2026-12-07-ed25519.json",
+      "run": "pqbench-2026-12-07-6368f55-apple-m5",
+      "subject": "ed25519",
+      "parameter_set": "Ed25519 (RFC 8032), verify_strict as solana-signature 3.4.1",
+      "security_level": "classical-128",
+      "library": {
+        "name": "ed25519-dalek",
+        "revision": "3.0.0"
+      },
+      "metrics": {
+        "keygen": {
+          "unit": "ns",
+          "median": 14447.7693836681,
+          "low": 14432.57258254717,
+          "high": 14481.480508870214,
+          "spread": "ci95",
+          "repetitions": 100
+        },
+        "sign": {
+          "unit": "ns",
+          "median": 15621.012571695344,
+          "low": 15452.010824514991,
+          "high": 15726.783089133089,
+          "spread": "ci95",
+          "repetitions": 100
+        },
+        "verify": {
+          "unit": "ns",
+          "median": 38963.32131410256,
+          "low": 38902.844551282054,
+          "high": 39026.59067732595,
+          "spread": "ci95",
+          "repetitions": 100
+        }
+      },
+      "peak_memory_bytes": 64,
+      "comparable_group": "pqbench-2026-12-07-6368f55-apple-m5",
+      "limits": []
+    },
+    {
+      "id": "2026-12-07-falcon-1024",
+      "nature": "measurement",
+      "provenance": "measured",
+      "source": "data/measured/2026-12-07-falcon-1024.json",
+      "run": "pqbench-2026-12-07-6368f55-apple-m5",
+      "subject": "falcon-1024",
+      "parameter_set": "Falcon-1024 (fn-dsa, pre-FIPS 206 encoding, HASH_ID_RAW, empty context)",
+      "security_level": "NIST-5",
+      "library": {
+        "name": "fn-dsa",
+        "revision": "0.4.0"
+      },
+      "metrics": {
+        "keygen": {
+          "unit": "ns",
+          "median": 23056138.833333336,
+          "low": 22049187.5,
+          "high": 24004291.666666668,
+          "spread": "ci95",
+          "repetitions": 100
+        },
+        "sign": {
+          "unit": "ns",
+          "median": 383687.6536734694,
+          "low": 381863.5217391304,
+          "high": 384997.9166666667,
+          "spread": "ci95",
+          "repetitions": 100
+        },
+        "verify": {
+          "unit": "ns",
+          "median": 53388.23442724458,
+          "low": 52960.506914403595,
+          "high": 53854.35469424671,
+          "spread": "ci95",
+          "repetitions": 100
+        }
+      },
+      "peak_memory_bytes": 4162,
+      "comparable_group": "pqbench-2026-12-07-6368f55-apple-m5",
+      "limits": []
+    },
+    {
+      "id": "2026-12-07-falcon-512",
+      "nature": "measurement",
+      "provenance": "measured",
+      "source": "data/measured/2026-12-07-falcon-512.json",
+      "run": "pqbench-2026-12-07-6368f55-apple-m5",
+      "subject": "falcon-512",
+      "parameter_set": "Falcon-512 (fn-dsa, pre-FIPS 206 encoding, HASH_ID_RAW, empty context)",
+      "security_level": "NIST-1",
+      "library": {
+        "name": "fn-dsa",
+        "revision": "0.4.0"
+      },
+      "metrics": {
+        "keygen": {
+          "unit": "ns",
+          "median": 4699246.227272727,
+          "low": 4621234.909090909,
+          "high": 4739257.636363637,
+          "spread": "ci95",
+          "repetitions": 100
+        },
+        "sign": {
+          "unit": "ns",
+          "median": 187205.52057926828,
+          "low": 186216.24074074073,
+          "high": 189345.8724778047,
+          "spread": "ci95",
+          "repetitions": 100
+        },
+        "verify": {
+          "unit": "ns",
+          "median": 26009.963157894737,
+          "low": 25973.29114452799,
+          "high": 26094.18854489164,
+          "spread": "ci95",
+          "repetitions": 100
+        }
+      },
+      "peak_memory_bytes": 2242,
+      "comparable_group": "pqbench-2026-12-07-6368f55-apple-m5",
+      "limits": []
+    },
+    {
+      "id": "2026-12-07-ml-dsa-44",
+      "nature": "measurement",
+      "provenance": "measured",
+      "source": "data/measured/2026-12-07-ml-dsa-44.json",
+      "run": "pqbench-2026-12-07-6368f55-apple-m5",
+      "subject": "ml-dsa-44",
+      "parameter_set": "ML-DSA-44 (FIPS 204, deterministic, empty context)",
+      "security_level": "NIST-2",
+      "library": {
+        "name": "ml-dsa",
+        "revision": "0.1.2"
+      },
+      "metrics": {
+        "keygen": {
+          "unit": "ns",
+          "median": 140655.5589569161,
+          "low": 140086.4105829089,
+          "high": 141712.04043126685,
+          "spread": "ci95",
+          "repetitions": 100
+        },
+        "sign": {
+          "unit": "ns",
+          "median": 550122.0229866835,
+          "low": 544719.393363402,
+          "high": 554680.2721088436,
+          "spread": "ci95",
+          "repetitions": 100
+        },
+        "verify": {
+          "unit": "ns",
+          "median": 107626.4689254386,
+          "low": 106741.25,
+          "high": 109542.15294117646,
+          "spread": "ci95",
+          "repetitions": 100
+        }
+      },
+      "peak_memory_bytes": 91808,
+      "comparable_group": "pqbench-2026-12-07-6368f55-apple-m5",
+      "limits": []
+    },
+    {
+      "id": "2026-12-07-ml-dsa-65",
+      "nature": "measurement",
+      "provenance": "measured",
+      "source": "data/measured/2026-12-07-ml-dsa-65.json",
+      "run": "pqbench-2026-12-07-6368f55-apple-m5",
+      "subject": "ml-dsa-65",
+      "parameter_set": "ML-DSA-65 (FIPS 204, deterministic, empty context)",
+      "security_level": "NIST-3",
+      "library": {
+        "name": "ml-dsa",
+        "revision": "0.1.2"
+      },
+      "metrics": {
+        "keygen": {
+          "unit": "ns",
+          "median": 234204.05136363636,
+          "low": 233229.0542857143,
+          "high": 235893.52,
+          "spread": "ci95",
+          "repetitions": 100
+        },
+        "sign": {
+          "unit": "ns",
+          "median": 953876.8582046884,
+          "low": 943551.6,
+          "high": 970901.4830508474,
+          "spread": "ci95",
+          "repetitions": 100
+        },
+        "verify": {
+          "unit": "ns",
+          "median": 165237.19446392395,
+          "low": 165016.96735395188,
+          "high": 165959.8591299411,
+          "spread": "ci95",
+          "repetitions": 100
+        }
+      },
+      "peak_memory_bytes": 153936,
+      "comparable_group": "pqbench-2026-12-07-6368f55-apple-m5",
+      "limits": []
+    },
+    {
+      "id": "2026-12-07-ml-dsa-87",
+      "nature": "measurement",
+      "provenance": "measured",
+      "source": "data/measured/2026-12-07-ml-dsa-87.json",
+      "run": "pqbench-2026-12-07-6368f55-apple-m5",
+      "subject": "ml-dsa-87",
+      "parameter_set": "ML-DSA-87 (FIPS 204, deterministic, empty context)",
+      "security_level": "NIST-5",
+      "library": {
+        "name": "ml-dsa",
+        "revision": "0.1.2"
+      },
+      "metrics": {
+        "keygen": {
+          "unit": "ns",
+          "median": 328770.87450592883,
+          "low": 328462.59641560796,
+          "high": 328985.57692307694,
+          "spread": "ci95",
+          "repetitions": 100
+        },
+        "sign": {
+          "unit": "ns",
+          "median": 826691.3248980979,
+          "low": 818978.4107142857,
+          "high": 833139.7861761949,
+          "spread": "ci95",
+          "repetitions": 100
+        },
+        "verify": {
+          "unit": "ns",
+          "median": 260428.07647058825,
+          "low": 260312.88597972973,
+          "high": 260565.4141791045,
+          "spread": "ci95",
+          "repetitions": 100
+        }
+      },
+      "peak_memory_bytes": 254976,
+      "comparable_group": "pqbench-2026-12-07-6368f55-apple-m5",
+      "limits": []
+    },
+    {
+      "id": "2026-12-07-slh-dsa-128f",
+      "nature": "measurement",
+      "provenance": "measured",
+      "source": "data/measured/2026-12-07-slh-dsa-128f.json",
+      "run": "pqbench-2026-12-07-6368f55-apple-m5",
+      "subject": "slh-dsa-128f",
+      "parameter_set": "SLH-DSA-SHAKE-128f",
+      "security_level": "NIST-1",
+      "library": {
+        "name": "slh-dsa",
+        "revision": "0.2.0"
+      },
+      "metrics": {
+        "keygen": {
+          "unit": "ns",
+          "median": 1140695.6748991937,
+          "low": 1139588.1594202898,
+          "high": 1141407.937478047,
+          "spread": "ci95",
+          "repetitions": 100
+        },
+        "sign": {
+          "unit": "ns",
+          "median": 26635510.25,
+          "low": 26626312.5,
+          "high": 26662239.5,
+          "spread": "ci95",
+          "repetitions": 100
+        },
+        "verify": {
+          "unit": "ns",
+          "median": 1609848.0714285714,
+          "low": 1609314.5967054265,
+          "high": 1610735.9473684211,
+          "spread": "ci95",
+          "repetitions": 100
+        }
+      },
+      "peak_memory_bytes": 30464,
+      "comparable_group": "pqbench-2026-12-07-6368f55-apple-m5",
+      "limits": []
+    },
+    {
+      "id": "2026-12-07-slh-dsa-128s",
+      "nature": "measurement",
+      "provenance": "measured",
+      "source": "data/measured/2026-12-07-slh-dsa-128s.json",
+      "run": "pqbench-2026-12-07-6368f55-apple-m5",
+      "subject": "slh-dsa-128s",
+      "parameter_set": "SLH-DSA-SHAKE-128s",
+      "security_level": "NIST-1",
+      "library": {
+        "name": "slh-dsa",
+        "revision": "0.2.0"
+      },
+      "metrics": {
+        "keygen": {
+          "unit": "ns",
+          "median": 72863406.25,
+          "low": 72791200,
+          "high": 72985111.16071428,
+          "spread": "ci95",
+          "repetitions": 10
+        },
+        "sign": {
+          "unit": "ns",
+          "median": 555815347.2222222,
+          "low": 554612666,
+          "high": 558490974.3142858,
+          "spread": "ci95",
+          "repetitions": 10
+        },
+        "verify": {
+          "unit": "ns",
+          "median": 589759.1525080906,
+          "low": 589275.4118909565,
+          "high": 590587.3899676376,
+          "spread": "ci95",
+          "repetitions": 10
+        }
+      },
+      "peak_memory_bytes": 12784,
+      "comparable_group": "pqbench-2026-12-07-6368f55-apple-m5",
+      "limits": [
+        {
+          "fr": "10 échantillons au lieu de 100 : une signature dure plus d'une demi-seconde.",
+          "en": "10 samples instead of 100: one signature takes over half a second."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-07-falcon-labrador-100",
+      "nature": "measurement",
+      "provenance": "measured",
+      "source": "data/measured/aggregation/2026-12-07-falcon-labrador-100.json",
+      "run": "pqagg-2026-12-07-f6d8750-apple-m5",
+      "subject": "falcon-labrador",
+      "signatures": 100,
+      "distinct_signers": 100,
+      "settings": {
+        "falcon": "Falcon-512 round 3 (pqcrypto-falcon 0.4.1, PQClean), fresh random keys",
+        "proof_encoding": "bincode, per-signature 40-byte salts included"
+      },
+      "library": {
+        "name": "aggregate-falcon-rs",
+        "revision": "c2e8e866d9fdec5a3f46e4f4ecb0079d588b5a76"
+      },
+      "metrics": {
+        "aggregate": {
+          "unit": "ns",
+          "median": 14537384833,
+          "low": 12421741250,
+          "high": 14782293958,
+          "spread": "min-max",
+          "repetitions": 5
+        },
+        "verify": {
+          "unit": "ns",
+          "median": 11192261250,
+          "low": 10678929791,
+          "high": 11659643833,
+          "spread": "min-max",
+          "repetitions": 5
+        }
+      },
+      "peak_memory_bytes": 15350120448,
+      "comparable_group": "pqagg-2026-12-07-f6d8750-apple-m5/falcon-labrador",
+      "limits": [
+        {
+          "fr": "Implémentation tierce non auditée ; vérification non succincte ; clés tirées au hasard, donc run non rejouable à l'identique.",
+          "en": "Third-party implementation, not audited; verification not succinct; random keys, so the run cannot be repeated identically."
+        },
+        {
+          "fr": "À n = 100, l'implémentation avorte parfois selon les clés ; ce run a réussi du premier coup.",
+          "en": "At n = 100 the implementation sometimes aborts depending on the keys; this run succeeded at the first attempt."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-07-falcon-labrador-32",
+      "nature": "measurement",
+      "provenance": "measured",
+      "source": "data/measured/aggregation/2026-12-07-falcon-labrador-32.json",
+      "run": "pqagg-2026-12-07-f6d8750-apple-m5",
+      "subject": "falcon-labrador",
+      "signatures": 32,
+      "distinct_signers": 32,
+      "settings": {
+        "falcon": "Falcon-512 round 3 (pqcrypto-falcon 0.4.1, PQClean), fresh random keys",
+        "proof_encoding": "bincode, per-signature 40-byte salts included"
+      },
+      "library": {
+        "name": "aggregate-falcon-rs",
+        "revision": "c2e8e866d9fdec5a3f46e4f4ecb0079d588b5a76"
+      },
+      "metrics": {
+        "aggregate": {
+          "unit": "ns",
+          "median": 3250621708,
+          "low": 3229732792,
+          "high": 3341639375,
+          "spread": "min-max",
+          "repetitions": 5
+        },
+        "verify": {
+          "unit": "ns",
+          "median": 2561351167,
+          "low": 2535590000,
+          "high": 2623794083,
+          "spread": "min-max",
+          "repetitions": 5
+        }
+      },
+      "peak_memory_bytes": 14075215872,
+      "comparable_group": "pqagg-2026-12-07-f6d8750-apple-m5/falcon-labrador",
+      "limits": [
+        {
+          "fr": "Implémentation tierce non auditée ; vérification non succincte ; clés tirées au hasard, donc run non rejouable à l'identique.",
+          "en": "Third-party implementation, not audited; verification not succinct; random keys, so the run cannot be repeated identically."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-07-falcon-labrador-64",
+      "nature": "measurement",
+      "provenance": "measured",
+      "source": "data/measured/aggregation/2026-12-07-falcon-labrador-64.json",
+      "run": "pqagg-2026-12-07-f6d8750-apple-m5",
+      "subject": "falcon-labrador",
+      "signatures": 64,
+      "distinct_signers": 64,
+      "settings": {
+        "falcon": "Falcon-512 round 3 (pqcrypto-falcon 0.4.1, PQClean), fresh random keys",
+        "proof_encoding": "bincode, per-signature 40-byte salts included"
+      },
+      "library": {
+        "name": "aggregate-falcon-rs",
+        "revision": "c2e8e866d9fdec5a3f46e4f4ecb0079d588b5a76"
+      },
+      "metrics": {
+        "aggregate": {
+          "unit": "ns",
+          "median": 6732334917,
+          "low": 6058840875,
+          "high": 6780953750,
+          "spread": "min-max",
+          "repetitions": 5
+        },
+        "verify": {
+          "unit": "ns",
+          "median": 6253594583,
+          "low": 5804224000,
+          "high": 6339961625,
+          "spread": "min-max",
+          "repetitions": 5
+        }
+      },
+      "peak_memory_bytes": 14893416448,
+      "comparable_group": "pqagg-2026-12-07-f6d8750-apple-m5/falcon-labrador",
+      "limits": [
+        {
+          "fr": "Implémentation tierce non auditée ; vérification non succincte ; clés tirées au hasard, donc run non rejouable à l'identique.",
+          "en": "Third-party implementation, not audited; verification not succinct; random keys, so the run cannot be repeated identically."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-07-falcon-labrador-8",
+      "nature": "measurement",
+      "provenance": "measured",
+      "source": "data/measured/aggregation/2026-12-07-falcon-labrador-8.json",
+      "run": "pqagg-2026-12-07-f6d8750-apple-m5",
+      "subject": "falcon-labrador",
+      "signatures": 8,
+      "distinct_signers": 8,
+      "settings": {
+        "falcon": "Falcon-512 round 3 (pqcrypto-falcon 0.4.1, PQClean), fresh random keys",
+        "proof_encoding": "bincode, per-signature 40-byte salts included"
+      },
+      "library": {
+        "name": "aggregate-falcon-rs",
+        "revision": "c2e8e866d9fdec5a3f46e4f4ecb0079d588b5a76"
+      },
+      "metrics": {
+        "aggregate": {
+          "unit": "ns",
+          "median": 1042481708,
+          "low": 1035381792,
+          "high": 1053004084,
+          "spread": "min-max",
+          "repetitions": 5
+        },
+        "verify": {
+          "unit": "ns",
+          "median": 833802125,
+          "low": 828599000,
+          "high": 839567792,
+          "spread": "min-max",
+          "repetitions": 5
+        }
+      },
+      "peak_memory_bytes": 3786129408,
+      "comparable_group": "pqagg-2026-12-07-f6d8750-apple-m5/falcon-labrador",
+      "limits": [
+        {
+          "fr": "Implémentation tierce non auditée ; vérification non succincte ; clés tirées au hasard, donc run non rejouable à l'identique.",
+          "en": "Third-party implementation, not audited; verification not succinct; random keys, so the run cannot be repeated identically."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-07-leanvm-xmss-rate1-100",
+      "nature": "measurement",
+      "provenance": "measured",
+      "source": "data/measured/aggregation/2026-12-07-leanvm-xmss-rate1-100.json",
+      "run": "pqagg-2026-12-07-f6d8750-apple-m5",
+      "subject": "leanvm-xmss",
+      "signatures": 100,
+      "distinct_signers": 100,
+      "settings": {
+        "cpu_tiers": false,
+        "log_inv_rate": 1,
+        "low_memory": false,
+        "prover": "experimental"
+      },
+      "library": {
+        "name": "leanVM",
+        "revision": "4c68f7e51c1c7b2e2db780760c17c357a04300ca"
+      },
+      "metrics": {
+        "aggregate": {
+          "unit": "ns",
+          "median": 79641458,
+          "low": 79192750,
+          "high": 79799542,
+          "spread": "min-max",
+          "repetitions": 5
+        },
+        "verify": {
+          "unit": "ns",
+          "median": 5385416,
+          "low": 5332166,
+          "high": 5497291,
+          "spread": "min-max",
+          "repetitions": 5
+        }
+      },
+      "peak_memory_bytes": 461045760,
+      "comparable_group": "pqagg-2026-12-07-f6d8750-apple-m5/leanvm-xmss",
+      "limits": [
+        {
+          "fr": "Paramètres leanXMSS non définitifs ; clés élaguées à 16 indices de feuille.",
+          "en": "leanXMSS parameters not final; keys pruned to 16 leaf indices."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-07-leanvm-xmss-rate1-1000",
+      "nature": "measurement",
+      "provenance": "measured",
+      "source": "data/measured/aggregation/2026-12-07-leanvm-xmss-rate1-1000.json",
+      "run": "pqagg-2026-12-07-f6d8750-apple-m5",
+      "subject": "leanvm-xmss",
+      "signatures": 1000,
+      "distinct_signers": 1000,
+      "settings": {
+        "cpu_tiers": false,
+        "log_inv_rate": 1,
+        "low_memory": false,
+        "prover": "experimental"
+      },
+      "library": {
+        "name": "leanVM",
+        "revision": "4c68f7e51c1c7b2e2db780760c17c357a04300ca"
+      },
+      "metrics": {
+        "aggregate": {
+          "unit": "ns",
+          "median": 476457875,
+          "low": 474863125,
+          "high": 495602166,
+          "spread": "min-max",
+          "repetitions": 5
+        },
+        "verify": {
+          "unit": "ns",
+          "median": 5673417,
+          "low": 5642834,
+          "high": 5885584,
+          "spread": "min-max",
+          "repetitions": 5
+        }
+      },
+      "peak_memory_bytes": 1994080256,
+      "comparable_group": "pqagg-2026-12-07-f6d8750-apple-m5/leanvm-xmss",
+      "limits": [
+        {
+          "fr": "Paramètres leanXMSS non définitifs ; clés élaguées à 16 indices de feuille.",
+          "en": "leanXMSS parameters not final; keys pruned to 16 leaf indices."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-07-leanvm-xmss-rate1-10000",
+      "nature": "measurement",
+      "provenance": "measured",
+      "source": "data/measured/aggregation/2026-12-07-leanvm-xmss-rate1-10000.json",
+      "run": "pqagg-2026-12-07-f6d8750-apple-m5",
+      "subject": "leanvm-xmss",
+      "signatures": 10000,
+      "distinct_signers": 10000,
+      "settings": {
+        "cpu_tiers": false,
+        "log_inv_rate": 1,
+        "low_memory": true,
+        "prover": "experimental"
+      },
+      "library": {
+        "name": "leanVM",
+        "revision": "4c68f7e51c1c7b2e2db780760c17c357a04300ca"
+      },
+      "metrics": {
+        "aggregate": {
+          "unit": "ns",
+          "median": 8769159375,
+          "low": 8307252750,
+          "high": 9137143542,
+          "spread": "min-max",
+          "repetitions": 3
+        },
+        "verify": {
+          "unit": "ns",
+          "median": 9202250,
+          "low": 7191291,
+          "high": 41640208,
+          "spread": "min-max",
+          "repetitions": 3
+        }
+      },
+      "peak_memory_bytes": 11352145920,
+      "comparable_group": "pqagg-2026-12-07-f6d8750-apple-m5/leanvm-xmss/low-memory",
+      "limits": [
+        {
+          "fr": "Paramètres leanXMSS non définitifs ; clés élaguées à 16 indices de feuille.",
+          "en": "leanXMSS parameters not final; keys pruned to 16 leaf indices."
+        },
+        {
+          "fr": "3 passages seulement, dont un de vérification bien plus lent que les deux autres : lire l'étendue avec la médiane.",
+          "en": "Only 3 runs, one of them much slower to verify than the other two: read the range with the median."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-07-leanvm-xmss-rate2-100",
+      "nature": "measurement",
+      "provenance": "measured",
+      "source": "data/measured/aggregation/2026-12-07-leanvm-xmss-rate2-100.json",
+      "run": "pqagg-2026-12-07-f6d8750-apple-m5",
+      "subject": "leanvm-xmss",
+      "signatures": 100,
+      "distinct_signers": 100,
+      "settings": {
+        "cpu_tiers": false,
+        "log_inv_rate": 2,
+        "low_memory": false,
+        "prover": "experimental"
+      },
+      "library": {
+        "name": "leanVM",
+        "revision": "4c68f7e51c1c7b2e2db780760c17c357a04300ca"
+      },
+      "metrics": {
+        "aggregate": {
+          "unit": "ns",
+          "median": 108668083,
+          "low": 106467750,
+          "high": 113460375,
+          "spread": "min-max",
+          "repetitions": 5
+        },
+        "verify": {
+          "unit": "ns",
+          "median": 4823000,
+          "low": 4703209,
+          "high": 5066292,
+          "spread": "min-max",
+          "repetitions": 5
+        }
+      },
+      "peak_memory_bytes": 534904832,
+      "comparable_group": "pqagg-2026-12-07-f6d8750-apple-m5/leanvm-xmss",
+      "limits": [
+        {
+          "fr": "Paramètres leanXMSS non définitifs ; clés élaguées à 16 indices de feuille.",
+          "en": "leanXMSS parameters not final; keys pruned to 16 leaf indices."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-07-leanvm-xmss-rate2-1000",
+      "nature": "measurement",
+      "provenance": "measured",
+      "source": "data/measured/aggregation/2026-12-07-leanvm-xmss-rate2-1000.json",
+      "run": "pqagg-2026-12-07-f6d8750-apple-m5",
+      "subject": "leanvm-xmss",
+      "signatures": 1000,
+      "distinct_signers": 1000,
+      "settings": {
+        "cpu_tiers": false,
+        "log_inv_rate": 2,
+        "low_memory": false,
+        "prover": "experimental"
+      },
+      "library": {
+        "name": "leanVM",
+        "revision": "4c68f7e51c1c7b2e2db780760c17c357a04300ca"
+      },
+      "metrics": {
+        "aggregate": {
+          "unit": "ns",
+          "median": 807240041,
+          "low": 750356833,
+          "high": 812234208,
+          "spread": "min-max",
+          "repetitions": 5
+        },
+        "verify": {
+          "unit": "ns",
+          "median": 5483083,
+          "low": 5336375,
+          "high": 5522000,
+          "spread": "min-max",
+          "repetitions": 5
+        }
+      },
+      "peak_memory_bytes": 2398699520,
+      "comparable_group": "pqagg-2026-12-07-f6d8750-apple-m5/leanvm-xmss",
+      "limits": [
+        {
+          "fr": "Paramètres leanXMSS non définitifs ; clés élaguées à 16 indices de feuille.",
+          "en": "leanXMSS parameters not final; keys pruned to 16 leaf indices."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-07-leanvm-xmss-rate2-10000",
+      "nature": "measurement",
+      "provenance": "measured",
+      "source": "data/measured/aggregation/2026-12-07-leanvm-xmss-rate2-10000.json",
+      "run": "pqagg-2026-12-07-f6d8750-apple-m5",
+      "subject": "leanvm-xmss",
+      "signatures": 10000,
+      "distinct_signers": 10000,
+      "settings": {
+        "cpu_tiers": false,
+        "log_inv_rate": 2,
+        "low_memory": true,
+        "prover": "experimental"
+      },
+      "library": {
+        "name": "leanVM",
+        "revision": "4c68f7e51c1c7b2e2db780760c17c357a04300ca"
+      },
+      "metrics": {
+        "aggregate": {
+          "unit": "ns",
+          "median": 17076170625,
+          "low": 16645772917,
+          "high": 18824350583,
+          "spread": "min-max",
+          "repetitions": 3
+        },
+        "verify": {
+          "unit": "ns",
+          "median": 7748125,
+          "low": 6951667,
+          "high": 44251958,
+          "spread": "min-max",
+          "repetitions": 3
+        }
+      },
+      "peak_memory_bytes": 15230074880,
+      "comparable_group": "pqagg-2026-12-07-f6d8750-apple-m5/leanvm-xmss/low-memory",
+      "limits": [
+        {
+          "fr": "Paramètres leanXMSS non définitifs ; clés élaguées à 16 indices de feuille.",
+          "en": "leanXMSS parameters not final; keys pruned to 16 leaf indices."
+        },
+        {
+          "fr": "3 passages seulement, dont un de vérification bien plus lent que les deux autres : lire l'étendue avec la médiane.",
+          "en": "Only 3 runs, one of them much slower to verify than the other two: read the range with the median."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-07-lemur-100",
+      "nature": "measurement",
+      "provenance": "measured",
+      "source": "data/measured/aggregation/2026-12-07-lemur-100.json",
+      "run": "pqagg-2026-12-07-f6d8750-apple-m5",
+      "subject": "lemur",
+      "signatures": 100,
+      "distinct_signers": 2,
+      "settings": {
+        "profile": "d256_k4",
+        "profile_signers": 1024,
+        "slot": 0,
+        "tau": 20
+      },
+      "library": {
+        "name": "lemur-rs",
+        "revision": "0a32529de1b14dfc20af1065c38c075921e9044e"
+      },
+      "metrics": {
+        "aggregate": {
+          "unit": "ns",
+          "median": 102697542,
+          "low": 100105917,
+          "high": 105224666,
+          "spread": "min-max",
+          "repetitions": 5
+        },
+        "verify": {
+          "unit": "ns",
+          "median": 4506500,
+          "low": 4376833,
+          "high": 4648792,
+          "spread": "min-max",
+          "repetitions": 5
+        }
+      },
+      "peak_memory_bytes": 147570688,
+      "comparable_group": "pqagg-2026-12-07-f6d8750-apple-m5/lemur",
+      "limits": [
+        {
+          "fr": "Deux signataires distincts, recopiés jusqu'à n ; jeu de paramètres prévu pour 1 024 signataires.",
+          "en": "Two distinct signers, replicated up to n; parameter set sized for 1,024 signers."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-07-lemur-10000",
+      "nature": "measurement",
+      "provenance": "measured",
+      "source": "data/measured/aggregation/2026-12-07-lemur-10000.json",
+      "run": "pqagg-2026-12-07-f6d8750-apple-m5",
+      "subject": "lemur",
+      "signatures": 10000,
+      "distinct_signers": 2,
+      "settings": {
+        "profile": "d256_k4",
+        "profile_signers": 1024,
+        "slot": 0,
+        "tau": 20
+      },
+      "library": {
+        "name": "lemur-rs",
+        "revision": "0a32529de1b14dfc20af1065c38c075921e9044e"
+      },
+      "metrics": {
+        "aggregate": {
+          "unit": "ns",
+          "median": 5790443250,
+          "low": 5745606125,
+          "high": 5807052208,
+          "spread": "min-max",
+          "repetitions": 3
+        },
+        "verify": {
+          "unit": "ns",
+          "median": 122036584,
+          "low": 118098875,
+          "high": 133309750,
+          "spread": "min-max",
+          "repetitions": 3
+        }
+      },
+      "peak_memory_bytes": 13049462784,
+      "comparable_group": "pqagg-2026-12-07-f6d8750-apple-m5/lemur",
+      "limits": [
+        {
+          "fr": "Deux signataires distincts, recopiés jusqu'à n ; jeu de paramètres prévu pour 1 024 signataires.",
+          "en": "Two distinct signers, replicated up to n; parameter set sized for 1,024 signers."
+        },
+        {
+          "fr": "Au-delà des 8 192 signataires que les auteurs admettent.",
+          "en": "Beyond the 8,192 signers the authors allow."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-07-lemur-1024",
+      "nature": "measurement",
+      "provenance": "measured",
+      "source": "data/measured/aggregation/2026-12-07-lemur-1024.json",
+      "run": "pqagg-2026-12-07-f6d8750-apple-m5",
+      "subject": "lemur",
+      "signatures": 1024,
+      "distinct_signers": 2,
+      "settings": {
+        "profile": "d256_k4",
+        "profile_signers": 1024,
+        "slot": 0,
+        "tau": 20
+      },
+      "library": {
+        "name": "lemur-rs",
+        "revision": "0a32529de1b14dfc20af1065c38c075921e9044e"
+      },
+      "metrics": {
+        "aggregate": {
+          "unit": "ns",
+          "median": 998088209,
+          "low": 990323625,
+          "high": 1020781792,
+          "spread": "min-max",
+          "repetitions": 5
+        },
+        "verify": {
+          "unit": "ns",
+          "median": 13804209,
+          "low": 13769542,
+          "high": 14148584,
+          "spread": "min-max",
+          "repetitions": 5
+        }
+      },
+      "peak_memory_bytes": 1326481408,
+      "comparable_group": "pqagg-2026-12-07-f6d8750-apple-m5/lemur",
+      "limits": [
+        {
+          "fr": "Deux signataires distincts, recopiés jusqu'à n ; jeu de paramètres prévu pour 1 024 signataires.",
+          "en": "Two distinct signers, replicated up to n; parameter set sized for 1,024 signers."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-07-lemur-8192",
+      "nature": "measurement",
+      "provenance": "measured",
+      "source": "data/measured/aggregation/2026-12-07-lemur-8192.json",
+      "run": "pqagg-2026-12-07-f6d8750-apple-m5",
+      "subject": "lemur",
+      "signatures": 8192,
+      "distinct_signers": 2,
+      "settings": {
+        "profile": "d256_k4",
+        "profile_signers": 1024,
+        "slot": 0,
+        "tau": 20
+      },
+      "library": {
+        "name": "lemur-rs",
+        "revision": "0a32529de1b14dfc20af1065c38c075921e9044e"
+      },
+      "metrics": {
+        "aggregate": {
+          "unit": "ns",
+          "median": 3544419583,
+          "low": 3528520959,
+          "high": 3559974750,
+          "spread": "min-max",
+          "repetitions": 3
+        },
+        "verify": {
+          "unit": "ns",
+          "median": 100281750,
+          "low": 95972500,
+          "high": 107066208,
+          "spread": "min-max",
+          "repetitions": 3
+        }
+      },
+      "peak_memory_bytes": 10548428800,
+      "comparable_group": "pqagg-2026-12-07-f6d8750-apple-m5/lemur",
+      "limits": [
+        {
+          "fr": "Deux signataires distincts, recopiés jusqu'à n ; jeu de paramètres prévu pour 1 024 signataires.",
+          "en": "Two distinct signers, replicated up to n; parameter set sized for 1,024 signers."
+        },
+        {
+          "fr": "Au-delà des 1 024 signataires prévus par le jeu de paramètres, dans la limite de 8 192 admise par les auteurs.",
+          "en": "Beyond the 1,024 signers the parameter set is sized for, within the 8,192 the authors allow."
+        }
+      ]
+    }
+  ],
+  "given": [
+    {
+      "id": "consensus.aggregation.aerie.verify",
+      "nature": "given",
+      "provenance": "paper",
+      "status": "verified",
+      "value": 54000000,
+      "unit": "ns",
+      "signatures": 32768,
+      "source": "https://eprint.iacr.org/2026/2501",
+      "parameter_file": "params/consensus.toml",
+      "retrieved": "2026-11-13"
+    },
+    {
+      "id": "consensus.aggregation.aerie-shared-salt.verify",
+      "nature": "given",
+      "provenance": "paper",
+      "status": "verified",
+      "value": 54000000,
+      "unit": "ns",
+      "signatures": 32768,
+      "source": "https://eprint.iacr.org/2026/2501",
+      "parameter_file": "params/consensus.toml",
+      "retrieved": "2026-11-13"
+    },
+    {
+      "id": "schemes.ed25519.verify_ns",
+      "nature": "given",
+      "provenance": "assumption",
+      "status": "to_verify",
+      "value": 40000,
+      "unit": "ns",
+      "source": null,
+      "parameter_file": "params/schemes.toml",
+      "retrieved": "2026-11-13"
+    },
+    {
+      "id": "schemes.falcon-512.verify_ratio_permille",
+      "nature": "given",
+      "provenance": "paper",
+      "status": "to_verify",
+      "value": 250,
+      "unit": "permille",
+      "source": "https://jumpcrypto.com/resources/quantum-migration-paths-for-solana",
+      "parameter_file": "params/schemes.toml",
+      "retrieved": "2026-12-07"
+    },
+    {
+      "id": "schemes.ml-dsa-44.verify_ratio_permille",
+      "nature": "given",
+      "provenance": "paper",
+      "status": "to_verify",
+      "value": 800,
+      "unit": "permille",
+      "source": "https://jumpcrypto.com/resources/quantum-migration-paths-for-solana",
+      "parameter_file": "params/schemes.toml",
+      "retrieved": "2026-12-07"
+    },
+    {
+      "id": "solana.migration.proof.anza-seed-proof.prove_ns",
+      "nature": "given",
+      "provenance": "paper",
+      "status": "verified",
+      "value": 55000000,
+      "unit": "ns",
+      "source": "https://www.anza.xyz/blog/securing-solana-against-a-powerful-quantum-adversary",
+      "parameter_file": "params/solana.toml",
+      "retrieved": "2026-12-07"
+    },
+    {
+      "id": "solana.migration.proof.anza-seed-proof.verify_ns",
+      "nature": "given",
+      "provenance": "paper",
+      "status": "verified",
+      "value": 13000000,
+      "unit": "ns",
+      "source": "https://github.com/anza-xyz/cryptography/pull/10",
+      "parameter_file": "params/solana.toml",
+      "retrieved": "2026-12-07"
+    }
+  ],
+  "cited": [
+    {
+      "id": "anza-prototype-cluster-tps",
+      "value": 18400,
+      "unit": "tps",
+      "provenance": "paper",
+      "status": "verified",
+      "source": "https://www.anza.xyz/blog/solanas-post-quantum-path-in-the-ai-era",
+      "cited_in": "docs/etat-des-lieux.md",
+      "note": {
+        "fr": "Moyenne annoncée par Anza sur 8 validateurs et des transferts simples ; n'entre dans aucun calcul.",
+        "en": "Average announced by Anza over 8 validators and simple transfers; enters no computation."
+      },
+      "nature": "given"
+    }
+  ],
+  "thresholds": [
+    {
+      "id": "dashboard-recalculation",
+      "subject": {
+        "fr": "Recalcul du tableau de bord après un réglage",
+        "en": "Dashboard recalculation after a control changes"
+      },
+      "comparison": "<",
+      "value": 100,
+      "unit": "ms",
+      "set_in": "PRD.md",
+      "quote": "objectif : < 100 ms par recalcul",
+      "set_on": "2026-11-10",
+      "gap": {
+        "fr": "Pas encore de mesure enregistrée : le journal cite 0,045 ms par évaluation sous Node 24, sans fichier brut ni affichage compris.",
+        "en": "No recorded measurement yet: the journal quotes 0.045 ms per evaluation under Node 24, without a raw file and without rendering."
+      },
+      "nature": "threshold"
+    }
+  ],
+  "estimates": [
+    {
+      "id": "01-falcon-ed25519-payer",
+      "nature": "estimate",
+      "source": "crates/pqcost-core/tests/migration/01-falcon-ed25519-payer.json",
+      "values": {
+        "/v1/duration_s": 346667,
+        "/legacy/duration_s": 1316667,
+        "/verify_ns_per_account": 13000000,
+        "/verify_core_ns_total": 13000000000000
+      }
+    },
+    {
+      "id": "02-ml-dsa-44-self-signed",
+      "nature": "estimate",
+      "source": "crates/pqcost-core/tests/migration/02-ml-dsa-44-self-signed.json",
+      "values": {
+        "/v1/duration_s": 6284
+      }
+    },
+    {
+      "id": "01-ed25519-baseline",
+      "nature": "estimate",
+      "source": "crates/pqcost-core/tests/scenarios/01-ed25519-baseline.json",
+      "values": {
+        "/bandwidth/auth_bytes_per_s": 384000,
+        "/bandwidth/tx_bits_per_s": 10320000,
+        "/ledger/bytes": 111456000000,
+        "/cpu/core_ns_per_s": 120000000,
+        "/saturation/network/max_tps": 145348,
+        "/saturation/disk/max_tps": 26916,
+        "/saturation/cpu/max_tps": 75000,
+        "/saturation/max_tps": 26916
+      }
+    },
+    {
+      "id": "02-falcon-carried",
+      "nature": "estimate",
+      "source": "crates/pqcost-core/tests/scenarios/02-falcon-carried.json",
+      "values": {
+        "/bandwidth/tx_bytes_per_s": 10284000,
+        "/ledger/bytes": 888537600000,
+        "/cpu/verify_ns_per_tx": 10000,
+        "/saturation/network/max_tps": 18232,
+        "/saturation/disk/max_tps": 3376,
+        "/saturation/cpu/max_tps": 300000
+      }
+    },
+    {
+      "id": "03-falcon-registered",
+      "nature": "estimate",
+      "source": "crates/pqcost-core/tests/scenarios/03-falcon-registered.json",
+      "values": {
+        "/ledger/bytes": 423532800000,
+        "/saturation/disk/max_tps": 7083
+      }
+    },
+    {
+      "id": "04-ml-dsa-44-two-signers",
+      "nature": "estimate",
+      "source": "crates/pqcost-core/tests/scenarios/04-ml-dsa-44-two-signers.json",
+      "values": {
+        "/cpu/verify_ns_per_tx": 64000,
+        "/cpu/core_ns_per_s": 64000000,
+        "/saturation/cpu/max_tps": 46875,
+        "/saturation/disk/max_tps": 756
+      }
+    },
+    {
+      "id": "05-hybrid-aerie",
+      "nature": "estimate",
+      "source": "crates/pqcost-core/tests/scenarios/05-hybrid-aerie.json",
+      "values": {
+        "/cpu/verify_ns_per_tx": 50000,
+        "/saturation/cpu/max_tps": 120000
+      }
+    }
+  ]
+}

@@ -26,8 +26,9 @@ import {
   today,
 } from "../home-model";
 import { pointer } from "../json";
-import { badgeModel, mergeTraces, CLAIM_TEXT, PROVENANCE_HELP, PROVENANCE_LABEL, renderBadge, renderClaim } from "../provenance";
-import { percent, replayTrace, variantLabel } from "../replay-model";
+import { estimateBadge, mergeTraces, CLAIM_TEXT, NATURES, natureHelp, natureLabel, PROVENANCE_HELP, PROVENANCE_LABEL, renderBadge, renderClaim } from "../provenance";
+import { performancePage } from "../measured-model";
+import { percent, replayTrace, sampleBadge, variantBadge, variantLabel } from "../replay-model";
 import type { Level, Measure, ProtocolState, Provenance, ReplayResult, Showcase, Step, TimelineEvent } from "../types";
 
 // Order of the figures: from what is live today to what is still open.
@@ -452,7 +453,7 @@ function costComparison(sc: Showcase): HTMLElement {
     metric.textContent = fieldLabel(path, sc.variants[0]?.result);
     const values = sc.variants.map(v => pointer(v.result, path));
     const traces = sc.variants.flatMap(v => traceFor(v.result, path) ?? []);
-    source.replaceChildren(renderBadge(badgeModel(mergeTraces(traces))));
+    source.replaceChildren(renderBadge(estimateBadge(mergeTraces(traces))));
     // Compare total transaction lengths on one scale, including the packet
     // limit even when every transaction fits. Keep signed values in the labels.
     const packet = path.match(/^(.+)\/fits$/)?.[1];
@@ -510,7 +511,7 @@ function costTable(sc: Showcase): HTMLElement {
       const trace = traceFor(v.result, path);
       return h("td", { "data-label": column, class: `tone--${shown.tone}` },
         h("span", { class: "value" }, shown.text),
-        trace === undefined ? null : renderBadge(badgeModel(trace)));
+        trace === undefined ? null : renderBadge(estimateBadge(trace)));
     })));
   return h("details", { class: "cost-details" },
     h("summary", null, tr("Tableau complet et sources", "Full table and sources")),
@@ -674,6 +675,7 @@ function methodSection(): HTMLElement {
     [`${REPO_TREE}params`, "params/", "Paramètres sourcés (TOML, unités, dates)", "Sourced parameters (TOML, units, dates)"],
     [`${REPO_TREE}crates`, "crates/", "Modèle unique en Rust compilé en WebAssembly", "Single Rust model compiled to WebAssembly"],
     [`${REPO_TREE}data/measured`, "data/measured/", "Sorties JSON reproductibles du banc de mesure", "Reproducible JSON benchmark outputs"],
+    [performancePage(), tr("docs/FR/performance.md", "docs/performance.md"), "Registre des performances : machines, commandes, répétitions, limites et lacunes", "Performance registry: machines, commands, repetitions, limits and gaps"],
     [`${REPO_BLOB}docs/sources.md`, "docs/sources.md", "Bibliographie complète et liens primaires", "Full bibliography and primary links"],
   ];
   return h(
@@ -700,6 +702,8 @@ function methodSection(): HTMLElement {
         h("span", null, tr("affirmation relue dans la source primaire, ou connue par une source secondaire", "claim read in the primary source, or known from a secondary source")),
       ),
     ),
+    h("p", { class: "intro" }, tr("Un badge qui commence par « estimation » signale un chiffre calculé. Sans ce mot, le chiffre est mesuré ou repris tel quel. Les quatre sortes de chiffres :", "A badge that starts with “estimate” marks a computed figure. Without that word, the figure is measured or quoted as is. The four kinds of figures:")),
+    h("ul", { class: "legend" }, ...NATURES.map((n) => h("li", null, h("span", { class: "chip chip--nature" }, natureLabel(n)), h("span", null, natureHelp(n))))),
     h(
       "p",
       { class: "intro" },
@@ -767,7 +771,7 @@ function replayAnswer(r: ReplayResult): Node {
         ),
     h("a", { href: "#reel" }, tr("Le détail du rejeu", "The replay in detail")),
     " ",
-    renderBadge(badgeModel(replayTrace(r))),
+    renderBadge(estimateBadge(replayTrace(r))),
   );
 }
 
@@ -837,7 +841,7 @@ function replayChart(r: ReplayResult): HTMLElement {
   controls.addEventListener("change", update);
   update();
   return h("figure", { class: "overflow-chart" },
-    h("figcaption", null, tr("Transactions trop grandes", "Oversized transactions"), " ", renderBadge(badgeModel(replayTrace(r)))),
+    h("figcaption", null, tr("Transactions trop grandes", "Oversized transactions"), " ", renderBadge(estimateBadge(replayTrace(r)))),
     controls,
     h("div", { "aria-live": "polite", "aria-atomic": "true" },
       description, h("ol", null, ...rows.map(({ row }) => row))),
@@ -849,7 +853,7 @@ function replayChart(r: ReplayResult): HTMLElement {
 /** RQ2: real transactions replayed with post-quantum signatures, inside the
  * Solana section. */
 function replayBlock(r: ReplayResult): HTMLElement {
-  const badge = () => renderBadge(badgeModel(replayTrace(r)));
+  const badge = () => renderBadge(sampleBadge(r));
   const cols = [
     tr("Signature de chaque signataire", "Signature of each signer"),
     tr("Au-delà de 1 232 o", "Above 1,232 B"),
@@ -857,17 +861,18 @@ function replayBlock(r: ReplayResult): HTMLElement {
     tr("Taille médiane", "Median size"),
     tr("99e centile", "99th percentile"),
   ] as const;
-  const rows = r.variants.map((v) =>
-    h(
+  const rows = r.variants.map((v) => {
+    const variant = () => renderBadge(variantBadge(r, v.signature));
+    return h(
       "tr",
       null,
       h("th", { scope: "row" }, variantLabel(v.signature)),
-      h("td", { "data-label": cols[1] }, pct(v.all.over_legacy_permyriad), " ", badge()),
-      h("td", { "data-label": cols[2] }, pct(v.all.over_v1_permyriad), " ", badge()),
-      h("td", { "data-label": cols[3] }, formatBytes(v.quantiles_bytes[50] ?? 0), " ", badge()),
-      h("td", { "data-label": cols[4] }, formatBytes(v.quantiles_bytes[99] ?? 0), " ", badge()),
-    ),
-  );
+      h("td", { "data-label": cols[1] }, pct(v.all.over_legacy_permyriad), " ", variant()),
+      h("td", { "data-label": cols[2] }, pct(v.all.over_v1_permyriad), " ", variant()),
+      h("td", { "data-label": cols[3] }, formatBytes(v.quantiles_bytes[50] ?? 0), " ", variant()),
+      h("td", { "data-label": cols[4] }, formatBytes(v.quantiles_bytes[99] ?? 0), " ", variant()),
+    );
+  });
   const m = r.meta;
   const VERSION_TEXT: Record<string, string> = { legacy: "legacy", v0: "v0", v1: "v1" };
   const votes = r.by_category.find((c) => c.value === "vote");

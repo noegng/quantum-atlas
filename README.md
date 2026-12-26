@@ -15,7 +15,8 @@ Quantum Atlas tracks the post-quantum signature transition of high-throughput bl
 1. **Mandatory provenance.** Every displayed figure carries a clickable badge (`spec`, `paper`, `measured`, or `assumption`) and links to its primary source. Unverified values stay visibly flagged as `to verify`.
 2. **No hardcoded constants.** All model parameters live in [`params/`](params/) (`schemes.toml`, `solana.toml`, `consensus.toml`, `hardware.toml`, `protocol_state.toml`) with units, provenance, source URLs, and retrieval dates.
 3. **One model.** All calculations run in [`crates/pqcost-core`](crates/pqcost-core/) (pure Rust compiled to WebAssembly). The TypeScript dashboard never duplicates model math and makes zero third-party network requests at runtime.
-4. **Reproducible measurements.** Benchmark outputs in [`data/measured/`](data/measured/) and mainnet transaction samples in [`data/replay/`](data/replay/) record CPU, OS, Rust compiler version, library versions, and commit hashes.
+4. **Model estimates.** The simulator labels model outputs as estimates even when the inputs were measured. The benchmark page labels the ratio of two medians from the same run as measured. The [performance registry](docs/performance.md) lists every performance figure with its machine, revision, command, repetitions, limits and gaps.
+5. **Reproducible measurements.** Benchmark outputs in [`data/measured/`](data/measured/) and mainnet transaction samples in [`data/replay/`](data/replay/) record CPU, OS, Rust compiler version, library versions, and commit hashes.
 
 ## Repository layout
 
@@ -28,8 +29,28 @@ Quantum Atlas tracks the post-quantum signature transition of high-throughput bl
 | [`crates/pqagg/`](crates/pqagg/) | Separate benchmark workspace for post-quantum aggregation constructions (`leanVM`, `Lemur`, `Falcon + LaBRADOR`) |
 | [`crates/solana-replay/`](crates/solana-replay/) | Read-only Solana mainnet block sampler and transaction size replay |
 | [`web/`](web/) | Static TypeScript dashboard (bilingual FR/EN, Vite, Observable Plot) |
-| [`data/`](data/) | Lightweight JSON outputs from `pqbench`, `pqagg`, and `solana-replay` |
+| [`data/`](data/) | Lightweight JSON outputs from `pqbench`, `pqagg`, and `solana-replay`, and the versioned [performance registry](docs/performance.md) |
 | [`docs/`](docs/) | Written survey ([`etat-des-lieux.md`](docs/etat-des-lieux.md)), bibliography ([`sources.md`](docs/sources.md)), and decision journal ([`journal.md`](docs/journal.md)) *(currently in French)* |
+
+## First result in a minute
+
+With [Rust](https://rustup.rs/) alone, on any machine and without special hardware:
+
+```sh
+git clone https://github.com/noegng/quantum-atlas.git
+cd quantum-atlas
+cargo run --locked -p pqcost-core --example first_result
+```
+
+This computes the model's seven reference scenarios and compares them with values worked out by hand. The last line should read:
+
+```text
+96/96 values identical to the reference
+```
+
+The first run also downloads the pinned Rust toolchain if you do not have it. The figures are integers and nothing is timed, so your output should match ours exactly.
+
+To see what your machine still needs for the dashboard, run `node scripts/doctor.mjs`. It installs nothing and prints the command for each missing piece.
 
 ## Run locally
 
@@ -54,7 +75,7 @@ From the repository root:
 cargo fmt --check
 cargo clippy --locked --workspace --all-targets -- -D warnings
 cargo test --locked --workspace
-node --test scripts/rules.test.mjs
+node --test scripts/rules.test.mjs scripts/performance.test.mjs
 cd web && npm run typecheck && npm test && npm run build
 ```
 

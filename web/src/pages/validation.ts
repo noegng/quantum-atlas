@@ -4,9 +4,10 @@
 
 import { h, externalLink } from "../dom";
 import { formatBytes, formatDate, formatDeviation, formatFactor, formatInt, formatNs } from "../format";
-import { tr } from "../i18n";
-import { repoFile, withValues } from "../measured-model";
-import { PROVENANCE_LABEL, paramBadgeModel, renderBadge, badgeModel } from "../provenance";
+import { pick, tr } from "../i18n";
+import { performancePage, repoFile, withValues } from "../measured-model";
+import { thresholds } from "../../../data/performance/context.json";
+import { PROVENANCE_LABEL, basisBadge, modelBadge, natureHelp, natureLabel, paramBadgeModel, paramsBadge, renderBadge } from "../provenance";
 import type { AggRow, AggValidation, Gap, SizeBasis, Validation } from "../types";
 
 type Labels = Readonly<Record<string, string>>;
@@ -16,7 +17,7 @@ const measuredBadge = (g: Gap) => renderBadge(paramBadgeModel(g.measured_param))
 
 function modelCell(g: Gap, show: (v: NonNullable<Gap["model"]>) => string): Array<Node | string> {
   if (g.model === null) return [tr("aucune valeur publiée", "no published value")];
-  return [show(g.model), " ", renderBadge(badgeModel(g.trace))];
+  return [show(g.model), " ", renderBadge(modelBadge(g.model, g.trace))];
 }
 
 function gapCell(g: Gap): string {
@@ -253,7 +254,7 @@ function aggModelCell(r: AggRow): Array<Node | string> {
   if (m === undefined) return [tr("pas de valeur dans le modèle", "no value in the model")];
   // One format for every row: the deviation, in per cent.
   const gap = m.deviation_permille === undefined ? "" : `${tr(" ; mesuré", " ; measured")} ${formatDeviation(m.deviation_permille)}`;
-  return [formatBytes(m.bytes, "compact"), " ", renderBadge(badgeModel(m.trace)), h("span", { class: "ci" }, ` (${basisText(m.basis)}${gap})`)];
+  return [formatBytes(m.bytes, "compact"), " ", renderBadge(basisBadge(m.basis, m.trace)), h("span", { class: "ci" }, ` (${basisText(m.basis)}${gap})`)];
 }
 
 function signersCell(r: AggRow): string {
@@ -339,7 +340,8 @@ function aggregationComparison(construction: string, rows: AggRow[]): HTMLElemen
   picker.addEventListener("change", update);
   update();
   return h("div", { class: "bench-chart rate-chart" },
-    h("div", { class: "cost-controls" }, h("label", { for: picker.id }, tr("Nombre de signatures", "Number of signatures")), picker),
+    h("div", { class: "cost-controls" }, h("label", { for: picker.id }, tr("Nombre de signatures", "Number of signatures")), picker,
+      renderBadge(paramsBadge(rows.flatMap((r) => metrics.map(([key]) => r[key]))))),
     output);
 }
 
@@ -489,8 +491,10 @@ function readingGuide(): HTMLElement {
       h("dd", null, tr("mesuré sur notre machine ; le badge ouvre le fichier du banc et ses conditions.", "measured on our machine; the badge opens the bench file and its conditions.")),
       h("dt", null, chip("badge--paper", PROVENANCE_LABEL.paper), " ", chip("badge--spec", PROVENANCE_LABEL.spec)),
       h("dd", null, tr("valeur publiée par une publication ou une norme ; le badge ouvre la source.", "value published in a paper or a standard; the badge opens the source.")),
-      h("dt", null, tr("Modèle", "Model")),
-      h("dd", null, tr("calculé par le modèle à partir de ces valeurs ; son badge porte la provenance la plus faible de ses entrées.", "computed by the model from these values; its badge carries the weakest provenance of its inputs.")),
+      h("dt", null, chip("chip--nature", natureLabel("estimate"))),
+      h("dd", null, natureHelp("estimate"), tr(" ; le badge dit sur quoi elle repose, en retenant l'entrée la moins sûre : « estimation sous hypothèse » dès qu'une hypothèse intervient.", "; the badge says what it rests on, by its least certain input: “estimate under assumptions” as soon as one assumption is involved.")),
+      h("dt", null, chip("chip--nature", natureLabel("threshold"))),
+      h("dd", null, natureHelp("threshold"), ". ", tr("Écrits à ce jour : ", "Written so far: "), ...thresholds.flatMap((t, i) => [i === 0 ? "" : tr(" ; ", "; "), pick(t.subject.fr, t.subject.en), ` (${t.comparison} ${t.value} ${t.unit}). `, pick(t.gap.fr, t.gap.en)])),
       h("dt", null, tr("« pas de valeur »", "“no value”")),
       h("dd", null, tr("donnée absente : rien de publié à comparer (« sans comparaison »).", "missing data: nothing published to compare (“no comparison”).")),
       h("dt", null, tr("« borne », « au-delà »", "“bound”, “beyond”")),
@@ -527,7 +531,7 @@ function measurementChart(v: Validation, label: (id: string) => string): HTMLEle
           value === null ? h("span", { class: "bench-missing" }, tr("Valeur non publiée", "No published value"))
             : h("div", { class: "overflow-chart__track", "aria-hidden": "true" },
                 h("span", { class: "overflow-chart__fill", style: `transform:scaleX(${Number(value) / scale})` })),
-          value === null ? null : h("div", { class: "bench-number" }, h("strong", null, format(value)), " ", measured ? measuredBadge(g) : renderBadge(badgeModel(g.trace))));
+          value === null ? null : h("div", { class: "bench-number" }, h("strong", null, format(value)), " ", measured ? measuredBadge(g) : renderBadge(modelBadge(value, g.trace))));
       };
       const gap = g.model === null ? tr("Mesure seule", "Measurement only")
         : g.deviation_permille === undefined || g.ratio_permille === undefined ? tr("Écart indisponible", "Gap unavailable")
@@ -597,6 +601,7 @@ export function renderValidation(app: HTMLElement, v: Validation | null, labels:
         h(
           "p",
           { class: "page-footer-bar__links" },
+          externalLink(performancePage(), tr("Registre des performances", "Performance registry")),
           externalLink("https://github.com/noegng/quantum-atlas/tree/main/data/measured", tr("Fichiers JSON mesurés", "Measured JSON files")),
           externalLink("https://github.com/noegng/quantum-atlas/blob/main/CONTRIBUTING.md", tr("Contribuer un banc", "Contribute a benchmark")),
           externalLink("https://github.com/noegng/quantum-atlas/blob/main/docs/journal.md", tr("Journal des décisions", "Decision journal")),

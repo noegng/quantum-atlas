@@ -3,6 +3,7 @@
 // computes the gaps (FR-31); nothing is computed here.
 
 import type { Core } from "./core";
+import { tr } from "./i18n";
 import type { AggRecord, AggValidation, Json, MeasuredRecord, Validation } from "./types";
 
 // Every run of pqbench, bundled at build time.
@@ -55,3 +56,6 @@ export function runAggregationValidation(core: Core, run: AggRecord[] = latestRu
 
 /** Link to a file of the repository (sources of measured values). */
 export const repoFile = (path: string): string => `https://github.com/noegng/quantum-atlas/blob/main/${path}`;
+
+/** The performance registry, as a page in the current language. */
+export const performancePage = (): string => repoFile(tr("docs/FR/performance.md", "docs/performance.md"));

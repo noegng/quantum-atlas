@@ -120,7 +120,7 @@ All benchmark JSON files currently in `data/measured/` were collected on a singl
 ### Scope & key files
 
 - `crates/pqbench/` — run the existing Criterion benchmark suite in `--release` on a Linux `x86_64` machine (recording CPU, OS, `rustc`, library versions, and commit hash automatically).
-- `data/measured/` — commit the resulting lightweight JSON run files (no binaries).
+- `data/measured/` — commit the resulting lightweight JSON run files (no binaries), then run `node scripts/performance.mjs` and add the version entry it asks for.
 - `web/src/measured-model.ts` & `web/src/measured-model.test.ts` — support grouping runs by machine/date instead of showing only `latestRun()`.
 - `web/src/pages/validation.ts` — add a localized machine selector when more than one benchmark environment is present in `data/measured/`, keeping the current view as default when only one machine exists.
 

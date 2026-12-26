@@ -15,7 +15,8 @@ Quantum Atlas suit la transition des blockchains à haut débit vers les signatu
 1. **Provenance obligatoire.** Chaque chiffre affiché porte un badge cliquable (`norme`, `publication`, `mesuré`, `hypothèse`) relié à sa source primaire. Les valeurs non encore confirmées restent marquées `à vérifier`.
 2. **Aucun chiffre en dur.** Tous les paramètres vivent dans [`params/`](../../params/) (`schemes.toml`, `solana.toml`, `consensus.toml`, `hardware.toml`, `protocol_state.toml`) avec unités, provenance, sources et dates de relevé.
 3. **Un seul modèle.** Tous les calculs tournent dans [`crates/pqcost-core`](../../crates/pqcost-core/) (Rust pur compilé en WebAssembly). Le dashboard TypeScript ne duplique aucun calcul et n’effectue aucune requête réseau vers un tiers à l’exécution.
-4. **Mesures reproductibles.** Les sorties JSON dans [`data/measured/`](../../data/measured/) et [`data/replay/`](../../data/replay/) consignent la machine, l’OS, la version de Rust, les bibliothèques mesurées et le commit exact.
+4. **Estimations du modèle.** Le simulateur indique « estimation » pour les résultats du modèle, même lorsque les entrées ont été mesurées. Sur la page des mesures, le rapport de deux médianes d’un même essai reste étiqueté « mesuré ». Le [registre des performances](performance.md) donne pour chaque chiffre de performance la machine, la révision, la commande, les répétitions, les limites et les lacunes.
+5. **Mesures reproductibles.** Les sorties JSON dans [`data/measured/`](../../data/measured/) et [`data/replay/`](../../data/replay/) consignent la machine, l’OS, la version de Rust, les bibliothèques mesurées et le commit exact.
 
 ## Structure du dépôt
 
@@ -28,8 +29,28 @@ Quantum Atlas suit la transition des blockchains à haut débit vers les signatu
 | [`crates/pqagg/`](../../crates/pqagg/) | Espace de travail séparé pour les bancs d’agrégation post-quantique (`leanVM`, `Lemur`, `Falcon + LaBRADOR`) |
 | [`crates/solana-replay/`](../../crates/solana-replay/) | Collecteur Solana en lecture seule et rejeu de tailles de transactions |
 | [`web/`](../../web/) | Tableau de bord statique en TypeScript (bilingue FR/EN, Vite, Observable Plot) |
-| [`data/`](../../data/) | Sorties JSON légères de `pqbench`, `pqagg` et `solana-replay` |
+| [`data/`](../../data/) | Sorties JSON légères de `pqbench`, `pqagg` et `solana-replay`, et [registre versionné des performances](performance.md) |
 | [`docs/`](../) | [État des lieux rédigé](../etat-des-lieux.md), [sources](../sources.md) et [journal des décisions](../journal.md) |
+
+## Un premier résultat en une minute
+
+Avec [Rust](https://rustup.rs/) seul, sur n’importe quelle machine et sans matériel particulier :
+
+```sh
+git clone https://github.com/noegng/quantum-atlas.git
+cd quantum-atlas
+cargo run --locked -p pqcost-core --example first_result
+```
+
+La commande calcule les sept scénarios de référence du modèle et les compare à des valeurs établies à la main. La dernière ligne attendue est :
+
+```text
+96/96 values identical to the reference
+```
+
+Le premier lancement télécharge aussi la version de Rust figée par le projet si elle manque. Les chiffres sont des entiers et rien n’est chronométré : la sortie doit être exactement la même que la nôtre.
+
+Pour savoir ce qui manque à votre machine pour lancer le site, exécuter `node scripts/doctor.mjs`. Il n’installe rien et affiche la commande qui règle chaque manque.
 
 ## Lancer le site en local
 
@@ -52,7 +73,7 @@ Depuis la racine du dépôt, lancer les tests avec :
 cargo fmt --check
 cargo clippy --locked --workspace --all-targets -- -D warnings
 cargo test --locked --workspace
-node --test scripts/rules.test.mjs
+node --test scripts/rules.test.mjs scripts/performance.test.mjs
 cd web && npm run typecheck && npm test && npm run build
 ```
 

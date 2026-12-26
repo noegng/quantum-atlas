@@ -325,6 +325,8 @@ section:target { outline: none; }
 .chip { display: inline-block; width: fit-content; font: 400 0.75rem/1.25rem var(--mono); padding: 0.125rem 0.5rem; border: 1px solid currentColor; }
 .chip--dashed { border-style: dashed; color: var(--assumption); background: var(--assumption-tint); }
 
+.chip--nature { color: var(--fg); }
+
 /* ---- Provenance badges -------------------------------------------------- */
 .badge { display: inline-block; vertical-align: baseline; font: 400 0.75rem/1.25rem var(--mono); }
 .badge > summary {
@@ -932,11 +934,12 @@ section[tabindex="-1"]:focus, h1[tabindex="-1"]:focus, main:focus { outline: non
   gap: 1rem; padding-block: 1rem; border-top: 1px solid var(--line);
 }
 .bench-name span { display: block; font-size: 0.875rem; color: var(--muted); }
-.bench-line { display: grid; grid-template-columns: 5rem minmax(0, 1fr) 15rem; align-items: center; gap: 1rem; font-size: 0.875rem; }
+.bench-line { display: grid; grid-template-columns: 5rem minmax(0, 1fr) 19rem; align-items: center; gap: 1rem; font-size: 0.875rem; }
 .bench-line + .bench-line { margin-top: 0.5rem; }
 .bench-line .overflow-chart__fill { background: var(--wine); }
 .bench-line--measured .overflow-chart__fill { background: var(--measured); }
 .bench-number { text-align: right; }
+.bench-number .badge > summary { white-space: normal; }
 .bench-number .badge[open] { text-align: left; }
 .bench-missing { grid-column: 2 / -1; color: var(--muted); }
 .validation-page .more { border-radius: var(--r-panel); max-width: none; }
@@ -959,7 +962,7 @@ section[tabindex="-1"]:focus, h1[tabindex="-1"]:focus, main:focus { outline: non
 @media (max-width: 640px) {
   .bench-line { grid-template-columns: auto 1fr; gap: 0.25rem; }
   .bench-line .overflow-chart__track { grid-area: 2 / 1 / auto / -1; }
-  .bench-line:has([open]) .bench-number { grid-column: 1 / -1; text-align: left; }
+  .bench-line:has([open], .badge--estimate) .bench-number { grid-column: 1 / -1; text-align: left; }
   .bench-number strong { display: inline-block; }
   .validation-page .table-wrap { margin-top: 1rem; }
   .validation :is(th, td) { padding-inline: 1rem; }

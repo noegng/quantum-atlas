@@ -11,6 +11,22 @@ Most open tasks do **not** require cryptography expertise — frontend polish, a
 - **Improve the dashboard (`web/`):** Scenario sharing via URL, CSV export with provenance metadata, chart accessibility, and keyboard/screen-reader usability.
 - **Report inaccuracies or outdated protocol claims:** If a network activates a feature on mainnet or changes a deadline, open an issue with the primary announcement or release link.
 
+## Your first contribution
+
+1. **Get a result.** With Rust alone, from the repository root:
+
+   ```sh
+   cargo run --locked -p pqcost-core --example first_result
+   ```
+
+   It should end with `96/96 values identical to the reference`. A different line is worth an issue: paste the output with your OS and processor.
+2. **Check your setup.** `node scripts/doctor.mjs` (Node.js 24+) says what is ready and prints the command for what is missing. It installs nothing. It exits with 1 while the dashboard cannot be built, even if the first result already works.
+3. **Pick something small.** Good starting points that need neither a benchmark machine nor cryptography:
+   - one parameter marked `to verify` in the *Quoted values* of the [performance registry](docs/performance.md): open its source and report whether it says the same;
+   - one entry under *Gaps* in the same page;
+   - a sentence of the interface or the documentation that you had to read twice.
+4. **Run the checks** that concern your change (below) and open a pull request.
+
 ## Local development setup
 
 ### Prerequisites
@@ -48,6 +64,9 @@ cargo test --locked --workspace
 # Project invariant rules
 node --test scripts/rules.test.mjs
 
+# Performance registry against its data
+node --test scripts/performance.test.mjs
+
 # WASM build and smoke tests
 cd web && npm run wasm
 cd .. && node --test crates/pqcost-wasm/tests/smoke.mjs
@@ -77,7 +96,8 @@ These rules are enforced by tests and CI to keep the scientific claims trustwort
 4. **Bilingual UI (FR / EN).** Every visible UI string in `web/src/` must provide both French and English via `tr()` or `pick()` from `web/src/i18n.ts`. `tr()` automatically adds French non-breaking spaces before punctuation.
 5. **Pinned dependencies.** Pin exact versions (`=x.y.z` in `Cargo.toml`, exact semver without `^`/`~` in `web/package.json`) and explain why any new dependency is needed in `docs/journal.md`.
 6. **Honest measurements.** Never adjust a benchmark result to match a paper or the model. Discrepancies are displayed and explained.
-7. **Distinguish announcements from production.** Never mark a proposal, vote, testnet, or prototype as mainnet protection.
+7. **Say what a figure is.** Measurement, estimate, threshold or quoted value: the [performance registry](docs/performance.md) defines the four. In the dashboard, computed figures use `estimateBadge`. Never write a threshold after seeing the result, and never edit the registry pages by hand: run `node scripts/performance.mjs`.
+8. **Distinguish announcements from production.** Never mark a proposal, vote, testnet, or prototype as mainnet protection.
 
 ## Language and commits
 

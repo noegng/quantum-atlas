@@ -1,6 +1,7 @@
 // Provenance badges (CLAUDE.md §6, FR-12). `badgeModel` is pure and tested;
 // `renderBadge` turns it into DOM.
 
+import { natures } from "../../data/performance/context.json";
 import { formatBytes, formatInt } from "./format";
 import englishNotes from "./notes-en.json";
 import { dict, french, lang, pick, tr } from "./i18n";
@@ -35,6 +36,13 @@ export const PROVENANCE_HELP: Readonly<Record<Provenance, string>> = dict({
   assumption: ["hypothèse", "assumption"],
 });
 
+/** How a figure was obtained; its provenance says where its inputs come from.
+ * Same definitions as the performance registry (docs/performance.md). */
+export type Nature = keyof typeof natures;
+export const NATURES = Object.keys(natures) as Nature[];
+export const natureLabel = (n: Nature): string => tr(natures[n].fr.label, natures[n].en.label);
+export const natureHelp = (n: Nature): string => tr(natures[n].fr.help, natures[n].en.help);
+
 export interface BadgeSource {
   id: string;
   value: string;
@@ -48,6 +56,7 @@ export interface BadgeSource {
 export interface BadgeModel {
   /** `input` when the value depends on no parameter (user input). */
   kind: Provenance | "input";
+  nature: Nature;
   text: string;
   toVerify: boolean;
   help: string;
@@ -99,11 +108,10 @@ export function mergeTraces(traces: Trace[]): Trace {
   return { weakest, to_verify: toVerify, params: [...params.values()] };
 }
 
-/** Short text of a trace, for table cells. */
-export function traceText(t: Trace): string {
-  return badgeModel(t).text;
-}
+const toVerifyText = (flag: boolean): string => (flag ? tr(" · à vérifier", " · to verify") : "");
 
+/** Badge of a value read as is: on our bench, or in the source it quotes.
+ * A figure the model computes takes `estimateBadge` instead. */
 export function badgeModel(trace: Trace): BadgeModel {
   const kind = trace.weakest ?? "input";
   const help =
@@ -112,16 +120,51 @@ export function badgeModel(trace: Trace): BadgeModel {
       : tr(`provenance la plus faible : ${PROVENANCE_HELP[kind]}`, `weakest provenance: ${PROVENANCE_HELP[kind]}`);
   return {
     kind,
-    text: PROVENANCE_LABEL[kind] + (trace.to_verify ? tr(" · à vérifier", " · to verify") : ""),
+    nature: kind === "measured" ? "measurement" : "given",
+    text: PROVENANCE_LABEL[kind] + toVerifyText(trace.to_verify),
     toVerify: trace.to_verify,
     help,
     sources: trace.params.map(toSource),
   };
 }
 
+const paramTrace = (p: Param): Trace => ({ weakest: p.provenance, to_verify: p.status === "to_verify", params: [p] });
+
 export function paramBadgeModel(p: Param): BadgeModel {
-  return badgeModel({ weakest: p.provenance, to_verify: p.status === "to_verify", params: [p] });
+  return badgeModel(paramTrace(p));
 }
+
+/** One badge for several values read as they are. */
+export function paramsBadge(params: Param[]): BadgeModel {
+  return badgeModel(mergeTraces(params.map(paramTrace)));
+}
+
+/** What an estimate rests on, by its weakest input. One phrase: « estimation ·
+ * mesuré » would read as a measured figure. */
+const ESTIMATE_LABEL = dict({
+  spec: ["estimation d'après norme", "estimate from standards"],
+  paper: ["estimation d'après publication", "estimate from papers"],
+  measured: ["estimation sur mesures", "estimate from measurements"],
+  assumption: ["estimation sous hypothèse", "estimate under assumptions"],
+  input: ["estimation sur saisie", "estimate from your input"],
+});
+
+/** Badge of a figure the model computes: an estimate, even from measured inputs. */
+export function estimateBadge(trace: Trace): BadgeModel {
+  const m = badgeModel(trace);
+  return { ...m, nature: "estimate", text: ESTIMATE_LABEL[m.kind] + toVerifyText(trace.to_verify) };
+}
+
+/** Badge of a model value that may be one parameter, quoted as is. */
+export function modelBadge(value: Param["value"], trace: Trace): BadgeModel {
+  const [only, ...others] = trace.params;
+  return only !== undefined && others.length === 0 && Number(only.value) === Number(value) ? badgeModel(trace) : estimateBadge(trace);
+}
+
+/** Badge of a certificate size: quoted at a published number of signers,
+ * computed anywhere else. */
+export const basisBadge = (basis: string, trace: Trace): BadgeModel =>
+  (basis === "published_point" ? badgeModel : estimateBadge)(trace);
 
 export const CLAIM_TEXT: Readonly<Record<ClaimStatus, string>> = dict({ read: ["lu", "read"], to_verify: ["à vérifier", "to verify"] });
 
@@ -142,11 +185,12 @@ function link(url: string, text: string): HTMLAnchorElement {
 
 /** A `<details>` badge: the summary is the label, the body lists the sources. */
 export function renderBadge(m: BadgeModel): HTMLElement {
-  const d = el("details", `badge badge--${m.kind}${m.toVerify ? " badge--to-verify" : ""}`);
+  const d = el("details", `badge badge--${m.kind} badge--${m.nature}${m.toVerify ? " badge--to-verify" : ""}`);
   const s = el("summary", undefined, m.text);
-  s.title = m.help;
+  s.title = m.kind === "input" ? m.help : `${natureHelp(m.nature)} · ${m.help}`;
   d.append(s);
   const ul = el("ul", "badge__sources");
+  if (m.kind !== "input") ul.append(el("li", undefined, `${natureLabel(m.nature)}${tr(" : ", ": ")}${natureHelp(m.nature)}`));
   for (const src of m.sources) {
     const li = el("li");
     li.append(el("code", undefined, src.id), ` = ${src.value} · ${PROVENANCE_LABEL[src.provenance]}`);

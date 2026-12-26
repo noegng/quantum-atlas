@@ -23,7 +23,7 @@ import { formatBytes, formatDate } from "../format";
 import { pick, tr } from "../i18n";
 import { parseJson, pointer } from "../json";
 import { latestRun, measuredField, valuesMode, withValues, type Values } from "../measured-model";
-import { badgeModel, renderBadge } from "../provenance";
+import { estimateBadge, renderBadge } from "../provenance";
 import type { Json } from "../types";
 
 // The core's 5 frozen reference scenarios (PRD §9.2), used as presets.
@@ -339,7 +339,7 @@ export function renderExplorer(app: HTMLElement, core: Core): void {
     const trace = traceFor(r, "/tx/total_bytes");
     txBox.replaceChildren(
       h("h2", { id: "txfit-title" }, tr("Taille de la transaction", "Transaction size")),
-      h("p", { class: "txfit__size" }, formatBytes(total), " ", trace === undefined ? null : renderBadge(badgeModel(trace))),
+      h("p", { class: "txfit__size" }, formatBytes(total), " ", trace === undefined ? null : renderBadge(estimateBadge(trace))),
       h("ul", { class: "txfit__verdicts" }, ...verdicts),
       otherKey(c) ?? "",
     );
@@ -357,7 +357,7 @@ export function renderExplorer(app: HTMLElement, core: Core): void {
         const trace = traceFor(r, present[0] ?? g.fields[0] ?? "");
         // An empty trace next to an unknown value would read as "user input":
         // the value already says it is unknown, so no badge then.
-        const badge = trace === undefined || trace.params.length === 0 ? null : renderBadge(badgeModel(trace));
+        const badge = trace === undefined || trace.params.length === 0 ? null : renderBadge(estimateBadge(trace));
         return h(
           "section",
           { class: "metric" },

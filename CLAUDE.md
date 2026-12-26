@@ -35,6 +35,7 @@ quantum-atlas/
 ├─ web/               # dashboard (TypeScript strict)
 ├─ data/measured/     # sorties JSON de pqbench
 ├─ data/replay/       # distributions issues de solana-replay
+├─ data/performance/  # registre des performances, généré par scripts/performance.mjs (sauf context.json)
 └─ docs/              # journal.md (décisions), sources.md (bibliographie)
 ```
 
@@ -133,4 +134,6 @@ Quand Noé corrige un agent, corriger la faute **et** empêcher qu'elle revienne
 | Sections, badges et valeurs présents sur les pages affichées (§6) | `web/scripts/check-rendered.mjs` |
 | Un visiteur trouve et lit les réponses (`docs/site-test-protocole.md`) | `web/scripts/check-visitor.mjs`, skill `verify` |
 | Chaque réseau du site est suivi par la veille | `scripts/rules.test.mjs`, skill `veille` |
+| Un chiffre calculé est étiqueté « estimation » (§2.1) | `scripts/rules.test.mjs`, `web/scripts/check-rendered.mjs` |
+| Le registre des performances suit les données brutes et dit ses lacunes | `scripts/performance.test.mjs` |
 | Une date après « depuis » suit la précision de sa source | `formatSince` (`web/src/format.ts`), `scripts/rules.test.mjs` |

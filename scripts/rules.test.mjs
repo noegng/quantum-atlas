@@ -67,6 +67,14 @@ test("the dashboard makes no request of its own (§6)", () => {
   );
 });
 
+test("a computed figure is labelled as an estimate", () => {
+  none(
+    [...files("web/src/pages/*.ts"), "web/src/charts.ts"]
+      .filter((f) => /\bbadgeModel\b/.test(read(f)))
+      .map((f) => `${f}: badgeModel does not say that a figure is computed; use estimateBadge, modelBadge or basisBadge (paramBadgeModel for a value read as is)`),
+  );
+});
+
 test("every subagent names its model (§7)", () => {
   const agents = files(".claude/agents/*.md");
   assert.ok(agents.length > 0);

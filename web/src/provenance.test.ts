@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { setLang } from "./i18n";
-import { parameterNote, badgeModel, mergeTraces, paramBadgeModel } from "./provenance";
+import { NATURES, basisBadge, parameterNote, badgeModel, estimateBadge, mergeTraces, modelBadge, natureHelp, paramBadgeModel, paramsBadge } from "./provenance";
 import type { Param } from "./types";
 
 const falconSig: Param = {
@@ -54,6 +54,43 @@ test("merging traces keeps the weakest label, any to_verify, and each parameter 
   expect(m.to_verify).toBe(true);
   expect(m.params.map((p) => p.id)).toEqual([falconSig.id, fanout.id]);
   expect(mergeTraces([]).weakest).toBeNull();
+});
+
+const benchRun: Param = { id: "measured.falcon-512.verify_ns", value: 26010, unit: "ns", provenance: "measured", status: "verified", source: "data/measured/2026-12-07-falcon-512.json", retrieved: "2026-12-07" };
+
+test("a computed figure is an estimate, even from measured inputs", () => {
+  const m = estimateBadge({ weakest: "measured", to_verify: false, params: [benchRun] });
+  expect(m.nature).toBe("estimate");
+  expect(m.text).toBe("estimation sur mesures");
+  expect(m.kind).toBe("measured");
+  expect(paramBadgeModel(benchRun).nature).toBe("measurement");
+  expect(paramsBadge([benchRun, benchRun]).text).toBe("mesuré");
+});
+
+test("a model value is quoted only when it is its single parameter", () => {
+  const one = { weakest: "assumption" as const, to_verify: true, params: [fanout] };
+  expect(modelBadge(1000, one).nature).toBe("given");
+  expect(modelBadge(1000, one).text).toBe("hypothèse · à vérifier");
+  expect(modelBadge(2000, one).text).toBe("estimation sous hypothèse · à vérifier");
+  expect(modelBadge(1000, { ...one, params: [fanout, falconSig] }).nature).toBe("estimate");
+  expect(modelBadge(1000, { weakest: null, to_verify: false, params: [] }).nature).toBe("estimate");
+});
+
+test("a certificate size is quoted only at a published point", () => {
+  const t = { weakest: "paper" as const, to_verify: false, params: [falconSig] };
+  expect(basisBadge("published_point", t).nature).toBe("given");
+  for (const b of ["interpolated", "upper_bound", "beyond_published_range", "formula"]) expect(basisBadge(b, t).nature).toBe("estimate");
+});
+
+test("each kind of figure is explained in both languages", () => {
+  const french = NATURES.map(natureHelp);
+  setLang("en");
+  try {
+    expect(estimateBadge({ weakest: "paper", to_verify: true, params: [fanout] }).text).toBe("estimate from papers · to verify");
+    NATURES.forEach((n, i) => expect(natureHelp(n)).not.toBe(french[i]));
+  } finally {
+    setLang("fr");
+  }
 });
 
 test("parameter notes have English translations and retain their French originals", () => {

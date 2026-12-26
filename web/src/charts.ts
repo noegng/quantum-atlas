@@ -8,7 +8,7 @@ import { h } from "./dom";
 import { CONSTRAINT_TEXT, type Constraint, type LoadPoint, type QcPoint, type SatRow } from "./explorer-model";
 import { formatBytes, formatInt } from "./format";
 import { dict, tr } from "./i18n";
-import { badgeModel, mergeTraces, renderBadge, traceText } from "./provenance";
+import { basisBadge, estimateBadge, mergeTraces, renderBadge } from "./provenance";
 import type { Trace } from "./types";
 
 const css = (name: string): string =>
@@ -41,11 +41,14 @@ function figure(title: string, caption: string, chart: Element, table: HTMLTable
   return h(
     "figure",
     { class: "chart" },
-    h("figcaption", null, h("strong", null, title, " ", renderBadge(badgeModel(mergeTraces(traces)))), h("span", null, caption)),
+    h("figcaption", null, h("strong", null, title, " ", renderBadge(estimateBadge(mergeTraces(traces)))), h("span", null, caption)),
     chart,
     h("details", { class: "chart__data" }, h("summary", null, tr("Voir les données", "View data")), h("div", { class: "table-wrap" }, table)),
   );
 }
+
+/** Heading of the column that says, row by row, what a figure is. */
+const kindColumn = () => tr("Nature et provenance", "Kind and provenance");
 
 function dataTable(headers: string[], rows: string[][]): HTMLTableElement {
   return h(
@@ -93,8 +96,8 @@ export function qcChart(title: string, caption: string, series: string[], pts: Q
     ],
   });
   const all = [...reference, ...pts];
-  const rows = all.map((p) => [p.series, formatInt(p.n), formatBytes(p.bytes), BASIS_TEXT[p.basis] ?? p.basis, traceText(p.trace)]);
-  return figure(title, caption, chart, dataTable([tr("Série", "Series"), "n", tr("Taille", "Size"), tr("Base du calcul", "Basis"), "Provenance"], rows), all.map((p) => p.trace));
+  const rows = all.map((p) => [p.series, formatInt(p.n), formatBytes(p.bytes), BASIS_TEXT[p.basis] ?? p.basis, basisBadge(p.basis, p.trace).text]);
+  return figure(title, caption, chart, dataTable([tr("Série", "Series"), "n", tr("Taille", "Size"), tr("Base du calcul", "Basis"), kindColumn()], rows), all.map((p) => p.trace));
 }
 
 const CONSTRAINTS: Constraint[] = ["network", "disk", "cpu"];
@@ -128,8 +131,8 @@ export function saturationChart(rows: SatRow[], width: number): HTMLElement {
     ],
   });
   const table = dataTable(
-    [tr("Schéma", "Scheme"), tr("Contrainte", "Constraint"), tr("TPS max.", "Max TPS"), tr("Limitant", "Limiting"), "Provenance"],
-    rows.map((r) => [r.scheme, CONSTRAINT_TEXT[r.constraint], r.maxTps === null ? (r.status === "unknown" ? tr("inconnu", "unknown") : tr("non contraignant", "not binding")) : formatInt(r.maxTps), r.limiting ? tr("oui", "yes") : "", traceText(r.trace)]),
+    [tr("Schéma", "Scheme"), tr("Contrainte", "Constraint"), tr("TPS max.", "Max TPS"), tr("Limitant", "Limiting"), kindColumn()],
+    rows.map((r) => [r.scheme, CONSTRAINT_TEXT[r.constraint], r.maxTps === null ? (r.status === "unknown" ? tr("inconnu", "unknown") : tr("non contraignant", "not binding")) : formatInt(r.maxTps), r.limiting ? tr("oui", "yes") : "", r.maxTps === null ? "—" : estimateBadge(r.trace).text]),
   );
   return figure(
     tr("Frontière de saturation par schéma", "Saturation frontier per scheme"),
@@ -158,6 +161,6 @@ export function loadChart(pts: LoadPoint[], series: string[], field: "bandwidthB
     ],
   });
   const traceOf = (p: LoadPoint) => (field === "bandwidthBytesPerS" ? p.bandwidthTrace : p.ledgerTrace);
-  const table = dataTable([tr("Schéma", "Scheme"), "TPS", title, "Provenance"], pts.map((p) => [p.series, formatInt(p.tps), formatBytes(p[field]), traceText(traceOf(p))]));
+  const table = dataTable([tr("Schéma", "Scheme"), "TPS", title, kindColumn()], pts.map((p) => [p.series, formatInt(p.tps), formatBytes(p[field]), estimateBadge(traceOf(p)).text]));
   return figure(title, `${tr("Le trait vertical marque le TPS choisi.", "The vertical line marks the chosen TPS.")}${note}`, chart, table, pts.map(traceOf));
 }

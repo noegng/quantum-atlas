@@ -33,6 +33,8 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - run: cargo test --locked --workspace
+      # The first command CONTRIBUTING.md gives to a newcomer.
+      - run: cargo run --locked -p pqcost-core --example first_result
       - run: cargo build --locked -p pqcost-core --target wasm32-unknown-unknown --release
 
   site:
@@ -72,7 +74,7 @@ jobs:
       - run: scripts/build-wasm.sh
       - run: node --test crates/pqcost-wasm/tests/smoke.mjs
       # Project rules no compiler checks (CLAUDE.md §12).
-      - run: node --test scripts/rules.test.mjs
+      - run: node --test scripts/rules.test.mjs scripts/performance.test.mjs
       # Dashboard: strict typecheck, unit tests (on the real WASM), static build.
       - run: npm run typecheck
         working-directory: web

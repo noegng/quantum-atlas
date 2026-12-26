@@ -10,6 +10,8 @@
 //  2. Every figure cell of the home page and every chart carries a badge.
 //  3. FR-30: the explorer's values switch; FR-31: every value of the
 //     validation page carries a badge, aggregation runs (RQ3) included.
+//     The badge also says what a figure is: every computed one reads
+//     « estimation », a measured one « mesuré », in both languages.
 //  4. No page error, no console error or warning, no host other than the local server.
 //  5. Site readability (docs/site-readability-prd.md): the dated summary in
 //     the first phone screen, no sideways scroll at 320 px, three stable
@@ -51,6 +53,25 @@ const checkQuiet = (when) => {
   check(consoleErrors.length === 0, `aucune erreur ni alerte console ${when}${consoleErrors.length ? ` (${consoleErrors.join(" | ")})` : ""}`);
   const hosts = evalJson(`JSON.stringify([...new Set(performance.getEntriesByType('resource').map(e => new URL(e.name).host))])`);
   check(hosts.every((h) => h === `localhost:${PORT}`), `hôtes contactés ${when} : ${hosts.join(", ")}`);
+};
+
+/** Kinds of figures on the current page: `word` opens the badge of every
+ * computed figure, `measured` is the whole badge of every measured one. Two
+ * computed-looking values are quoted: a certificate size at a published point
+ * and the assumed Ed25519 time (first row of the first validation table). */
+const checkKinds = (page, word, measured) => {
+  const kinds = evalJson(`JSON.stringify((() => {
+    const badges = (selector) => [...document.querySelectorAll(selector)].map(b => b.textContent);
+    const rows = [...document.querySelectorAll(".chart__data tbody tr")]
+      .filter(tr => ![...tr.cells].some(td => /^(point publié|published point)$/.test(td.textContent)))
+      .map(tr => tr.cells[tr.cells.length - 1].textContent).filter(t => t !== "—");
+    const model = [...(document.querySelector("table.validation")?.tBodies[0].rows ?? [])].slice(1)
+      .flatMap(tr => [...tr.cells[1].querySelectorAll(".badge > summary")]).map(b => b.textContent);
+    const computed = [...rows, ...model, ...badges(".cost-source .badge > summary, .cost-details .badge > summary, .overflow-chart .badge > summary, .metric .badge > summary, .txfit .badge > summary, .chart figcaption .badge > summary")];
+    const bench = badges(".bench-line--measured .badge > summary, .rate-chart .badge > summary, table.validation td:nth-child(3) .badge--measured > summary");
+    return { seen: computed.length + bench.length, wrong: [...computed.filter(t => !t.startsWith("${word} ")), ...bench.filter(t => t !== "${measured}")] };
+  })())`);
+  check(kinds.seen > 0 && kinds.wrong.length === 0, `${page} : nature indiquée pour ${kinds.seen} chiffres calculés ou mesurés${kinds.wrong.length ? ` (${kinds.wrong.length} sans : ${[...new Set(kinds.wrong)].slice(0, 5).join(" | ")})` : ""}`);
 };
 
 const server = spawn("npx", ["vite", "preview", "--port", String(PORT), "--strictPort"], { cwd: web, stdio: "ignore" });
@@ -418,7 +439,7 @@ try {
           const t = walker.currentNode.textContent.trim();
           if (/pqcost/i.test(t) || ("${locale}" === "en"
             ? /[éèàçœêù]|Voir les données|Neuf développeurs|note in French/i.test(t)
-            : /^(assumption|spec|measured|paper|input)( ·|$)|View data|Our next experiments|Nine Bitcoin developers/.test(t))) texts.push(t.slice(0, 90));
+            : /^estimate |^(assumption|spec|measured|paper|input)( ·|$)|View data|Our next experiments|Nine Bitcoin developers/.test(t))) texts.push(t.slice(0, 90));
         }
         return texts;
       })
@@ -435,6 +456,7 @@ try {
     check(!breaks.length, `fr / ${page} : espaces insécables${breaks.length ? ` (${breaks.length} oubliées : ${breaks.slice(0, 8).join(" | ")} ; passer le texte par tr(), pick() ou french() de i18n.ts)` : ""}`);
   };
   checkLocale("fr", "validation");
+  checkKinds("validation", "estimation", "mesuré");
   const benchSwitch = evalJs(`(() => {
     const picker = document.querySelector("#measurement");
     const views = [...picker.options].map(option => {
@@ -491,10 +513,12 @@ try {
   wait(1500);
 
   checkLocale("fr", "explorateur");
+  checkKinds("explorateur", "estimation", "mesuré");
   // ---- English version: same badges, English texts, choice kept on reload ----
   evalJs(`document.querySelector('.lang button[data-lang=en]').click(); "ok"`);
   wait(800);
   checkLocale("en", "explorateur");
+  checkKinds("explorateur", "estimate", "measured");
   check(evalJs(`document.querySelector(".chart__data summary")?.textContent`) === "View data", "anglais : accès aux données du graphique");
   const enExplorer = evalJson(`JSON.stringify({
     lang: document.documentElement.lang,
@@ -508,6 +532,7 @@ try {
   ab("open", URL_);
   wait(1500);
   checkLocale("en", "accueil");
+  checkKinds("accueil", "estimate", "measured");
   check(evalJs(`document.querySelector("#suite-pqcost")?.textContent`) === "Our next experiments", "anglais : titre des expériences");
   const enHome = evalJson(`JSON.stringify({
     lang: document.documentElement.lang,
@@ -521,6 +546,7 @@ try {
   ab("open", `${URL_}#/validation`);
   wait(1200);
   checkLocale("en", "validation");
+  checkKinds("validation", "estimate", "measured");
   const enVal = evalJs(`document.querySelector('main').innerText`);
   const frVal = ["Ce que montre", "Limite.", "Lire cette page", "sans comparaison", "aucune valeur publiée"].filter((w) => enVal.includes(w));
   check(frVal.length === 0 && enVal.includes("What this table shows"), `anglais : page de validation traduite${frVal.length ? ` (${frVal.join(", ")})` : ""}`);
@@ -533,6 +559,7 @@ try {
   evalJs(`document.querySelector('.lang button[data-lang=fr]').click(); "ok"`);
   wait(500);
   checkLocale("fr", "accueil");
+  checkKinds("accueil", "estimation", "mesuré");
   check(evalJs(`document.querySelector("#suite-pqcost")?.textContent`) === "Nos prochaines expériences", "français : titre des expériences");
   const back = evalJs(`document.documentElement.lang + "|" + document.querySelector('#hero-title').textContent`);
   check(back.startsWith("fr|Où en sont les blockchains"), `retour au français : ${back.slice(0, 40)}`);
