@@ -10,7 +10,7 @@ Quantum Atlas tracks the post-quantum signature transition of high-throughput bl
 
 - **[State of play](https://noegng.github.io/quantum-atlas/#/)** — Which networks already protect accounts on mainnet, which are still on testnets or prototypes, and which deadlines have been announced.
 - **[Scenario simulator](https://noegng.github.io/quantum-atlas/#/explorateur)** — Does a transaction signed with ML-DSA-44, Falcon-512, or SLH-DSA fit inside Solana's legacy (`1,232 B`) or v1 (`4,096 B`) packet limits? What bandwidth, ledger storage, CPU verification budget, and quorum certificate size does a scenario require?
-- **[Benchmark validation](https://noegng.github.io/quantum-atlas/#/validation)** — How model estimates compare against local Criterion measurements (`pqbench`) on real signature and aggregation libraries, with every discrepancy displayed rather than hidden.
+- **[Benchmark validation](https://noegng.github.io/quantum-atlas/#/validation)** — How model estimates compare against local Criterion signature benchmarks (`pqbench`) and post-quantum aggregation runs (`pqagg`) on real implementations, with every discrepancy displayed rather than hidden.
 
 ## Why the numbers can be audited
 
@@ -26,10 +26,11 @@ Quantum Atlas tracks the post-quantum signature transition of high-throughput bl
 | [`params/`](params/) | Sourced TOML parameters and protocol survey data |
 | [`crates/pqcost-core/`](crates/pqcost-core/) | Pure Rust cost model (no I/O, no `unsafe`, compiles to `wasm32-unknown-unknown`) |
 | [`crates/pqcost-wasm/`](crates/pqcost-wasm/) | WebAssembly bindings consumed by the dashboard |
-| [`crates/pqbench/`](crates/pqbench/) | Criterion benchmark suite for signature schemes and aggregation constructions |
+| [`crates/pqbench/`](crates/pqbench/) | Criterion benchmark suite for individual signature schemes (and BLS) |
+| [`crates/pqagg/`](crates/pqagg/) | Separate benchmark workspace for post-quantum aggregation constructions (`leanVM`, `Lemur`, `Falcon + LaBRADOR`) |
 | [`crates/solana-replay/`](crates/solana-replay/) | Read-only Solana mainnet block sampler and transaction size replay |
 | [`web/`](web/) | Static TypeScript dashboard (bilingual FR/EN, Vite, Observable Plot) |
-| [`data/`](data/) | Lightweight JSON outputs from `pqbench` and `solana-replay` |
+| [`data/`](data/) | Lightweight JSON outputs from `pqbench`, `pqagg`, and `solana-replay` |
 | [`docs/`](docs/) | Written survey ([`etat-des-lieux.md`](docs/etat-des-lieux.md)), bibliography ([`sources.md`](docs/sources.md)), and decision journal ([`journal.md`](docs/journal.md)) *(currently in French)* |
 
 ## Run locally

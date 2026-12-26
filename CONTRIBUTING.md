@@ -15,7 +15,7 @@ Most open tasks do **not** require cryptography expertise — frontend polish, a
 
 ### Prerequisites
 
-- **Rust** via [rustup](https://rustup.rs/) (the pinned toolchain is configured in `rust-toolchain.toml` if present, or stable Rust with `wasm32-unknown-unknown` target)
+- **Rust** via [rustup](https://rustup.rs/) ([`rust-toolchain.toml`](rust-toolchain.toml) pins the Rust version and includes the `wasm32-unknown-unknown` target)
 - **Node.js 24+** and `npm`
 - **`wasm-bindgen-cli`** matching the exact version pinned in [`Cargo.toml`](Cargo.toml)
 
@@ -24,7 +24,7 @@ Most open tasks do **not** require cryptography expertise — frontend polish, a
 ```sh
 git clone https://github.com/noegng/quantum-atlas.git
 cd quantum-atlas
-rustup target add wasm32-unknown-unknown
+rustup show
 cargo install wasm-bindgen-cli --version "=$(sed -n 's/^wasm-bindgen = "=\(.*\)"$/\1/p' Cargo.toml)" --locked
 
 cd web

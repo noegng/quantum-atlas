@@ -10,7 +10,7 @@ Quantum Atlas suit la transition des blockchains à haut débit vers les signatu
 
 - **[État des lieux](https://noegng.github.io/quantum-atlas/#/)** — quels réseaux protègent déjà des comptes sur le réseau principal, lesquels en sont aux essais ou aux propositions, et quelles échéances ont été annoncées ?
 - **[Simuler un scénario](https://noegng.github.io/quantum-atlas/#/explorateur)** — une transaction signée en ML-DSA-44, Falcon-512 ou SLH-DSA tient-elle dans les formats Solana legacy (`1 232 o`) ou v1 (`4 096 o`) ? Quel débit, quel stockage, quel temps de vérification et quelle taille de certificat de quorum faut-il prévoir ?
-- **[Vérifier les mesures](https://noegng.github.io/quantum-atlas/#/validation)** — comment les estimations du modèle se comparent-elles aux mesures Criterion (`pqbench`) sur de vraies bibliothèques, en affichant les écarts sans les masquer ?
+- **[Vérifier les mesures](https://noegng.github.io/quantum-atlas/#/validation)** — comment les estimations du modèle se comparent-elles aux mesures Criterion sur les schémas individuels (`pqbench`) et aux bancs d’agrégation (`pqagg`), en affichant les écarts sans les masquer ?
 
 ## Principes de vérification
 
@@ -19,7 +19,19 @@ Quantum Atlas suit la transition des blockchains à haut débit vers les signatu
 3. **Un seul modèle.** Tous les calculs tournent dans [`crates/pqcost-core`](crates/pqcost-core/) (Rust pur compilé en WebAssembly). Le dashboard TypeScript ne duplique aucun calcul et n’effectue aucune requête réseau vers un tiers à l’exécution.
 4. **Mesures reproductibles.** Les sorties JSON dans [`data/measured/`](data/measured/) et [`data/replay/`](data/replay/) consignent la machine, l’OS, la version de Rust, les bibliothèques mesurées et le commit exact.
 
-Les [sources](docs/sources.md), les [paramètres](params/), l’[état des lieux rédigé](docs/etat-des-lieux.md) et le [journal de recherche](docs/journal.md) permettent de retrouver les hypothèses et les limites des comparaisons.
+## Structure du dépôt
+
+| Chemin | Rôle |
+|---|---|
+| [`params/`](params/) | Paramètres sourcés (TOML) et état des protocoles |
+| [`crates/pqcost-core/`](crates/pqcost-core/) | Modèle de coûts en Rust pur (sans E/S ni `unsafe`, compilable en `wasm32-unknown-unknown`) |
+| [`crates/pqcost-wasm/`](crates/pqcost-wasm/) | Pont WebAssembly consommé par le tableau de bord |
+| [`crates/pqbench/`](crates/pqbench/) | Banc de mesures Criterion pour les schémas de signature individuels (et BLS) |
+| [`crates/pqagg/`](crates/pqagg/) | Espace de travail séparé pour les bancs d’agrégation post-quantique (`leanVM`, `Lemur`, `Falcon + LaBRADOR`) |
+| [`crates/solana-replay/`](crates/solana-replay/) | Collecteur Solana en lecture seule et rejeu de tailles de transactions |
+| [`web/`](web/) | Tableau de bord statique en TypeScript (bilingue FR/EN, Vite, Observable Plot) |
+| [`data/`](data/) | Sorties JSON légères de `pqbench`, `pqagg` et `solana-replay` |
+| [`docs/`](docs/) | [État des lieux rédigé](docs/etat-des-lieux.md), [sources](docs/sources.md) et [journal des décisions](docs/journal.md) |
 
 ## Lancer le site en local
 

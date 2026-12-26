@@ -56,7 +56,7 @@ function ladder(top: Level | null): HTMLElement {
   const reached = top === null ? -1 : steps.indexOf(top);
   return h(
     "ol",
-    { class: "ladder", "aria-label": `${tr("Niveau atteint", "Level reached")} : ${top === null ? tr("aucun", "none") : LEVEL_TEXT[top]}` },
+    { class: "ladder", "aria-label": `${tr("Niveau atteint : ", "Level reached: ")}${top === null ? tr("aucun", "none") : LEVEL_TEXT[top]}` },
     ...steps.map((l, i) => h("li", { class: i <= reached ? `ladder__step ladder__step--on ladder__step--${top}` : "ladder__step", "aria-hidden": "true" }, LEVEL_TEXT[l])),
   );
 }

@@ -23,7 +23,7 @@ Quantum Atlas addresses both gaps in one auditable, static web tool:
 
 1. **Sourced protocol survey:** Tracks post-quantum progress across 11 blockchains and NIST, separating live mainnet protection from testnets, prototypes, and announced deadlines, with clickable primary sources and explicit `to verify` flags.
 2. **Interactive Rust/WASM scenario simulator:** Evaluates transaction fit against Solana's legacy (`1,232 B`) and v1 (`4,096 B`) limits, network bandwidth, ledger storage, CPU verification capacity, and quorum certificate scaling (individual signatures vs. post-quantum aggregation).
-3. **Reproducible empirical validation:** Compares model estimates against local Criterion benchmarks (`pqbench`) on real Rust signature and aggregation implementations, plus a replay of real Solana mainnet transactions (`solana-replay`). Discrepancies are shown openly rather than smoothed over.
+3. **Reproducible empirical validation:** Compares model estimates against local Criterion signature benchmarks (`pqbench`), post-quantum aggregation benchmarks (`pqagg`), and a replay of real Solana mainnet transactions (`solana-replay`). Discrepancies are shown openly rather than smoothed over.
 
 The dashboard runs 100% client-side in WebAssembly with zero third-party network requests, strict provenance rules enforced by automated tests, and full French/English UI support.
 

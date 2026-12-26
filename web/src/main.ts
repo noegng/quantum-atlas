@@ -8,7 +8,7 @@ import "@fontsource-variable/inter";
 import "@fontsource/ibm-plex-mono/400.css";
 import "./style.css";
 import { CoreError, loadCore, type Core } from "./core";
-import { announce, h } from "./dom";
+import { announce, externalLink, h } from "./dom";
 import { lang, setLang, tr, type Lang } from "./i18n";
 import { renderHome } from "./pages/home";
 import { runAggregationValidation, runValidation } from "./measured-model";
@@ -63,15 +63,15 @@ function shell(): void {
   if (footer !== null)
     footer.replaceChildren(
       tr("Quantum Atlas — modèle de coûts et état des lieux post-quantique (licence MIT). ", "Quantum Atlas — post-quantum cost model and state of play (MIT license). "),
-      h("a", { href: `${REPO}docs/sources.md` }, tr("Sources", "Sources")),
+      externalLink(`${REPO}docs/sources.md`, tr("Sources", "Sources")),
       ", ",
-      h("a", { href: `${REPO}docs/journal.md` }, tr("journal des décisions", "decision journal")),
+      externalLink(`${REPO}docs/journal.md`, tr("journal des décisions", "decision journal")),
       ", ",
-      h("a", { href: `${REPO}docs/etat-des-lieux.md` }, tr("état des lieux rédigé", "written survey")),
+      externalLink(`${REPO}docs/etat-des-lieux.md`, tr("état des lieux rédigé", "written survey (in French)")),
       ", ",
-      h("a", { href: `${REPO}CONTRIBUTING.md` }, tr("contribuer", "contribute")),
+      externalLink(`${REPO}CONTRIBUTING.md`, tr("contribuer", "contribute")),
       ", ",
-      h("a", { href: "https://github.com/noegng/quantum-atlas", target: "_blank", rel: "noopener noreferrer" }, "GitHub"),
+      externalLink("https://github.com/noegng/quantum-atlas", "GitHub"),
       ".",
     );
   document.querySelector('meta[name="description"]')?.setAttribute(

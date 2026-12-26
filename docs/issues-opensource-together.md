@@ -88,7 +88,7 @@ The Observable Plot charts in `web/src/charts.ts` currently set only `role="img"
 
 ### Context
 
-Quantum Atlas flags every parameter not yet confirmed against a primary specification or paper as `status = "to_verify"`. Currently, 18 parameters remain `to_verify` across `params/schemes.toml` (e.g., published verify ratios), `params/consensus.toml` (quorum and aggregation sizes), `params/solana.toml` (transaction header/message layout assumptions), and `params/hardware.toml` (reference validator hardware profile). Auditing even a single parameter against its primary source directly improves the model's scientific reliability and requires no frontend or Rust tooling changes.
+Quantum Atlas flags every parameter not yet confirmed against a primary specification or paper as `status = "to_verify"`. Currently, 15 model parameters remain `to_verify` across `params/schemes.toml` (3 entries: Ed25519 verify time and published verify ratios), `params/consensus.toml` (3 aggregation size entries: `chipmunk-rectified`, `aerie`, `aerie-shared-salt`), `params/solana.toml` (4 entries: propagation/storage factors and `migration.chunk_message_bytes`), and `params/hardware.toml` (5 entries: reference validator hardware profile). Auditing even a single parameter against its primary source directly improves the model's scientific reliability and requires no frontend or Rust tooling changes.
 
 ### Scope & key files
 
