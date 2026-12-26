@@ -16,7 +16,7 @@ Quantum Atlas tracks the post-quantum signature transition of high-throughput bl
 
 1. **Mandatory provenance.** Every displayed figure carries a clickable badge (`spec`, `paper`, `measured`, or `assumption`) and links to its primary source. Unverified values stay visibly flagged as `to verify`.
 2. **No hardcoded constants.** All model parameters live in [`params/`](params/) (`schemes.toml`, `solana.toml`, `consensus.toml`, `hardware.toml`, `protocol_state.toml`) with units, provenance, source URLs, and retrieval dates.
-3. **Single source of truth.** All calculations run in [`crates/pqcost-core`](crates/pqcost-core/) (pure Rust compiled to WebAssembly). The TypeScript dashboard never duplicates model math and makes zero third-party network requests at runtime.
+3. **One model.** All calculations run in [`crates/pqcost-core`](crates/pqcost-core/) (pure Rust compiled to WebAssembly). The TypeScript dashboard never duplicates model math and makes zero third-party network requests at runtime.
 4. **Reproducible measurements.** Benchmark outputs in [`data/measured/`](data/measured/) and mainnet transaction samples in [`data/replay/`](data/replay/) record CPU, OS, Rust compiler version, library versions, and commit hashes.
 
 ## Repository layout
