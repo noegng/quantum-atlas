@@ -661,37 +661,85 @@ function elsewhereSection(state: ProtocolState): HTMLElement | null {
   );
 }
 
-/** Method: how to read the badges. */
+const REPO_ROOT = "https://github.com/noegng/quantum-atlas";
+const REPO_BLOB = `${REPO_ROOT}/blob/main/`;
+const REPO_TREE = `${REPO_ROOT}/tree/main/`;
+
+/** Method: how to read the badges, inspect sources, and contribute. */
 function methodSection(): HTMLElement {
   const items = (Object.keys(PROVENANCE_HELP) as Provenance[]).map((p) =>
-    h("li", null, h("span", { class: `chip badge--${p}` }, PROVENANCE_LABEL[p]), ` ${PROVENANCE_HELP[p]}`),
+    h("li", null, h("span", { class: `chip badge--${p}` }, PROVENANCE_LABEL[p]), h("span", null, PROVENANCE_HELP[p])),
   );
+  const refs: Array<[string, string, string, string]> = [
+    [`${REPO_TREE}params`, "params/", "Paramètres sourcés (TOML, unités, dates)", "Sourced parameters (TOML, units, dates)"],
+    [`${REPO_TREE}crates`, "crates/", "Modèle unique en Rust compilé en WebAssembly", "Single Rust model compiled to WebAssembly"],
+    [`${REPO_TREE}data/measured`, "data/measured/", "Sorties JSON reproductibles du banc de mesure", "Reproducible JSON benchmark outputs"],
+    [`${REPO_BLOB}docs/sources.md`, "docs/sources.md", "Bibliographie complète et liens primaires", "Full bibliography and primary links"],
+  ];
   return h(
     "section",
     { id: "methode", class: "band", "aria-labelledby": "methode-title" },
-    tag(tr("Méthode", "Method")),
-    heading("methode-title", tr("Lire les badges,", "Reading the badges,"), tr("et ce qu'ils garantissent", "and what they guarantee")),
+    tag(tr("Méthode et contribution", "Method and contributing")),
+    heading("methode-title", tr("Lire les badges,", "Reading the badges,"), tr("vérifier les sources et contribuer", "checking sources and contributing")),
     h(
       "ul",
       { class: "legend" },
       ...items,
-      h("li", null, h("span", { class: "chip badge--input" }, PROVENANCE_LABEL.input), tr(" valeur saisie, sans paramètre", " input value, no parameter")),
-      h("li", null, h("span", { class: "chip chip--dashed" }, `· ${CLAIM_TEXT.to_verify}`), tr(" au moins un paramètre n'a pas encore été confirmé dans sa source primaire", " at least one parameter is not yet confirmed in its primary source")),
+      h("li", null, h("span", { class: "chip badge--input" }, PROVENANCE_LABEL.input), h("span", null, tr("valeur saisie, sans paramètre", "input value, no parameter"))),
+      h("li", null, h("span", { class: "chip chip--dashed" }, `· ${CLAIM_TEXT.to_verify}`), h("span", null, tr("au moins un paramètre n'a pas encore été confirmé dans sa source primaire", "at least one parameter is not yet confirmed in its primary source"))),
       h(
         "li",
         null,
-        h("span", { class: "chip badge--claim-read" }, CLAIM_TEXT.read),
-        " / ",
-        h("span", { class: "chip chip--dashed badge--claim-to_verify" }, CLAIM_TEXT.to_verify),
-        tr(" affirmation relue dans la source primaire, ou connue par une source secondaire", " claim read in the primary source, or known from a secondary source"),
+        h(
+          "span",
+          { class: "legend__pair" },
+          h("span", { class: "chip badge--claim-read" }, CLAIM_TEXT.read),
+          " ",
+          h("span", { class: "chip chip--dashed badge--claim-to_verify" }, CLAIM_TEXT.to_verify),
+        ),
+        h("span", null, tr("affirmation relue dans la source primaire, ou connue par une source secondaire", "claim read in the primary source, or known from a secondary source")),
       ),
     ),
     h(
       "p",
       { class: "intro" },
       tr(
-        "Un chiffre affiché porte la provenance la plus faible des paramètres dont il dépend. Aucun chiffre n'est écrit dans l'interface : tout vient du modèle.",
-        "A displayed figure carries the weakest provenance of the parameters it depends on. No figure is written in the interface: everything comes from the model.",
+        "Un chiffre affiché porte la provenance la plus faible des paramètres dont il dépend. Aucun chiffre n'est écrit dans l'interface : tout vient du modèle, sans requête réseau externe.",
+        "A displayed figure carries the weakest provenance of the parameters it depends on. No figure is written in the interface: everything comes from the model, with no external network requests.",
+      ),
+    ),
+    h(
+      "ul",
+      { class: "method-sources" },
+      ...refs.map(([url, code, fr, en]) =>
+        h("li", null, externalLink(url, code), h("span", null, tr(fr, en))),
+      ),
+    ),
+    h(
+      "div",
+      { class: "contribute-card" },
+      h("h3", null, tr("Contribuer à Quantum Atlas", "Contribute to Quantum Atlas")),
+      h(
+        "p",
+        null,
+        tr(
+          "Projet de recherche open source sous licence MIT (Rust, WebAssembly, TypeScript). Chaque chiffre et chaque mesure peuvent être audités et reproduits localement.",
+          "Open-source research project under the MIT license (Rust, WebAssembly, TypeScript). Every figure and benchmark can be audited and reproduced locally.",
+        ),
+      ),
+      h(
+        "ul",
+        { class: "contribute-list" },
+        h("li", null, tr("Vérifier un paramètre marqué « à vérifier » contre sa source primaire.", "Verify a parameter marked “to verify” against its primary source.")),
+        h("li", null, tr("Lancer le banc de mesure sur une autre architecture CPU (ex. Linux x86_64).", "Run the benchmark suite on another CPU architecture (e.g. Linux x86_64).")),
+        h("li", null, tr("Améliorer l'accessibilité des graphiques, les exports ou le partage de scénarios.", "Improve chart accessibility, data exports or scenario sharing.")),
+      ),
+      h(
+        "p",
+        { class: "contribute-actions" },
+        externalLink(`${REPO_BLOB}CONTRIBUTING.md`, tr("Guide de contribution", "Contributing guide")),
+        externalLink(REPO_ROOT, tr("Dépôt GitHub", "GitHub repository")),
+        externalLink(`${REPO_BLOB}docs/journal.md`, tr("Journal des décisions", "Decision journal")),
       ),
     ),
   );

@@ -583,6 +583,25 @@ export function renderValidation(app: HTMLElement, v: Validation | null, labels:
       ratioTable(v, label),
       sizesTable(v, label),
       agg === null ? null : aggregationSection(agg),
+      h(
+        "aside",
+        { class: "page-footer-bar", "aria-label": tr("Reproduire et contribuer", "Reproduce and contribute") },
+        h(
+          "p",
+          null,
+          tr(
+            "Ces mesures viennent d'une seule machine ARM. Des relevés sur Linux x86_64 permettent de mesurer l'effet des instructions vectorielles.",
+            "These measurements come from a single ARM machine. Runs on Linux x86_64 help measure the effect of vector instructions.",
+          ),
+        ),
+        h(
+          "p",
+          { class: "page-footer-bar__links" },
+          externalLink("https://github.com/noegng/quantum-atlas/tree/main/data/measured", tr("Fichiers JSON mesurés", "Measured JSON files")),
+          externalLink("https://github.com/noegng/quantum-atlas/blob/main/CONTRIBUTING.md", tr("Contribuer un banc", "Contribute a benchmark")),
+          externalLink("https://github.com/noegng/quantum-atlas/blob/main/docs/journal.md", tr("Journal des décisions", "Decision journal")),
+        ),
+      ),
     ),
   );
 }

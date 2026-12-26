@@ -53,18 +53,26 @@ function shell(): void {
   markNav(route());
   document.querySelector(".site-header nav")?.setAttribute("aria-label", tr("Pages", "Pages"));
   for (const b of document.querySelectorAll<HTMLButtonElement>(".lang button")) b.setAttribute("aria-pressed", String(b.dataset["lang"] === l));
+  document.querySelector(".header-repo")?.setAttribute(
+    "aria-label",
+    tr("Code source Quantum Atlas sur GitHub", "Quantum Atlas source code on GitHub"),
+  );
   const skip = document.querySelector(".skip");
   if (skip !== null) skip.textContent = tr("Aller au contenu", "Skip to content");
   const footer = document.getElementById("footer-text");
   if (footer !== null)
     footer.replaceChildren(
-      tr("Modèle de coûts et état des lieux de la signature post-quantique. ", "Cost model and state of play of post-quantum signatures. "),
+      tr("Quantum Atlas — modèle de coûts et état des lieux post-quantique (licence MIT). ", "Quantum Atlas — post-quantum cost model and state of play (MIT license). "),
       h("a", { href: `${REPO}docs/sources.md` }, tr("Sources", "Sources")),
       ", ",
       h("a", { href: `${REPO}docs/journal.md` }, tr("journal des décisions", "decision journal")),
       ", ",
       h("a", { href: `${REPO}docs/etat-des-lieux.md` }, tr("état des lieux rédigé", "written survey")),
-      tr(".", " (in French)."),
+      ", ",
+      h("a", { href: `${REPO}CONTRIBUTING.md` }, tr("contribuer", "contribute")),
+      ", ",
+      h("a", { href: "https://github.com/noegng/quantum-atlas", target: "_blank", rel: "noopener noreferrer" }, "GitHub"),
+      ".",
     );
   document.querySelector('meta[name="description"]')?.setAttribute(
     "content",

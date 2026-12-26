@@ -4,7 +4,7 @@
 import { sizeBar } from "../size-bar";
 import { saturationChart, loadChart, qcChart } from "../charts";
 import { CoreError, EXPECTED_API_VERSION, type Core } from "../core";
-import { announce, h } from "../dom";
+import { announce, externalLink, h } from "../dom";
 import {
   buildRequest,
   fromRequest,
@@ -220,10 +220,30 @@ export function renderExplorer(app: HTMLElement, core: Core): void {
   chartChoice.addEventListener("change", showChart);
   const results = h("div", { class: "results" }, h("h2", null, tr("Ce que coûte ce scénario au réseau", "What this scenario costs the network")), metrics, h("h2", null, tr("Comparer les scénarios", "Compare scenarios")), field(tr("Graphique", "Chart"), chartChoice), charts);
 
+  const openBar = h(
+    "aside",
+    { class: "page-footer-bar", "aria-label": tr("Sources et contribution", "Sources and contributing") },
+    h(
+      "p",
+      null,
+      tr(
+        "Tous les calculs tournent localement dans votre navigateur en WebAssembly à partir des paramètres sourcés.",
+        "All calculations run locally in your browser in WebAssembly from the sourced parameters.",
+      ),
+    ),
+    h(
+      "p",
+      { class: "page-footer-bar__links" },
+      externalLink("https://github.com/noegng/quantum-atlas/tree/main/params", tr("Paramètres (TOML)", "Parameters (TOML)")),
+      externalLink("https://github.com/noegng/quantum-atlas/blob/main/docs/sources.md", tr("Sources", "Sources")),
+      externalLink("https://github.com/noegng/quantum-atlas/blob/main/CONTRIBUTING.md", tr("Contribuer", "Contribute")),
+    ),
+  );
+
   app.replaceChildren(
     h("h1", null, tr("Simuler un scénario", "Simulate a scenario")),
     h("p", { class: "lede" }, tr("Changez la signature ou la clé pour voir si la transaction tient dans chaque format Solana.", "Change the signature or key to see whether the transaction fits each Solana format.")),
-    h("div", { class: "explorer" }, form, results),
+    h("div", { class: "explorer" }, form, results, openBar),
   );
 
   // ---- state <-> controls ----
