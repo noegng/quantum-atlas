@@ -1,5 +1,3 @@
-English | [Français](README.fr.md)
-
 # Quantum Atlas
 
 Quantum Atlas tracks the post-quantum signature transition of high-throughput blockchains. It brings together a sourced protocol survey, a single Rust/WebAssembly cost model, real-world transaction replays, and reproducible Criterion benchmarks on actual post-quantum signature implementations.

@@ -1,5 +1,3 @@
-[English](README.md) | Français
-
 # Quantum Atlas
 
 Quantum Atlas suit la transition des blockchains à haut débit vers les signatures post-quantiques. Le projet rassemble un état des lieux sourcé des protocoles, un modèle de coûts unique en Rust/WebAssembly, des rejeux de transactions réelles et des mesures reproductibles réalisées sur des implémentations cryptographiques réelles.
@@ -15,27 +13,27 @@ Quantum Atlas suit la transition des blockchains à haut débit vers les signatu
 ## Principes de vérification
 
 1. **Provenance obligatoire.** Chaque chiffre affiché porte un badge cliquable (`norme`, `publication`, `mesuré`, `hypothèse`) relié à sa source primaire. Les valeurs non encore confirmées restent marquées `à vérifier`.
-2. **Aucun chiffre en dur.** Tous les paramètres vivent dans [`params/`](params/) (`schemes.toml`, `solana.toml`, `consensus.toml`, `hardware.toml`, `protocol_state.toml`) avec unités, provenance, sources et dates de relevé.
-3. **Un seul modèle.** Tous les calculs tournent dans [`crates/pqcost-core`](crates/pqcost-core/) (Rust pur compilé en WebAssembly). Le dashboard TypeScript ne duplique aucun calcul et n’effectue aucune requête réseau vers un tiers à l’exécution.
-4. **Mesures reproductibles.** Les sorties JSON dans [`data/measured/`](data/measured/) et [`data/replay/`](data/replay/) consignent la machine, l’OS, la version de Rust, les bibliothèques mesurées et le commit exact.
+2. **Aucun chiffre en dur.** Tous les paramètres vivent dans [`params/`](../../params/) (`schemes.toml`, `solana.toml`, `consensus.toml`, `hardware.toml`, `protocol_state.toml`) avec unités, provenance, sources et dates de relevé.
+3. **Un seul modèle.** Tous les calculs tournent dans [`crates/pqcost-core`](../../crates/pqcost-core/) (Rust pur compilé en WebAssembly). Le dashboard TypeScript ne duplique aucun calcul et n’effectue aucune requête réseau vers un tiers à l’exécution.
+4. **Mesures reproductibles.** Les sorties JSON dans [`data/measured/`](../../data/measured/) et [`data/replay/`](../../data/replay/) consignent la machine, l’OS, la version de Rust, les bibliothèques mesurées et le commit exact.
 
 ## Structure du dépôt
 
 | Chemin | Rôle |
 |---|---|
-| [`params/`](params/) | Paramètres sourcés (TOML) et état des protocoles |
-| [`crates/pqcost-core/`](crates/pqcost-core/) | Modèle de coûts en Rust pur (sans E/S ni `unsafe`, compilable en `wasm32-unknown-unknown`) |
-| [`crates/pqcost-wasm/`](crates/pqcost-wasm/) | Pont WebAssembly consommé par le tableau de bord |
-| [`crates/pqbench/`](crates/pqbench/) | Banc de mesures Criterion pour les schémas de signature individuels (et BLS) |
-| [`crates/pqagg/`](crates/pqagg/) | Espace de travail séparé pour les bancs d’agrégation post-quantique (`leanVM`, `Lemur`, `Falcon + LaBRADOR`) |
-| [`crates/solana-replay/`](crates/solana-replay/) | Collecteur Solana en lecture seule et rejeu de tailles de transactions |
-| [`web/`](web/) | Tableau de bord statique en TypeScript (bilingue FR/EN, Vite, Observable Plot) |
-| [`data/`](data/) | Sorties JSON légères de `pqbench`, `pqagg` et `solana-replay` |
-| [`docs/`](docs/) | [État des lieux rédigé](docs/etat-des-lieux.md), [sources](docs/sources.md) et [journal des décisions](docs/journal.md) |
+| [`params/`](../../params/) | Paramètres sourcés (TOML) et état des protocoles |
+| [`crates/pqcost-core/`](../../crates/pqcost-core/) | Modèle de coûts en Rust pur (sans E/S ni `unsafe`, compilable en `wasm32-unknown-unknown`) |
+| [`crates/pqcost-wasm/`](../../crates/pqcost-wasm/) | Pont WebAssembly consommé par le tableau de bord |
+| [`crates/pqbench/`](../../crates/pqbench/) | Banc de mesures Criterion pour les schémas de signature individuels (et BLS) |
+| [`crates/pqagg/`](../../crates/pqagg/) | Espace de travail séparé pour les bancs d’agrégation post-quantique (`leanVM`, `Lemur`, `Falcon + LaBRADOR`) |
+| [`crates/solana-replay/`](../../crates/solana-replay/) | Collecteur Solana en lecture seule et rejeu de tailles de transactions |
+| [`web/`](../../web/) | Tableau de bord statique en TypeScript (bilingue FR/EN, Vite, Observable Plot) |
+| [`data/`](../../data/) | Sorties JSON légères de `pqbench`, `pqagg` et `solana-replay` |
+| [`docs/`](../) | [État des lieux rédigé](../etat-des-lieux.md), [sources](../sources.md) et [journal des décisions](../journal.md) |
 
 ## Lancer le site en local
 
-Installer Rust avec `rustup`, Node.js 24 ou ultérieur et la version exacte de `wasm-bindgen-cli` indiquée dans [`Cargo.toml`](Cargo.toml).
+Installer Rust avec `rustup`, Node.js 24 ou ultérieur et la version exacte de `wasm-bindgen-cli` indiquée dans [`Cargo.toml`](../../Cargo.toml).
 
 ```sh
 git clone https://github.com/noegng/quantum-atlas.git
@@ -62,8 +60,8 @@ cd web && npm run typecheck && npm test && npm run build
 
 Les contributions sont bienvenues : vérification de paramètres `à vérifier` contre leurs sources primaires, mesures `pqbench` sur Linux x86_64, accessibilité des graphiques, exports CSV ou partage de scénarios par URL. Aucun prérequis en cryptographie n’est nécessaire pour la plupart de ces tâches.
 
-Consulter **[CONTRIBUTING.md](CONTRIBUTING.md)** pour les conventions du dépôt et les étapes de contribution.
+Consulter **[CONTRIBUTING.md](../../CONTRIBUTING.md)** pour les conventions du dépôt et les étapes de contribution.
 
 ## Licence
 
-[MIT](LICENSE)
+[MIT](../../LICENSE)
