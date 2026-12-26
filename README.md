@@ -1,20 +1,40 @@
+English | [Français](README.fr.md)
+
 # Quantum Atlas
 
-Quantum Atlas suit la transition des blockchains vers les signatures post-quantiques. Le projet rassemble les changements annoncés par les réseaux, un modèle de coûts et des mesures réalisées sur des implémentations réelles.
+Quantum Atlas tracks the post-quantum signature transition of high-throughput blockchains. It brings together a sourced protocol survey, a single Rust/WebAssembly cost model, real-world transaction replays, and reproducible Criterion benchmarks on actual post-quantum signature implementations.
 
-[Consulter le site **Vers des blockchains post-quantiques**](https://noegng.github.io/quantum-atlas/)
+**[Open the live dashboard](https://noegng.github.io/quantum-atlas/)**
 
-## Explorer les résultats
+## What you can explore
 
-- [État des lieux](docs/etat-des-lieux.md) — quels protocoles ont déjà évolué et quelles pistes restent à l’étude ?
-- [Simuler un scénario](https://noegng.github.io/quantum-atlas/#/explorateur) — une transaction tient-elle dans un paquet ? Quel débit, quel stockage et quel temps de vérification faut-il prévoir ?
-- [Vérifier les mesures](https://noegng.github.io/quantum-atlas/#/validation) — comment les estimations du modèle se comparent-elles aux résultats du banc de mesure ?
+- **[State of play](https://noegng.github.io/quantum-atlas/#/)** — Which networks already protect accounts on mainnet, which are still on testnets or prototypes, and which deadlines have been announced.
+- **[Scenario simulator](https://noegng.github.io/quantum-atlas/#/explorateur)** — Does a transaction signed with ML-DSA-44, Falcon-512, or SLH-DSA fit inside Solana's legacy (`1,232 B`) or v1 (`4,096 B`) packet limits? What bandwidth, ledger storage, CPU verification budget, and quorum certificate size does a scenario require?
+- **[Benchmark validation](https://noegng.github.io/quantum-atlas/#/validation)** — How model estimates compare against local Criterion measurements (`pqbench`) on real signature and aggregation libraries, with every discrepancy displayed rather than hidden.
 
-Les [sources](docs/sources.md), les [paramètres](params/) et le [journal de recherche](docs/journal.md) permettent de retrouver les hypothèses et les limites des comparaisons.
+## Why the numbers can be audited
 
-## Lancer le site en local
+1. **Mandatory provenance.** Every displayed figure carries a clickable badge (`spec`, `paper`, `measured`, or `assumption`) and links to its primary source. Unverified values stay visibly flagged as `to verify`.
+2. **No hardcoded constants.** All model parameters live in [`params/`](params/) (`schemes.toml`, `solana.toml`, `consensus.toml`, `hardware.toml`, `protocol_state.toml`) with units, provenance, source URLs, and retrieval dates.
+3. **Single source of truth.** All calculations run in [`crates/pqcost-core`](crates/pqcost-core/) (pure Rust compiled to WebAssembly). The TypeScript dashboard never duplicates model math and makes zero third-party network requests at runtime.
+4. **Reproducible measurements.** Benchmark outputs in [`data/measured/`](data/measured/) and mainnet transaction samples in [`data/replay/`](data/replay/) record CPU, OS, Rust compiler version, library versions, and commit hashes.
 
-Le modèle Rust est compilé en WebAssembly pour le navigateur. Installer Rust avec rustup, Node.js 24 ou ultérieur et la version de wasm-bindgen indiquée dans [Cargo.toml](Cargo.toml).
+## Repository layout
+
+| Path | Role |
+|---|---|
+| [`params/`](params/) | Sourced TOML parameters and protocol survey data |
+| [`crates/pqcost-core/`](crates/pqcost-core/) | Pure Rust cost model (no I/O, no `unsafe`, compiles to `wasm32-unknown-unknown`) |
+| [`crates/pqcost-wasm/`](crates/pqcost-wasm/) | WebAssembly bindings consumed by the dashboard |
+| [`crates/pqbench/`](crates/pqbench/) | Criterion benchmark suite for signature schemes and aggregation constructions |
+| [`crates/solana-replay/`](crates/solana-replay/) | Read-only Solana mainnet block sampler and transaction size replay |
+| [`web/`](web/) | Static TypeScript dashboard (bilingual FR/EN, Vite, Observable Plot) |
+| [`data/`](data/) | Lightweight JSON outputs from `pqbench` and `solana-replay` |
+| [`docs/`](docs/) | Written survey ([`etat-des-lieux.md`](docs/etat-des-lieux.md)), bibliography ([`sources.md`](docs/sources.md)), and decision journal ([`journal.md`](docs/journal.md)) *(currently in French)* |
+
+## Run locally
+
+Prerequisites: Rust via `rustup`, Node.js 24+, and the exact `wasm-bindgen-cli` version pinned in [`Cargo.toml`](Cargo.toml).
 
 ```sh
 git clone https://github.com/noegng/quantum-atlas.git
@@ -27,8 +47,24 @@ npm run wasm
 npm run dev
 ```
 
-Depuis la racine du dépôt, lancer les tests avec `cargo test --locked --workspace`, puis `cd web && npm test` une fois le module WebAssembly compilé.
+## Run tests
 
-## Licence
+From the repository root:
+
+```sh
+cargo fmt --check
+cargo clippy --locked --workspace --all-targets -- -D warnings
+cargo test --locked --workspace
+node --test scripts/rules.test.mjs
+cd web && npm run typecheck && npm test && npm run build
+```
+
+## Contributing
+
+Contributions are welcome across research verification, benchmarking, frontend UX, accessibility, and data export — no cryptography background is required for most tasks.
+
+See **[CONTRIBUTING.md](CONTRIBUTING.md)** for setup details, project conventions, and how to pick up a task.
+
+## License
 
 [MIT](LICENSE)

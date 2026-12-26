@@ -1,0 +1,57 @@
+[English](README.md) | Français
+
+# Quantum Atlas
+
+Quantum Atlas suit la transition des blockchains à haut débit vers les signatures post-quantiques. Le projet rassemble un état des lieux sourcé des protocoles, un modèle de coûts unique en Rust/WebAssembly, des rejeux de transactions réelles et des mesures reproductibles réalisées sur des implémentations cryptographiques réelles.
+
+**[Consulter le site en ligne](https://noegng.github.io/quantum-atlas/)**
+
+## Explorer les résultats
+
+- **[État des lieux](https://noegng.github.io/quantum-atlas/#/)** — quels réseaux protègent déjà des comptes sur le réseau principal, lesquels en sont aux essais ou aux propositions, et quelles échéances ont été annoncées ?
+- **[Simuler un scénario](https://noegng.github.io/quantum-atlas/#/explorateur)** — une transaction signée en ML-DSA-44, Falcon-512 ou SLH-DSA tient-elle dans les formats Solana legacy (`1 232 o`) ou v1 (`4 096 o`) ? Quel débit, quel stockage, quel temps de vérification et quelle taille de certificat de quorum faut-il prévoir ?
+- **[Vérifier les mesures](https://noegng.github.io/quantum-atlas/#/validation)** — comment les estimations du modèle se comparent-elles aux mesures Criterion (`pqbench`) sur de vraies bibliothèques, en affichant les écarts sans les masquer ?
+
+## Principes de vérification
+
+1. **Provenance obligatoire.** Chaque chiffre affiché porte un badge cliquable (`norme`, `publication`, `mesuré`, `hypothèse`) relié à sa source primaire. Les valeurs non encore confirmées restent marquées `à vérifier`.
+2. **Aucun chiffre en dur.** Tous les paramètres vivent dans [`params/`](params/) (`schemes.toml`, `solana.toml`, `consensus.toml`, `hardware.toml`, `protocol_state.toml`) avec unités, provenance, sources et dates de relevé.
+3. **Un seul modèle.** Tous les calculs tournent dans [`crates/pqcost-core`](crates/pqcost-core/) (Rust pur compilé en WebAssembly). Le dashboard TypeScript ne duplique aucun calcul et n’effectue aucune requête réseau vers un tiers à l’exécution.
+4. **Mesures reproductibles.** Les sorties JSON dans [`data/measured/`](data/measured/) et [`data/replay/`](data/replay/) consignent la machine, l’OS, la version de Rust, les bibliothèques mesurées et le commit exact.
+
+Les [sources](docs/sources.md), les [paramètres](params/), l’[état des lieux rédigé](docs/etat-des-lieux.md) et le [journal de recherche](docs/journal.md) permettent de retrouver les hypothèses et les limites des comparaisons.
+
+## Lancer le site en local
+
+Installer Rust avec `rustup`, Node.js 24 ou ultérieur et la version exacte de `wasm-bindgen-cli` indiquée dans [`Cargo.toml`](Cargo.toml).
+
+```sh
+git clone https://github.com/noegng/quantum-atlas.git
+cd quantum-atlas
+rustup show
+cargo install wasm-bindgen-cli --version "=$(sed -n 's/^wasm-bindgen = "=\(.*\)"$/\1/p' Cargo.toml)" --locked
+cd web
+npm ci
+npm run wasm
+npm run dev
+```
+
+Depuis la racine du dépôt, lancer les tests avec :
+
+```sh
+cargo fmt --check
+cargo clippy --locked --workspace --all-targets -- -D warnings
+cargo test --locked --workspace
+node --test scripts/rules.test.mjs
+cd web && npm run typecheck && npm test && npm run build
+```
+
+## Contribuer
+
+Les contributions sont bienvenues : vérification de paramètres `à vérifier` contre leurs sources primaires, mesures `pqbench` sur Linux x86_64, accessibilité des graphiques, exports CSV ou partage de scénarios par URL. Aucun prérequis en cryptographie n’est nécessaire pour la plupart de ces tâches.
+
+Consulter **[CONTRIBUTING.md](CONTRIBUTING.md)** pour les conventions du dépôt et les étapes de contribution.
+
+## Licence
+
+[MIT](LICENSE)
