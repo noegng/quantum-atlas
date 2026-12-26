@@ -6,7 +6,7 @@
 import { sizeBar } from "../size-bar";
 import { externalLink, h } from "../dom";
 import { fieldLabel, showField, traceFor } from "../fields";
-import { formatBytes, formatDate, formatDecimal, formatInt } from "../format";
+import { formatBytes, formatDate, formatDecimal, formatInt, formatSince } from "../format";
 import { dict, pick, tr } from "../i18n";
 import {
   CHAIN_TEXT,
@@ -28,7 +28,7 @@ import {
 import { pointer } from "../json";
 import { badgeModel, mergeTraces, CLAIM_TEXT, PROVENANCE_HELP, PROVENANCE_LABEL, renderBadge, renderClaim } from "../provenance";
 import { percent, replayTrace, variantLabel } from "../replay-model";
-import type { Measure, ProtocolState, Provenance, ReplayResult, Showcase, Step, TimelineEvent } from "../types";
+import type { Level, Measure, ProtocolState, Provenance, ReplayResult, Showcase, Step, TimelineEvent } from "../types";
 
 // Order of the figures: from what is live today to what is still open.
 const SHOWCASE_ORDER = ["tx-limits", "key-transport", "account-migration", "quorum-certificate"];
@@ -42,7 +42,7 @@ function actorName(e: TimelineEvent): string {
   return e.actor ?? chainName(e.chain);
 }
 
-/** Section label: mono text on a tinted block. */
+/** Section label: mono text after the site's square mark. */
 const tag = (text: string) => h("p", { class: "tag" }, text);
 
 /** Two-tone heading: the second part in the softer ink. */
@@ -50,16 +50,35 @@ function heading(id: string, strong: string, soft: string): HTMLElement {
   return h("h2", { id, class: "display" }, strong, " ", h("span", { class: "soft" }, soft));
 }
 
-function measureCard(m: Measure, state: ProtocolState): HTMLElement {
+/** Four steps, research to production, filled up to the level reached. */
+function ladder(top: Level | null): HTMLElement {
+  const steps = [...LEVELS].reverse();
+  const reached = top === null ? -1 : steps.indexOf(top);
+  return h(
+    "ol",
+    { class: "ladder", "aria-label": `${tr("Niveau atteint", "Level reached")} : ${top === null ? tr("aucun", "none") : LEVEL_TEXT[top]}` },
+    ...steps.map((l, i) => h("li", { class: i <= reached ? `ladder__step ladder__step--on ladder__step--${top}` : "ladder__step", "aria-hidden": "true" }, LEVEL_TEXT[l])),
+  );
+}
+
+/** One record of the survey: level and date in the margin, then the claim,
+ * its status and sources, and the model figures that quantify it. */
+function measureEntry(m: Measure, state: ProtocolState): HTMLElement {
   const figures = m.showcases
     .map((id) => state.showcases[id])
     .filter((s): s is Showcase => s !== undefined);
   return h(
     "article",
     { class: `measure measure--${m.gap ? "gap" : m.level}`, id: `m-${m.id}` },
-    h("h4", null, m.gap ? h("span", { class: "gap-tag" }, tr("Lacune · ", "Gap · ")) : null, title(m)),
-    h("p", { class: "measure__meta" }, m.since === undefined ? "" : `${tr("depuis", "since")} ${formatDate(m.since)} · `, renderClaim(m.status, m.sources, m.retrieved)),
+    h(
+      "p",
+      { class: "measure__margin" },
+      h("span", { class: `level level--${m.level}` }, m.gap ? tr("Lacune", "Gap") : LEVEL_TEXT[m.level]),
+      m.since === undefined ? null : h("time", { datetime: m.since }, formatSince(m.since)),
+    ),
+    h("h4", null, title(m)),
     h("p", { class: "measure__summary" }, pick(m.summary, m.summary_en)),
+    h("p", { class: "measure__meta" }, renderClaim(m.status, m.sources, m.retrieved)),
     figures.length === 0
       ? null
       : h(
@@ -102,7 +121,7 @@ function hero(state: ProtocolState): HTMLElement {
         { class: "actions" },
         h("a", { class: "button button--solid", href: "#ailleurs" }, tr("Comparer les réseaux", "Compare the networks")),
         h("a", { class: "button button--ghost", href: "#solana" }, tr("Solana en détail", "Solana in detail")),
-        h("a", { class: "button button--ghost", href: "#suite" }, tr("Échéances", "Deadlines")),
+        h("a", { class: "actions__link", href: "#suite" }, tr("Échéances", "Deadlines")),
       ),
       primer(),
     ),
@@ -250,7 +269,7 @@ function nextSection(state: ProtocolState): HTMLElement {
     "section",
     { id: "suite", class: "band", "aria-labelledby": "suite-title" },
     tag(tr("Ce qui vient ensuite", "What comes next")),
-    heading("suite-title", tr("Les prochaines étapes,", "The next steps,"), tr("et comment savoir qu'elles sont franchies.", "and how to tell they are reached.")),
+    heading("suite-title", tr("Les prochaines étapes,", "The next steps,"), tr("et comment savoir qu'elles sont franchies", "and how to tell they are reached")),
     h("h3", { id: "suite-reseaux" }, tr("Engagements des réseaux", "Networks' commitments")),
     h(
       "p",
@@ -302,7 +321,7 @@ function solanaAnswer(state: ProtocolState, replay: ReplayResult | null): HTMLEl
               "p",
               { class: "answer__source" },
               h("a", { href: `#m-${m.id}` }, title(m)),
-              m.since === undefined ? null : ` · ${tr("depuis le", "since")} ${formatDate(m.since)}`,
+              m.since === undefined ? null : ` · ${formatSince(m.since)}`,
               " · ",
               renderClaim(m.status, m.sources, m.retrieved),
             ),
@@ -320,51 +339,47 @@ function solanaAnswer(state: ProtocolState, replay: ReplayResult | null): HTMLEl
 
 function solanaSection(state: ProtocolState, replay: ReplayResult | null): HTMLElement {
   const m = matrix(state.measures, "solana");
-  const table = h(
-    "table",
-    { class: "matrix" },
-    h("thead", null, h("tr", null, h("th", { scope: "col" }, tr("Surface exposée", "Exposed surface")), ...LEVELS.map((l) => h("th", { scope: "col" }, LEVEL_TEXT[l])))),
-    h(
-      "tbody",
-      null,
-      ...SURFACES.map((s) => {
-        const row = m[s];
-        const top = furthest(row);
-        return h(
-          "tr",
-          null,
-          h(
-            "th",
-            { scope: "row" },
-            h("span", { class: "matrix__surface" }, SURFACE_TEXT[s]),
-            h("span", { class: `reach reach--${top ?? "none"}` }, top === null ? tr("rien de relevé", "nothing recorded") : `${tr("au plus : ", "at most: ")}${LEVEL_TEXT[top].toLowerCase()}`),
-          ),
-          ...LEVELS.map((l) =>
-            h(
-              "td",
-              { "data-level": LEVEL_TEXT[l], class: row[l].length === 0 ? "empty" : "" },
-              ...(row[l].length === 0 ? [h("span", { class: "none" }, "—")] : row[l].map((x) => measureCard(x, state))),
-            ),
-          ),
-        );
-      }),
-    ),
+  const since = (x: Measure) => x.since ?? "";
+  const register = h(
+    "div",
+    { class: "register" },
+    ...SURFACES.map((s) => {
+      const row = m[s];
+      const top = furthest(row);
+      // Most advanced first, then most recent: the surface reads from what protects today.
+      const entries = LEVELS.flatMap((l) => [...row[l]].sort((a, b) => since(b).localeCompare(since(a))));
+      // A gap is a surface left uncovered, not a measure.
+      const count = entries.filter((x) => !x.gap).length;
+      return h(
+        "section",
+        { class: "register__surface", "aria-labelledby": `surface-${s}` },
+        h(
+          "header",
+          { class: "register__head" },
+          h("h3", { id: `surface-${s}` }, SURFACE_TEXT[s]),
+          ladder(top),
+          h("span", { class: `reach reach--${top ?? "none"}` }, top === null ? tr("rien de relevé", "nothing recorded") : `${tr("au plus : ", "at most: ")}${LEVEL_TEXT[top].toLowerCase()}`),
+          h("span", { class: "register__count" }, `${count} ${tr(count > 1 ? "mesures" : "mesure", count === 1 ? "measure" : "measures")}`),
+        ),
+        entries.length === 0 ? h("p", { class: "none" }, tr("Aucune mesure relevée.", "No measure recorded.")) : h("div", { class: "register__entries" }, ...entries.map((x) => measureEntry(x, state))),
+      );
+    }),
   );
   return h(
     "section",
     { id: "solana", class: "band", "aria-labelledby": "solana-title" },
     tag(tr("Solana, en détail", "Solana, in detail")),
-    heading("solana-title", tr("Un réseau en détail : Solana,", "One network in detail: Solana,"), tr("surface par surface.", "surface by surface.")),
+    heading("solana-title", tr("Un réseau en détail : Solana,", "One network in detail: Solana,"), tr("surface par surface", "surface by surface")),
     solanaAnswer(state, replay),
     h(
       "p",
       { class: "intro" },
       tr(
-        "Dans le tableau, chaque ligne correspond à une partie exposée du réseau, l'une des quatre « surfaces » identifiées par Anza (qui développe le client principal de Solana). Les colonnes indiquent où en sont les travaux : en production, implémenté, proposé ou à l'étude. Chaque carte renvoie à ses sources.",
-        "In the table, each row is an exposed part of the network, one of the four “surfaces” identified by Anza (which develops Solana's main client). The columns show how far the work has gone: in production, implemented, proposed or under research. Each card links to its sources.",
+        "Le registre suit les quatre parties exposées du réseau, les « surfaces » identifiées par Anza (qui développe le client principal de Solana). Pour chacune, l'échelle indique le niveau le plus avancé, de la recherche à la production ; les mesures suivent, la plus avancée puis la plus récente d'abord, chacune avec son statut et ses sources.",
+        "The register follows the four exposed parts of the network, the “surfaces” identified by Anza (which develops Solana's main client). For each, the scale shows the most advanced level, from research to production; the measures follow, most advanced then most recent first, each with its status and sources.",
       ),
     ),
-    h("div", { class: "matrix-wrap" }, table),
+    register,
     replay === null ? null : replayBlock(replay),
   );
 }
@@ -398,7 +413,7 @@ function timelineSection(state: ProtocolState): HTMLElement {
     "section",
     { id: "chronologie", class: "band band--dark", "aria-labelledby": "chronologie-title" },
     tag(tr("Chronologie", "Timeline")),
-    heading("chronologie-title", tr("Des annonces aux échéances,", "From announcements to deadlines,"), tr("daté et sourcé.", "dated and sourced.")),
+    heading("chronologie-title", tr("Des annonces aux échéances,", "From announcements to deadlines,"), tr("daté et sourcé", "dated and sourced")),
     h(
       "p",
       { class: "intro" },
@@ -529,7 +544,7 @@ function figuresSection(state: ProtocolState): HTMLElement {
     "section",
     { id: "chiffres", class: "band", "aria-labelledby": "chiffres-title" },
     tag(tr("Chiffré par le modèle", "Quantified by the model")),
-    heading("chiffres-title", tr("Ce que chaque évolution change,", "What each change costs,"), tr("en octets et en transactions.", "in bytes and transactions.")),
+    heading("chiffres-title", tr("Ce que chaque évolution change,", "What each change costs,"), tr("en octets et en transactions", "in bytes and transactions")),
     h(
       "p",
       { class: "intro" },
@@ -556,19 +571,13 @@ function elsewhereIntro(state: ProtocolState): string {
 /** "One network, one row": the level reached on a four-step ladder, what
  * it is reached for, and the next announced step. */
 function comparison(state: ProtocolState): HTMLElement {
-  const steps = [...LEVELS].reverse();
   const cols = [tr("Réseau", "Network"), tr("Niveau atteint", "Level reached"), tr("Atteint pour", "Reached for"), tr("Prochaine étape annoncée", "Next announced step")] as const;
   const rows = chainRows(state).map((r) => {
-    const ladder = h(
-      "ol",
-      { class: "ladder", "aria-label": `${tr("Niveau atteint", "Level reached")} : ${LEVEL_TEXT[r.top]}` },
-      ...steps.map((l) => h("li", { class: steps.indexOf(l) <= steps.indexOf(r.top) ? `ladder__step ladder__step--on ladder__step--${r.top}` : "ladder__step", "aria-hidden": "true" }, LEVEL_TEXT[l])),
-    );
     return h(
       "tr",
       { "data-chain": r.chain },
       h("th", { scope: "row" }, chainName(r.chain)),
-      h("td", { "data-label": cols[1] }, ladder, h("span", { class: "ladder__text" }, LEVEL_TEXT[r.top])),
+      h("td", { "data-label": cols[1] }, ladder(r.top), h("span", { class: "ladder__text" }, LEVEL_TEXT[r.top])),
       // The measures themselves, not just their surface: a larger transaction
       // in production prepares for new signatures, it protects nothing.
       h(
@@ -622,7 +631,7 @@ function elsewhereSection(state: ProtocolState): HTMLElement | null {
     "section",
     { id: "ailleurs", class: "band", "aria-labelledby": "ailleurs-title" },
     tag(tr("Normes et autres chaînes", "Standards and other chains")),
-    heading("ailleurs-title", tr("Comparer les réseaux,", "Compare the networks,"), tr("et ce qu'en disent les normes.", "and what the standards say.")),
+    heading("ailleurs-title", tr("Comparer les réseaux,", "Compare the networks,"), tr("et ce qu'en disent les normes", "and what the standards say")),
     h(
       "p",
       { class: "intro" },
@@ -661,7 +670,7 @@ function methodSection(): HTMLElement {
     "section",
     { id: "methode", class: "band", "aria-labelledby": "methode-title" },
     tag(tr("Méthode", "Method")),
-    heading("methode-title", tr("Lire les badges,", "Reading the badges,"), tr("et ce qu'ils garantissent.", "and what they guarantee.")),
+    heading("methode-title", tr("Lire les badges,", "Reading the badges,"), tr("et ce qu'ils garantissent", "and what they guarantee")),
     h(
       "ul",
       { class: "legend" },

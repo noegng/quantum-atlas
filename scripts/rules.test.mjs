@@ -83,3 +83,11 @@ test("the watch routine covers every network of the site (skill veille)", () => 
   assert.ok(chains.size > 0);
   none([...chains].filter((c) => !watched.has(c)).map((c) => `.claude/skills/veille/SKILL.md: add the official pages to watch for "${c}"`));
 });
+
+test("dates after « depuis » go through formatSince", () => {
+  none(
+    sources
+      .filter((f) => f !== "web/src/format.ts" && /["']depuis le\s*["']|`depuis le\s+\$\{/.test(read(f)))
+      .map((f) => `${f}: write formatSince(date) from web/src/format.ts; « depuis le » before a month (« depuis le décembre 2026 ») is wrong`),
+  );
+});

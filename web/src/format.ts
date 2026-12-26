@@ -61,6 +61,13 @@ export function formatDate(d: string): string {
   return lang() === "en" ? `${month} ${Number(day)}, ${y}` : `${Number(day)} ${month} ${y}`;
 }
 
+/** "Since" a date at the precision of its source: French takes « le » only
+ * before a day (« depuis le 15 septembre 2026 », « depuis décembre 2026 »). */
+export function formatSince(d: string): string {
+  const day = d.split("-").length === 3;
+  return `${day ? tr("depuis le", "since") : tr("depuis", "since")} ${formatDate(d)}`;
+}
+
 /** A duration given in nanoseconds: µs below one millisecond, then ms, s. */
 export function formatNs(ns: Int): string {
   const n = Number(ns);

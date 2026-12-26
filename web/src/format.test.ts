@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { formatBytes, formatDate, formatDeviation, formatDuration, formatFactor, formatInt, formatNs } from "./format";
+import { formatBytes, formatDate, formatDeviation, formatDuration, formatFactor, formatInt, formatNs, formatSince } from "./format";
 import { setLang } from "./i18n";
 
 // Intl uses a narrow no-break space as the French group separator.
@@ -29,6 +29,19 @@ test("dates in French, day or month precision", () => {
   expect(formatDate("2027-03-31")).toBe("31 mars 2027");
   expect(formatDate("2026-12-01")).toBe("1 décembre 2026");
   expect(formatDate("2027-12")).toBe("décembre 2027");
+});
+
+test("since a date: « le » only before a day, never before a month or a year", () => {
+  expect(formatSince("2026-09-15")).toBe("depuis le 15 septembre 2026");
+  expect(formatSince("2026-12")).toBe("depuis décembre 2026");
+  expect(formatSince("2026")).toBe("depuis 2026");
+  setLang("en");
+  try {
+    expect(formatSince("2026-09-15")).toBe("since September 15, 2026");
+    expect(formatSince("2026-12")).toBe("since December 2026");
+  } finally {
+    setLang("fr");
+  }
 });
 
 test("English: grouping, byte units, days and dates follow the language", () => {
