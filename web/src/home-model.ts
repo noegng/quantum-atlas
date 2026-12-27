@@ -4,7 +4,7 @@
 import { formatInt } from "./format";
 import { dict } from "./i18n";
 import { pointer } from "./json";
-import type { Json, Level, Measure, ProtocolState, Showcase, Surface, TimelineEvent } from "./types";
+import type { Json, Level, Measure, ProtocolState, Showcase, Step, Surface, TimelineEvent } from "./types";
 
 export const LEVELS: readonly Level[] = ["production", "implemented", "proposed", "research"];
 export const SURFACES: readonly Surface[] = ["accounts", "propagation", "consensus", "programs"];
@@ -156,4 +156,33 @@ export function chainRows(state: ProtocolState): ChainRow[] {
 /** Chains present in the timeline, in order of first appearance. */
 export function timelineChains(state: ProtocolState): string[] {
   return [...new Set(state.events.map((e) => e.chain))];
+}
+
+/** How far a research question of PRD §5 has been answered. */
+export type QuestionStatus = "measured" | "modeled" | "surveyed" | "partial" | "planned" | "open";
+
+export interface ResearchQuestion {
+  id: "rq1" | "rq2" | "rq3" | "rq4" | "rq5" | "rq6";
+  status: QuestionStatus;
+}
+
+/** The six questions of PRD §5 and how far each is answered, read off the
+ * data: the replay for RQ2, the survey for RQ6, the author's steps for RQ3
+ * to RQ5. RQ1 depends on what the model covers, not on published data. */
+export function researchQuestions(state: ProtocolState, hasReplay: boolean): ResearchQuestion[] {
+  const step = (id: string): Step["status"] | undefined => state.steps.find((x) => x.id === id)?.status;
+  const fromStep = (id: string): QuestionStatus => {
+    const s = step(id);
+    return s === "available" ? "measured" : s ?? "open";
+  };
+  return [
+    // Modelled for throughput only: committee size is not yet in the saturation frontier.
+    { id: "rq1", status: "partial" },
+    { id: "rq2", status: hasReplay ? "measured" : "open" },
+    { id: "rq3", status: fromStep("aggregation-costs") },
+    // Measured on one machine until the second run is published.
+    { id: "rq4", status: step("second-machine") === "available" ? "measured" : "partial" },
+    { id: "rq5", status: fromStep("finality-latency") },
+    { id: "rq6", status: state.measures.length > 0 ? "surveyed" : "open" },
+  ];
 }

@@ -216,8 +216,23 @@ try {
     complete: [...document.querySelectorAll('#suite table.next tbody tr')].filter(tr => tr.querySelectorAll('td').length === 5 && tr.querySelector('[class*=badge--claim]') && tr.querySelector('time') && tr.querySelectorAll('td')[3].textContent.trim() !== '—').length,
     steps: document.querySelectorAll('#suite table.steps tbody tr').length,
     stepsOk: [...document.querySelectorAll('#suite table.steps tbody tr')].filter(tr => tr.querySelector('.step') && tr.querySelector('a[href^="https://github.com/noegng/quantum-atlas/"]')).length,
-    order: [...document.querySelectorAll('main > section[id]')].slice(0, 4).map(s => s.id).join(','),
+    order: [...document.querySelectorAll('main > section[id]')].slice(0, 5).map(s => s.id).join(','),
   })`);
+  // Research questions (PRD §5): six rows, each with a status, a method and
+  // evidence that exists (an in-page anchor or one of the site's pages).
+  const rq = evalJson(`JSON.stringify({
+    ids: [...document.querySelectorAll('#questions li.question-row')].map(li => li.id).join(','),
+    ok: [...document.querySelectorAll('#questions li.question-row')].filter(li => {
+      const a = li.querySelector('.question-row__method a');
+      const href = a?.getAttribute('href') ?? '';
+      const target = href.startsWith('#/') ? ['#/explorateur', '#/validation'].includes(href) : document.getElementById(href.slice(1)) !== null;
+      return li.querySelector('.qstatus') && li.querySelector('.question-row__answer').textContent.trim() !== '' && target;
+    }).length,
+    abstract: document.querySelector('.abstract__title')?.getBoundingClientRect().top,
+    height: innerHeight,
+  })`);
+  check(rq.ids === "rq1,rq2,rq3,rq4,rq5,rq6" && rq.ok === 6, `questions de recherche : ${rq.ok}/6 avec statut, réponse et preuve atteignable (${rq.ids})`);
+  check(rq.abstract > 0 && rq.abstract < rq.height, `questions de recherche : l'Acropole en bandeau, le résumé commence dans le premier écran (${Math.round(rq.abstract)} px sur ${rq.height})`);
   check(next.deadlines > 0 && next.deadlines === next.complete, `prochaines étapes : ${next.complete}/${next.deadlines} échéances complètes (acteur, date, critère, statut)`);
   check(next.steps > 0 && next.steps === next.stepsOk, `prochaines étapes : ${next.stepsOk}/${next.steps} expériences pqcost avec statut et référence`);
   const ownTexts = evalJs(`document.querySelector('#suite table.steps').innerText`);
@@ -227,7 +242,7 @@ try {
     ok: [...document.querySelectorAll('#ailleurs table.compare tbody tr')].filter(tr => tr.querySelector('.ladder__step--on') && tr.querySelector('.compare__reached a[href^="#m-"]') && tr.querySelectorAll('td')[2].textContent.trim() !== '').length,
   })`);
   check(cmp.rows > 1 && cmp.rows === cmp.ok, `comparaison : ${cmp.ok}/${cmp.rows} réseaux avec niveau, mesures et prochaine étape`);
-  check(next.order === "haut,suite,ailleurs,solana", `accueil : ordre bilan, suite, réseaux comparés, Solana (${next.order})`);
+  check(next.order === "haut,questions,suite,ailleurs,solana", `accueil : ordre bilan, questions de recherche, suite, réseaux comparés, Solana (${next.order})`);
 
   // ---- phone: the dated summary in the first screen ----
   ab("set", "viewport", "390", "844");

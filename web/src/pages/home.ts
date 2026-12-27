@@ -19,12 +19,14 @@ import {
   LEVELS,
   matrix,
   overdue,
+  researchQuestions,
   SURFACE_TEXT,
   SURFACES,
   timeline,
   timelineChains,
   today,
 } from "../home-model";
+import type { QuestionStatus, ResearchQuestion } from "../home-model";
 import { pointer } from "../json";
 import { estimateBadge, mergeTraces, CLAIM_TEXT, NATURES, natureHelp, natureLabel, PROVENANCE_HELP, PROVENANCE_LABEL, renderBadge, renderClaim } from "../provenance";
 import { performancePage } from "../measured-model";
@@ -108,14 +110,33 @@ function hero(state: ProtocolState): HTMLElement {
       m === undefined ? null : h("a", { class: "synthesis__ref", href: `#m-${m.id}`, "aria-label": `${tr("Voir la fiche", "See the record")} : ${title(m)}` }, tr("voir la fiche", "see the record")),
     );
   });
+  // A report's masthead: the Acropolis as a band under the title, then the
+  // dated abstract on the page ground, where it reads at length.
   return h(
     "section",
     { id: "haut", class: "hero", "aria-labelledby": "hero-title" },
     h(
       "div",
-      { class: "hero__copy" },
-      h("p", { class: "kicker" }, h("time", { datetime: state.meta.retrieved }, surveyOf(state))),
-      h("h1", { id: "hero-title", class: "display display--hero", tabindex: "-1" }, pick(syn.question, syn.question_en)),
+      { class: "hero__banner" },
+      h(
+        "div",
+        { class: "hero__copy" },
+        h("p", { class: "kicker" }, h("time", { datetime: state.meta.retrieved }, surveyOf(state))),
+        h("h1", { id: "hero-title", class: "display display--hero", tabindex: "-1" }, pick(syn.question, syn.question_en)),
+        h(
+          "p",
+          { class: "hero__scope" },
+          tr(
+            "Un projet de recherche ouvert : un modèle de coûts, un banc de mesures sur de vrais schémas et un relevé daté des réseaux.",
+            "An open research project: a cost model, a benchmark on real schemes and a dated survey of the networks.",
+          ),
+        ),
+      ),
+    ),
+    h(
+      "div",
+      { class: "hero__abstract" },
+      h("h2", { class: "abstract__title" }, tr("Résumé", "Abstract")),
       h("ul", { class: "synthesis" }, ...sentences),
       h(
         "p",
@@ -126,6 +147,149 @@ function hero(state: ProtocolState): HTMLElement {
       ),
       primer(),
     ),
+  );
+}
+
+const QUESTION_TEXT: Readonly<Record<ResearchQuestion["id"], readonly [string, string]>> = {
+  rq1: ["À partir de quelle taille de comité et de quel débit chaque schéma post-quantique sature-t-il le réseau, le disque ou le processeur ?", "From what committee size and throughput does each post-quantum scheme saturate the network, the disk or the CPU?"],
+  rq2: ["Quelle part des transactions Solana réelles dépasserait 1 232 ou 4 096 octets avec Falcon ou ML-DSA ?", "What share of real Solana transactions would exceed 1,232 or 4,096 bytes with Falcon or ML-DSA?"],
+  rq3: ["Quels coûts réels (taille agrégée, temps d'agrégation et de vérification) pour chaque famille d'agrégation ?", "What real costs (aggregate size, aggregation and verification time) for each aggregation family?"],
+  rq4: ["Les valeurs des publications se reproduisent-elles sur notre banc, et sinon pourquoi ?", "Do the published values reproduce on our bench, and if not, why?"],
+  rq5: ["Quel effet un certificat post-quantique a-t-il sur la latence de finalité, selon la famille de signature ?", "What does a post-quantum certificate do to finality latency, by signature family?"],
+  rq6: ["Quelles mesures post-quantiques sont déjà déployées, et lesquelles restent à mettre en place, pour chaque surface exposée ?", "Which post-quantum measures are already deployed, and which remain to be put in place, for each exposed surface?"],
+};
+
+const QUESTION_STATUS_TEXT: Readonly<Record<QuestionStatus, string>> = dict({
+  measured: ["Mesurée", "Measured"],
+  modeled: ["Modélisée", "Modeled"],
+  surveyed: ["Relevée", "Surveyed"],
+  partial: ["Partielle", "Partial"],
+  planned: ["Prévue", "Planned"],
+  open: ["Ouverte", "Open"],
+});
+
+/** Answer, method and evidence of one question. Numbers come from the data. */
+function questionDetail(q: ResearchQuestion, state: ProtocolState, replay: ReplayResult | null): { answer: Array<Node | string>; method: string; href: string; where: string } {
+  switch (q.id) {
+    case "rq1":
+      return {
+        answer: [tr("Le modèle donne, pour chaque schéma, le débit à partir duquel le réseau, le disque ou le processeur sature, et la ressource qui cède la première. La taille du comité n'entre pour l'instant que dans la taille du certificat de quorum, pas dans cette frontière. Les entrées marquées « hypothèse » restent à confirmer.", "For each scheme, the model gives the throughput at which the network, the disk or the CPU saturates, and which resource gives way first. Committee size so far only enters the quorum certificate size, not this frontier. Inputs marked “assumption” remain to be confirmed.")],
+        method: tr("Modèle de coûts", "Cost model"),
+        href: "#/explorateur",
+        where: tr("Simuler un scénario", "Simulate a scenario"),
+      };
+    case "rq2": {
+      const mldsa = replay === null ? undefined : findVariant(replay, "ml-dsa-44", "registered");
+      const falcon = replay === null ? undefined : findVariant(replay, "falcon-512", "registered");
+      return {
+        answer:
+          replay === null || mldsa === undefined
+            ? [tr("Pas encore de rejeu publié.", "No replay published yet.")]
+            : [
+                tr(
+                  `Avec ML-DSA-44 et une clé enregistrée, ${pct(mldsa.all.over_legacy_permyriad)} des ${formatInt(replay.transactions)} transactions rejouées dépasseraient 1 232 octets, et ${pct(mldsa.all.over_v1_permyriad)} aussi 4 096 octets. `,
+                  `With ML-DSA-44 and a registered key, ${pct(mldsa.all.over_legacy_permyriad)} of the ${formatInt(replay.transactions)} replayed transactions would exceed 1,232 bytes, and ${pct(mldsa.all.over_v1_permyriad)} also 4,096 bytes. `,
+                ),
+                falcon === undefined
+                  ? ""
+                  : tr(
+                      `Avec Falcon-512 : ${pct(falcon.all.over_legacy_permyriad)} et ${pct(falcon.all.over_v1_permyriad)}. `,
+                      `With Falcon-512: ${pct(falcon.all.over_legacy_permyriad)} and ${pct(falcon.all.over_v1_permyriad)}. `,
+                    ),
+                renderBadge(estimateBadge(replayTrace(replay))),
+              ],
+        method: tr("Rejeu de transactions du réseau principal", "Replay of mainnet transactions"),
+        // The replay block exists only when a replay is published.
+        href: replay === null ? "#solana" : "#reel",
+        where: replay === null ? tr("Solana en détail", "Solana in detail") : tr("Le rejeu", "The replay"),
+      };
+    }
+    case "rq3": {
+      const oneMachine = state.steps.find((x) => x.id === "second-machine")?.status !== "available";
+      return {
+        answer: [
+          q.status !== "measured"
+            ? tr("Pas encore mesuré.", "Not measured yet.")
+            : oneMachine
+              ? tr("Tailles et temps mesurés pour chaque construction du banc, sur une seule machine pour l'instant. Le modèle sert de repère quand il en a un ; sinon, la mesure est seule.", "Sizes and times measured for each construction on the bench, on a single machine so far. The model is the reference where it has one; otherwise the measurement stands alone.")
+              : tr("Tailles et temps mesurés pour chaque construction du banc. Le modèle sert de repère quand il en a un ; sinon, la mesure est seule.", "Sizes and times measured for each construction on the bench. The model is the reference where it has one; otherwise the measurement stands alone."),
+        ],
+        method: tr("Banc d'agrégation", "Aggregation bench"),
+        href: "#/validation",
+        where: tr("Vérifier les mesures", "Check the measures"),
+      };
+    }
+    case "rq4":
+      return {
+        answer: [
+          q.status === "measured"
+            ? tr("Mesuré sur plusieurs machines ; les écarts à la publication sont affichés, avec les causes identifiées.", "Measured on several machines; gaps to the publication are shown, with the causes identified.")
+            : tr("Mesuré sur une seule machine ; les écarts à la publication sont affichés, avec les causes identifiées. Une seconde machine reste à faire.", "Measured on a single machine; gaps to the publication are shown, with the causes identified. A second machine remains to be done."),
+        ],
+        method: tr("Banc de signatures", "Signature bench"),
+        href: "#/validation",
+        where: tr("Vérifier les mesures", "Check the measures"),
+      };
+    case "rq5": {
+      const listed = state.steps.some((x) => x.id === "finality-latency");
+      const answer = {
+        measured: tr("Résultats du simulateur disponibles.", "Simulator results available."),
+        planned: tr("Pas encore traité : le simulateur de consensus est prévu.", "Not addressed yet: the consensus simulator is planned."),
+      } as Partial<Record<QuestionStatus, string>>;
+      return {
+        answer: [answer[q.status] ?? tr("Pas encore traité, ni planifié.", "Not addressed, nor planned yet.")],
+        method: tr("Simulateur de consensus", "Consensus simulator"),
+        href: listed ? "#etape-finality-latency" : "#suite-pqcost",
+        where: tr("Nos prochaines expériences", "Our next experiments"),
+      };
+    }
+    case "rq6": {
+      // The author's dated, reviewed sentences, not a count: a count of
+      // "measures in production" would mix a preparation (a larger
+      // transaction), a demonstration and a protection.
+      return {
+        answer: [
+          h("a", { href: "#haut" }, tr("Le résumé daté", "The dated abstract")),
+          tr(" en tête de page répond à cette question, phrase par phrase avec sa fiche. Le détail suit par réseau, puis surface par surface pour Solana, chaque mesure avec son niveau et ses sources.", " at the top of the page answers this question, each sentence with its record. The detail follows by network, then surface by surface for Solana, each measure with its level and sources."),
+        ],
+        method: tr(`Relevé daté des annonces et de leurs sources (${formatDate(state.meta.retrieved)})`, `Dated survey of announcements and their sources (${formatDate(state.meta.retrieved)})`),
+        href: "#ailleurs",
+        where: tr("Comparer les réseaux", "Compare the networks"),
+      };
+    }
+  }
+}
+
+/** The research questions of PRD §5: what is asked, how far it is answered,
+ * by which method, and where the evidence is. */
+function questionsSection(state: ProtocolState, replay: ReplayResult | null): HTMLElement {
+  const items = researchQuestions(state, replay !== null).map((q) => {
+    const d = questionDetail(q, state, replay);
+    const [fr, en] = QUESTION_TEXT[q.id];
+    return h(
+      "li",
+      { id: q.id, class: `question-row question-row--${q.status}` },
+      h("p", { class: "question-row__id" }, q.id.toUpperCase()),
+      h("h3", { class: "question-row__ask" }, tr(fr, en)),
+      h("p", { class: "question-row__status" }, h("span", { class: `qstatus qstatus--${q.status}` }, QUESTION_STATUS_TEXT[q.status])),
+      h("p", { class: "question-row__answer" }, ...d.answer),
+      h("p", { class: "question-row__method" }, d.method, " · ", h("a", { href: d.href }, d.where)),
+    );
+  });
+  return h(
+    "section",
+    { id: "questions", class: "band", "aria-labelledby": "questions-title" },
+    tag(tr("Questions de recherche", "Research questions")),
+    heading("questions-title", tr("Six questions,", "Six questions,"), tr("et où en sont les réponses", "and how far the answers go")),
+    h(
+      "p",
+      { class: "intro" },
+      tr(
+        "Chaque question vient du cahier des charges du projet. Le statut se lit dans les données publiées, sauf pour RQ1 qui dépend du modèle : une question n'est « mesurée » que si un rejeu ou un banc la couvre, « relevée » que si un relevé daté la couvre.",
+        "Each question comes from the project's specification. The status is read off the published data, except RQ1, which depends on the model: a question is “measured” only when a replay or a bench covers it, “surveyed” only when a dated survey covers it.",
+      ),
+    ),
+    h("ol", { class: "questions" }, ...items),
   );
 }
 
@@ -369,7 +533,7 @@ function solanaSection(state: ProtocolState, replay: ReplayResult | null): HTMLE
   return h(
     "section",
     { id: "solana", class: "band", "aria-labelledby": "solana-title" },
-    tag(tr("Solana, en détail", "Solana, in detail")),
+    tag(tr("Solana, en détail · RQ6, RQ2", "Solana, in detail · RQ6, RQ2")),
     heading("solana-title", tr("Un réseau en détail : Solana,", "One network in detail: Solana,"), tr("surface par surface", "surface by surface")),
     solanaAnswer(state, replay),
     h(
@@ -544,7 +708,7 @@ function figuresSection(state: ProtocolState): HTMLElement {
   return h(
     "section",
     { id: "chiffres", class: "band", "aria-labelledby": "chiffres-title" },
-    tag(tr("Chiffré par le modèle", "Quantified by the model")),
+    tag(tr("Chiffré par le modèle · RQ1", "Quantified by the model · RQ1")),
     heading("chiffres-title", tr("Ce que chaque évolution change,", "What each change costs,"), tr("en octets et en transactions", "in bytes and transactions")),
     h(
       "p",
@@ -631,7 +795,7 @@ function elsewhereSection(state: ProtocolState): HTMLElement | null {
   return h(
     "section",
     { id: "ailleurs", class: "band", "aria-labelledby": "ailleurs-title" },
-    tag(tr("Normes et autres chaînes", "Standards and other chains")),
+    tag(tr("Normes et autres chaînes · RQ6", "Standards and other chains · RQ6")),
     heading("ailleurs-title", tr("Comparer les réseaux,", "Compare the networks,"), tr("et ce qu'en disent les normes", "and what the standards say")),
     h(
       "p",
@@ -942,6 +1106,7 @@ export function renderHome(app: HTMLElement, state: ProtocolState, replay: Repla
   // in detail (with the replay); the figures stay folded.
   app.replaceChildren(
     hero(state),
+    questionsSection(state, replay),
     nextSection(state),
     ...(others === null ? [] : [others]),
     solanaSection(state, replay),

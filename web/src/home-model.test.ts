@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import * as wasm from "./wasm/pqcost_wasm.js";
 import { makeCore } from "./core";
-import { chainRows, citing, deadlineEnd, elsewhere, furthest, inputs, LEVELS, matrix, nextTarget, overdue, SURFACES, timeline, timelineChains } from "./home-model";
+import { chainRows, citing, deadlineEnd, elsewhere, furthest, inputs, LEVELS, matrix, nextTarget, overdue, researchQuestions, SURFACES, timeline, timelineChains } from "./home-model";
 
 wasm.initSync({ module: readFileSync(new URL("./wasm/pqcost_wasm_bg.wasm", import.meta.url)) });
 const state = makeCore(wasm).state();
@@ -120,4 +120,25 @@ test("the network comparison has one row per chain, by level, each with its leve
   const levels = rows.map((r) => LEVELS.indexOf(r.top));
   expect(levels).toEqual([...levels].sort((a, b) => a - b));
   expect(rows.find((r) => r.chain === "ethereum")?.next?.date).toBe("2027-03");
+});
+
+test("the six research questions of PRD §5, in order, each with a status read off the data", () => {
+  const qs = researchQuestions(state, true);
+  expect(qs.map((q) => q.id)).toEqual(["rq1", "rq2", "rq3", "rq4", "rq5", "rq6"]);
+  const by = Object.fromEntries(qs.map((q) => [q.id, q.status]));
+  expect(by["rq1"]).toBe("partial");
+  expect(by["rq2"]).toBe("measured");
+  expect(by["rq6"]).toBe("surveyed");
+  // Statuses follow the author's steps, never a hard-coded verdict.
+  const step = (id: string) => state.steps.find((x) => x.id === id)?.status;
+  expect(by["rq3"]).toBe(step("aggregation-costs") === "available" ? "measured" : step("aggregation-costs"));
+  expect(by["rq4"]).toBe(step("second-machine") === "available" ? "measured" : "partial");
+  expect(by["rq5"]).toBe(step("finality-latency") === "available" ? "measured" : step("finality-latency"));
+});
+
+test("without replay data RQ2 is open, and a question without its step is open", () => {
+  expect(researchQuestions(state, false).find((q) => q.id === "rq2")?.status).toBe("open");
+  const by = Object.fromEntries(researchQuestions({ ...state, steps: [] }, true).map((q) => [q.id, q.status]));
+  expect([by["rq3"], by["rq5"]]).toEqual(["open", "open"]);
+  expect(by["rq4"]).toBe("partial");
 });
