@@ -24,7 +24,7 @@
 # prochaines expériences de pqcost, distinctes des engagements des réseaux.
 
 [meta]
-retrieved = "2026-12-24"
+retrieved = "2026-12-28"
 survey = "docs/etat-des-lieux.md"
 
 [synthesis]
@@ -368,13 +368,14 @@ surface = "consensus"
 level = "proposed"
 title = "Signatures post-quantiques dans les votes du consensus, annoncées pour le T2 2027"
 title_en = "Post-quantum signatures in consensus votes, announced for Q2 2027"
-summary = "Au T2 2027, Algorand veut exiger des comptes post-quantiques pour les validateurs et introduire des signatures post-quantiques dans les votes. Le tirage au sort des comités (VRF) resterait en recherche à cette date ; une résistance large est attendue au second semestre."
-summary_en = "In Q2 2027, Algorand plans to require post-quantum accounts for validators and to introduce post-quantum signatures into votes. Committee selection (VRF) would still be in research by then; broad resilience is expected in the second half of the year."
+summary = "Au T2 2027, Algorand veut exiger des comptes post-quantiques pour les validateurs et introduire des signatures post-quantiques dans les votes. Le tirage au sort des comités (VRF) resterait en recherche à cette date ; une résistance large est attendue au second semestre. Le bilan du 27 décembre place le consensus post-quantique « courant 2027 », pour une résistance large d'ici la fin 2027, sans reprendre le T2."
+summary_en = "In Q2 2027, Algorand plans to require post-quantum accounts for validators and to introduce post-quantum signatures into votes. Committee selection (VRF) would still be in research by then; broad resilience is expected in the second half of the year. The December 27 recap places post-quantum consensus “throughout 2027”, for broad resilience by the end of 2027, without repeating Q2."
 since = "2026-12-10"
 status = "read"
-retrieved = "2026-12-24"
+retrieved = "2026-12-28"
 sources = [
   { label = "Algorand, « PQ Matters » (2026-12-10)", label_en = "Algorand, “PQ Matters” (2026-12-10)", url = "https://algorand.co/blog/pq-matters-december-2026" },
+  { label = "Algorand, bilan 2026 (2026-12-27)", label_en = "Algorand, 2026 recap (2026-12-27)", url = "https://algorand.co/blog/beyond-layer-1-algorand-is-all-in-on-post-quantum-security-for-the-digital-economy" },
 ]
 
 [[measure]]
@@ -1283,6 +1284,21 @@ sources = [
   { label = "XRP Ledger, accélération post-quantique (2026-12-23)", label_en = "XRP Ledger, post-quantum acceleration (2026-12-23)", url = "https://xrpl.org/blog/2026/accelerating-post-quantum-readiness-on-xrpl" },
 ]
 measures = ["xrpl-pq-roadmap"]
+
+[[event]]
+date = "2026-12-25"
+kind = "done"
+chain = "ethereum"
+title = "Ethereum : des clients publient la suspension temporaire du slashing des attestations (EIP-8560), face au risque sur BLS ; activation prévue le 7 janvier 2027. Ce n'est pas une signature post-quantique"
+title_en = "Ethereum: clients release the temporary suspension of attester slashing (EIP-8560), against the risk to BLS; activation scheduled for January 7, 2027. This is not a post-quantum signature"
+status = "read"
+retrieved = "2026-12-28"
+sources = [
+  { label = "EIP-8560 (Last Call)", label_en = "EIP-8560 (Last Call)", url = "https://eips.ethereum.org/EIPS/eip-8560" },
+  { label = "Lighthouse v9.0.0 (2026-12-25)", label_en = "Lighthouse v9.0.0 (2026-12-25)", url = "https://github.com/sigp/lighthouse/releases/tag/v9.0.0" },
+  { label = "Lodestar v2.1.0 (2026-12-25)", label_en = "Lodestar v2.1.0 (2026-12-25)", url = "https://github.com/ChainSafe/lodestar/releases/tag/v2.1.0" },
+  { label = "Teku 26.12.1 (2026-12-26)", label_en = "Teku 26.12.1 (2026-12-26)", url = "https://github.com/Consensys/teku/releases/tag/26.12.1" },
+]
 
 # ---- Showcases : chiffres du modèle reliés aux mesures (FR-16, FR-17) ------
 #

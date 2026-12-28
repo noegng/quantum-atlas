@@ -105,3 +105,16 @@ Contexte de `docs/etat-des-lieux.md` §0 ter. N'alimente aucun paramètre du mod
 | Référence | URL | Utilisée pour | Lu |
 |---|---|---|---|
 | Khattar, Zalcman, Ekerå, Babbush, Gidney, « Quantum attacks on elliptic curve cryptography within the block times of most cryptocurrencies », arXiv 2612.13694v1 (2026-12-08, non relu par les pairs) | https://arxiv.org/abs/2612.13694 | ~21 s après la révélation de la clé (secp256k1), 13 ou 37 machines, tableau 1 des probabilités par chaîne, conclusion du §I.3.1 | 2026-12-09 (version HTML : résumé, §I.2, §I.3.1, tableau 1) |
+
+Sources de `docs/etat-des-lieux.md` §0 quinquies. Aucune n'alimente un paramètre du modèle.
+
+| Référence | URL | Utilisée pour | Lu |
+|---|---|---|---|
+| EIP-8560 (Last Call) | https://eips.ethereum.org/EIPS/eip-8560 | suspension du slashing des attestations, motif et époque d'activation (501248) | 2026-12-28 |
+| Lighthouse v9.0.0 | https://github.com/sigp/lighthouse/releases/tag/v9.0.0 | publication par un client, activation le 7 janvier 2027 | 2026-12-28 |
+| Teku 26.12.1 | https://github.com/Consensys/teku/releases/tag/26.12.1 | publication par un client, activation le 7 janvier 2027 | 2026-12-28 |
+| Lodestar v2.1.0 | https://github.com/ChainSafe/lodestar/releases/tag/v2.1.0 | publication par un client, activation le 7 janvier 2027 | 2026-12-28 |
+| Algorand, bilan 2026 (2026-12-27) | https://algorand.co/blog/beyond-layer-1-algorand-is-all-in-on-post-quantum-security-for-the-digital-economy | calendrier 2027 | 2026-12-28 |
+| SIMD-0791 (PR ouverte) | https://github.com/solana-foundation/solana-improvement-documents/pull/791 | 12 Kio | 2026-12-28 |
+| Forum Zcash, suspension de Sapling (2026-12-22) | https://forum.zcashcommunity.com/t/proposal-to-disable-sapling-withdrawals-on-jan-12th-until-quantum-recovery-goes-live/60414 | sondage, date proposée | 2026-12-28 |
+

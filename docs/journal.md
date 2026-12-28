@@ -891,3 +891,11 @@ Décisions de Noé suite à la veille du 2026-12-24 :
 - **Contrôles.** `check-rendered.mjs` vérifie les six lignes (statut, réponse, lien de preuve joignable), l'ordre des cinq premières sections et la position du résumé ; ces contrôles échouent sur l'accueil précédent. Deux tests Vitest couvrent les statuts.
 - **Relecture Gemini Neon.** Deux passes. Défauts corrigés : RQ6 comptait des préparations et démonstrations comme mises en production, RQ3 listait les schémas en dur et promettait trop, ancres cassées, reste de CSS du bandeau sombre. Deuxième passe : OK. Noé a validé le rendu en page locale.
 - **Verifier (Sonnet) avant le push sur `main`.** Bloquant d'abord : RQ1 disait que la saturation dépend de la taille du comité, alors que `saturation()` ne prend que le débit. Corrigé (texte et statut « partielle »), ainsi que les réserves : RQ4 ne prétend plus expliquer chaque écart, RQ2 donne aussi Falcon-512, l'introduction signale que le statut de RQ1 vient du modèle.
+
+## 2026-12-28 — Veille
+
+- Relevé de tous les réseaux suivis depuis le 24 décembre (`docs/etat-des-lieux.md` §0 quinquies). Aucun niveau, aucune échéance, aucune phrase du bilan ne change.
+- Ajout à la chronologie : publication par les clients d'Ethereum de la suspension du slashing des attestations (EIP-8560), prévue le 7 janvier 2027. Inscrite comme fait, **pas** comme échéance ni comme mesure : c'est un repli face au risque sur BLS, et une échéance la ferait passer pour la prochaine étape post-quantique d'Ethereum. À trancher par Noé.
+- Fiche déjà relue (`read`) modifiée, **à approuver par Noé** : `algorand-pq-consensus` (le bilan du 27 décembre dit « courant 2027 » sans reprendre le T2 ; l'échéance T2 reste).
+- Non relevé comme changement : BNB Chain, Hyperliquid, Liquid, NEAR, Sui, XRP Ledger, Bitcoin et NIST ; brouillons Ethereum sur les comptes (EIP-8585, EIP-8571) et propositions Bitcoin nouvelles sans statut.
+- Relecture Gemini Neon sur le diff (rôle `verifier`) : **OK avec réserves**, rien de bloquant. Corrigé : Lodestar et Teku ajoutés aux sources de l'événement, portée de chaque source précisée, 12 Kio pour SIMD-0791. Elle n'a pas refait la veille sur les réseaux sans changement. Contrôles des jobs `check` et `site` verts ; `pqagg` non relancé (inchangé).
